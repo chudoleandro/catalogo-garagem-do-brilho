@@ -1,0 +1,8 @@
+{
+"appId": "com.garagemdobrilho.catalogo",
+"appName": "Garagem do Brilho",
+"webDir": "www",
+"server": {
+"androidScheme": "https"
+}
+}

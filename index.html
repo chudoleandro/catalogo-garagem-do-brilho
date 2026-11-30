@@ -1311,6 +1311,34 @@
             showToast('App instalado com sucesso!', 'success');
         });
 
+        // Registra um Service Worker básico em memória quando em contexto seguro (https / localhost)
+        function registerAppServiceWorker() {
+            try {
+                if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'garagem-brilho-app-v1';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                fetch(event.request).catch(() => caches.match(event.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('Service Worker não suportado neste ambiente:', err);
+            }
+        }
+
         // Renderiza botões de filtro por categoria
         function renderCategoryFilters() {
             const container = document.getElementById('category-filters');
@@ -1535,6 +1563,7 @@
             renderCategoryFilters();
             renderClientCatalog();
             renderAdminServicesList();
+            registerAppServiceWorker();
         });
     </script>
 </body>
