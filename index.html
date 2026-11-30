@@ -18,6 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
+        // Configuração de tokens de tema e cores da estética automotiva
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -444,9 +445,9 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDD)</label>
-                                <input type="tel" id="setting-whatsapp" required placeholder="5511999999999"
+                                <input type="tel" id="setting-whatsapp" required placeholder="5519999327974"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                                <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (ex: 5519999998888)</p>
+                                <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (ex: 5519999327974)</p>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
@@ -665,15 +666,22 @@
         }
 
         // Renderiza a logo padrão buscando o arquivo 'garagem' na pasta do projeto com fallback em cascata
-        function renderDefaultProjectLogo(container, iconClasses) {
+        function renderDefaultProjectLogo(container, iconClasses, shouldSyncManifest = false) {
             if (!container) return;
             container.innerHTML = '';
 
             const img = document.createElement('img');
             img.alt = `Logo ${settings.shopName}`;
             img.className = 'w-full h-full object-cover';
+            img.crossOrigin = 'anonymous';
 
             let candidateIndex = 0;
+
+            img.onload = () => {
+                if (shouldSyncManifest) {
+                    updateDynamicManifest();
+                }
+            };
 
             function tryNextCandidate() {
                 if (candidateIndex < DEFAULT_PROJECT_LOGO_CANDIDATES.length) {
@@ -681,6 +689,9 @@
                     candidateIndex++;
                 } else {
                     container.innerHTML = `<i class="fa-solid fa-car-burst ${iconClasses}"></i>`;
+                    if (shouldSyncManifest) {
+                        updateDynamicManifest();
+                    }
                 }
             }
 
@@ -1190,15 +1201,17 @@
             const btnResetLogo = document.getElementById('btn-reset-logo');
 
             if (settings.logoImage) {
-                navbarLogoWrapper.innerHTML = `<img src="${settings.logoImage}" alt="Logo" class="w-full h-full object-cover">`;
-                heroLogoInner.innerHTML = `<img src="${settings.logoImage}" alt="Logo ${escapeHtml(settings.shopName)}" class="w-full h-full object-cover">`;
-                adminLogoPreview.innerHTML = `<img src="${settings.logoImage}" alt="Prévia Logo" class="w-full h-full object-cover">`;
+                navbarLogoWrapper.innerHTML = `<img src="${settings.logoImage}" alt="Logo" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
+                heroLogoInner.innerHTML = `<img src="${settings.logoImage}" alt="Logo ${escapeHtml(settings.shopName)}" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
+                adminLogoPreview.innerHTML = `<img src="${settings.logoImage}" alt="Prévia Logo" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
                 btnResetLogo.classList.remove('hidden');
+                updateDynamicManifest();
             } else {
-                renderDefaultProjectLogo(navbarLogoWrapper, 'text-lg sm:text-xl');
-                renderDefaultProjectLogo(heroLogoInner, 'text-3xl sm:text-4xl text-electricBlue');
-                renderDefaultProjectLogo(adminLogoPreview, 'text-xl text-electricBlue');
+                renderDefaultProjectLogo(navbarLogoWrapper, 'text-lg sm:text-xl', false);
+                renderDefaultProjectLogo(heroLogoInner, 'text-3xl sm:text-4xl text-electricBlue', true);
+                renderDefaultProjectLogo(adminLogoPreview, 'text-xl text-electricBlue', false);
                 btnResetLogo.classList.add('hidden');
+                updateDynamicManifest();
             }
 
             // Atualizar inputs de texto do painel
@@ -1226,21 +1239,21 @@
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                // Fundo escuro do tema com borda arredondada
+                // Fundo escuro do tema
                 ctx.fillStyle = '#0B0F19';
                 ctx.fillRect(0, 0, size, size);
 
-                // Anel decorativo em azul elétrico e dourado
+                // Anel decorativo em azul elétrico
                 ctx.strokeStyle = '#00D4FF';
                 ctx.lineWidth = Math.max(6, Math.round(size * 0.04));
                 ctx.beginPath();
                 ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Se houver logo personalizada carregada no painel, desenha ela centralizada
-                if (settings.logoImage) {
-                    const imgEl = document.querySelector('#hero-logo-inner img');
-                    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                // Desenha a logo atual (seja da pasta 'garagem' ou enviada no painel) centralizada
+                const imgEl = document.querySelector('#hero-logo-inner img');
+                if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                    try {
                         ctx.save();
                         ctx.beginPath();
                         ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
@@ -1248,6 +1261,8 @@
                         ctx.drawImage(imgEl, size * 0.14, size * 0.14, size * 0.72, size * 0.72);
                         ctx.restore();
                         return canvas.toDataURL('image/png');
+                    } catch (canvasErr) {
+                        // Em abertura direta via file:// o navegador bloqueia leitura do canvas; usa fallback visual
                     }
                 }
 
@@ -1267,6 +1282,7 @@
         // Atualiza o Web App Manifest com ícones PNG garantidos para liberar "Instalar" no navegador
         function updateDynamicManifest() {
             try {
+                const manifestLink = document.getElementById('pwa-manifest-link');
                 const icon192 = buildManifestIconDataUrl(192);
                 const icon512 = buildManifestIconDataUrl(512);
 
@@ -1302,7 +1318,6 @@
                 };
 
                 const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-                const manifestLink = document.getElementById('pwa-manifest-link');
                 if (manifestLink) {
                     manifestLink.href = manifestDataUrl;
                 }
