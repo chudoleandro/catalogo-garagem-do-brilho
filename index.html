@@ -110,6 +110,64 @@
         </div>
     </div>
 
+    <!-- Modal de Dados do Cliente para Agendamento -->
+    <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all max-h-[92vh] overflow-y-auto">
+            <div class="flex justify-between items-start gap-3 mb-4 pb-3 border-b border-gray-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-electricBlue/15 border border-electricBlue/40 flex items-center justify-center text-electricBlue shrink-0">
+                        <i class="fa-solid fa-calendar-check text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white leading-tight">Finalizar Agendamento</h3>
+                        <p id="booking-modal-service-subtitle" class="text-xs text-autoGold font-semibold mt-0.5">Serviço selecionado</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBookingModal()" class="text-gray-400 hover:text-white p-2 rounded-lg transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
+                <input type="hidden" id="booking-service-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome Completo *</label>
+                    <input type="text" id="booking-client-name" required placeholder="Digite seu nome completo"
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Telefone / WhatsApp *</label>
+                    <input type="tel" id="booking-client-phone" required placeholder="(19) 99999-9999"
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Endereço Completo *</label>
+                    <textarea id="booking-client-address" required rows="2" placeholder="Rua, número, bairro e cidade"
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? *</label>
+                    <input type="text" id="booking-client-car" required placeholder="Ex: Honda Civic Preto / Onix 2022"
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeBookingModal()" class="flex-1 py-3 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs sm:text-sm font-semibold transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Enviar Agendamento</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Cabeçalho Principal (Barra Superior Fixa) -->
     <header class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-gray-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
@@ -734,9 +792,7 @@
                     console.warn('Autenticação anônima ignorada ou pendente:', errCode, authErr);
                     if (errCode === 'auth/configuration-not-found' && !hasNotifiedAuthConfig) {
                         hasNotifiedAuthConfig = true;
-                        if (typeof showToast === 'function') {
-                            showToast('Firestore ativo em modo aberto. Se quiser usar Auth, clique em "Começar" na aba Authentication do Firebase.', 'info');
-                        }
+
                     }
                 }
             }
@@ -792,17 +848,13 @@
                 }
 
                 updateFirestoreStatusBadge('Conectado • Coleções criadas e sincronizadas', 'ok');
-                if (!silent && typeof showToast === 'function') {
-                    showToast('Coleções services, categories, promotions e shop_meta criadas no Firestore!', 'success');
-                }
+
                 return true;
             } catch (err) {
                 console.error('Erro ao criar coleções no Firestore:', err);
                 const codeInfo = err?.code ? ` (${err.code})` : '';
                 updateFirestoreStatusBadge(`Erro ao gravar${codeInfo}`, 'error');
-                if (!silent && typeof showToast === 'function') {
-                    showToast(`Falha ao criar coleções no Firestore${codeInfo}. Verifique se o Firestore Database está criado e publicado.`, 'error');
-                }
+
                 return false;
             }
         }
@@ -829,9 +881,7 @@
                 console.error('Erro ao inicializar Firebase em tempo real:', err);
                 const codeInfo = err?.code ? ` (${err.code})` : '';
                 updateFirestoreStatusBadge(`Erro de conexão${codeInfo}`, 'error');
-                if (typeof showToast === 'function') {
-                    showToast(`Banco em tempo real indisponível${codeInfo}. Verifique Firestore no Firebase.`, 'error');
-                }
+
             }
         }
 
@@ -873,10 +923,7 @@
                 }
             } catch (seedErr) {
                 console.warn('Não foi possível semear dados iniciais no Firestore:', seedErr);
-                if (typeof showToast === 'function') {
-                    const codeInfo = seedErr?.code ? ` (${seedErr.code})` : '';
-                    showToast(`Crie o Firestore Database no console do Firebase para publicar aos clientes${codeInfo}.`, 'error');
-                }
+
             }
         }
 
@@ -1068,9 +1115,7 @@
                 ]);
             } catch (err) {
                 console.error('Erro ao salvar configurações no Firestore:', err);
-                if (typeof showToast === 'function') {
-                    showToast('Erro ao sincronizar configurações no Firebase.', 'error');
-                }
+
             }
         }
 
@@ -1093,9 +1138,7 @@
                 ]);
             } catch (err) {
                 console.error('Erro ao salvar serviço no Firestore:', err);
-                if (typeof showToast === 'function') {
-                    showToast('Erro ao publicar serviço no Firebase em tempo real.', 'error');
-                }
+
             }
         }
 
@@ -1108,9 +1151,7 @@
                 ]);
             } catch (err) {
                 console.error('Erro ao excluir serviço no Firestore:', err);
-                if (typeof showToast === 'function') {
-                    showToast('Erro ao excluir serviço do Firebase.', 'error');
-                }
+
             }
         }
 
@@ -2560,15 +2601,95 @@
                                 ${priceDisplayHtml}
                             </div>
 
-                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                            <button type="button" onclick="openBookingModal('${srv.id}')"
                                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
-                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <i class="fa-solid fa-calendar-check text-sm"></i>
                                 <span>Agendar</span>
-                            </a>
+                            </button>
                         </div>
                     </article>
                 `;
             }).join('');
+        }
+
+        function openBookingModal(serviceId) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) return;
+
+            document.getElementById('booking-service-id').value = srv.id;
+
+            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+            const priceText = srv.afterEvaluation
+                ? 'Valor após avaliação'
+                : ((srv.promoActive && hasPromoPrice)
+                    ? formatCurrency(srv.promoPrice)
+                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
+
+            document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
+
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                document.getElementById('booking-client-name')?.focus();
+            }, 50);
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitClientBooking(event) {
+            event.preventDefault();
+
+            const serviceId = document.getElementById('booking-service-id').value;
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) {
+                showToast('Serviço não encontrado.', 'error');
+                return;
+            }
+
+            const clientName = document.getElementById('booking-client-name').value.trim();
+            const clientPhone = document.getElementById('booking-client-phone').value.trim();
+            const clientAddress = document.getElementById('booking-client-address').value.trim();
+            const clientCar = document.getElementById('booking-client-car').value.trim();
+
+            if (!clientName || !clientPhone || !clientAddress || !clientCar) {
+                showToast('Preencha todos os campos obrigatórios para agendar.', 'error');
+                return;
+            }
+
+            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+            const priceSummary = srv.afterEvaluation
+                ? 'Valor após avaliação'
+                : ((srv.promoActive && hasPromoPrice)
+                    ? `Promocional ${formatCurrency(srv.promoPrice)}`
+                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
+
+            const cleanShopPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
+            const msgLines = [
+                `Olá! Gostaria de confirmar um agendamento na *${settings.shopName}*:`,
+                ``,
+                `*Serviço:* ${srv.title}`,
+                `*Valor:* ${priceSummary}`,
+                `*Veículo:* ${clientCar}`,
+                ``,
+                `*Dados do Cliente:*`,
+                `*Nome:* ${clientName}`,
+                `*Telefone:* ${clientPhone}`,
+                `*Endereço:* ${clientAddress}`
+            ];
+
+            const waUrl = `https://wa.me/${cleanShopPhone}?text=${encodeURIComponent(msgLines.join('\n'))}`;
+
+            closeBookingModal();
+            document.getElementById('client-booking-form').reset();
+            showToast('Abrindo WhatsApp com os dados do seu agendamento...', 'success');
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
 
         function renderAdminServicesList() {
