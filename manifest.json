@@ -1,25 +1,25 @@
 {
-"id": "./",
-"name": "Garagem do Brilho",
-"short_name": "Garagem Brilho",
-"start_url": "./catalogo_estetica.html",
-"scope": "./",
-"display": "standalone",
-"orientation": "portrait-primary",
-"background_color": "#0B0F19",
-"theme_color": "#0B0F19",
-"icons": [
-{
-"src": "garagem.jpg",
-"sizes": "192x192",
-"type": "image/jpg",
-"purpose": "any"
-},
-{
-"src": "garagem.jpg",
-"sizes": "512x512",
-"type": "image/jpg",
-"purpose": "any maskable"
-}
-]
+  "id": "./",
+  "name": "Garagem do Brilho",
+  "short_name": "Garagem Brilho",
+  "start_url": "./catalogo_estetica.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "icons": [
+    {
+      "src": "garagem.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "garagem.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
 }
