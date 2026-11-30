@@ -77,10 +77,6 @@
                     <label class="block text-sm font-medium text-gray-300 mb-1">Senha de Acesso</label>
                     <input type="password" id="admin-password" required placeholder="Digite a senha..."
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-electricBlue transition-colors">
-                    <p class="text-xs text-electricBlue mt-2 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>Dica para teste da prévia: use a senha <strong>1234</strong></span>
-                    </p>
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeAuthModal()" class="flex-1 py-3 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium transition-colors">
@@ -808,7 +804,6 @@
                     console.warn('Autenticação anônima ignorada ou pendente:', errCode, authErr);
                     if (errCode === 'auth/configuration-not-found' && !hasNotifiedAuthConfig) {
                         hasNotifiedAuthConfig = true;
-
                     }
                 }
             }
@@ -864,13 +859,17 @@
                 }
 
                 updateFirestoreStatusBadge('Conectado • Coleções criadas e sincronizadas', 'ok');
-
+                if (!silent && typeof showToast === 'function') {
+                    showToast('Coleções e documentos sincronizados no Firestore!', 'success');
+                }
                 return true;
             } catch (err) {
                 console.error('Erro ao criar coleções no Firestore:', err);
                 const codeInfo = err?.code ? ` (${err.code})` : '';
                 updateFirestoreStatusBadge(`Erro ao gravar${codeInfo}`, 'error');
-
+                if (!silent && typeof showToast === 'function') {
+                    showToast(`Falha ao gravar no Firestore${codeInfo}.`, 'error');
+                }
                 return false;
             }
         }
@@ -897,7 +896,6 @@
                 console.error('Erro ao inicializar Firebase em tempo real:', err);
                 const codeInfo = err?.code ? ` (${err.code})` : '';
                 updateFirestoreStatusBadge(`Erro de conexão${codeInfo}`, 'error');
-
             }
         }
 
@@ -939,7 +937,6 @@
                 }
             } catch (seedErr) {
                 console.warn('Não foi possível semear dados iniciais no Firestore:', seedErr);
-
             }
         }
 
@@ -1131,7 +1128,6 @@
                 ]);
             } catch (err) {
                 console.error('Erro ao salvar configurações no Firestore:', err);
-
             }
         }
 
@@ -1154,7 +1150,6 @@
                 ]);
             } catch (err) {
                 console.error('Erro ao salvar serviço no Firestore:', err);
-
             }
         }
 
@@ -1167,7 +1162,6 @@
                 ]);
             } catch (err) {
                 console.error('Erro ao excluir serviço no Firestore:', err);
-
             }
         }
 
@@ -1284,10 +1278,16 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
+        function bootstrapFirebaseSync() {
             hookCloudSyncIntoApp();
             initRealtimeFirebase();
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', bootstrapFirebaseSync);
+        } else {
+            bootstrapFirebaseSync();
+        }
     </script>
 
     <!-- ===================================================================== -->
@@ -1887,7 +1887,7 @@
                 switchMode('admin');
                 showToast('Bem-vindo ao Painel do Dono!', 'success');
             } else {
-                showToast('Senha incorreta. Para testar use: 1234', 'error');
+                showToast('Senha incorreta.', 'error');
             }
         }
 
@@ -2551,7 +2551,8 @@
                 }
 
                 const baseUrl = new URL('./', window.location.href).href;
-                const startUrl = new URL('./index.html', baseUrl).href;
+                const startUrl = baseUrl;
+                const appIdUrl = new URL('./app', baseUrl).href;
 
                 const iconEntries = [
                     {
@@ -2569,18 +2570,23 @@
                 ];
 
                 if (activeLogo && !activeLogo.startsWith('data:image/')) {
+                    const lowerLogo = activeLogo.toLowerCase();
+                    const mimeType = lowerLogo.endsWith('.png')
+                        ? 'image/png'
+                        : (lowerLogo.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
                     iconEntries.unshift({
                         src: new URL(activeLogo, baseUrl).href,
                         sizes: '512x512',
-                        type: 'image/jpeg',
+                        type: mimeType,
                         purpose: 'any maskable'
                     });
                 }
 
                 const manifestObj = {
-                    id: startUrl,
+                    id: appIdUrl,
                     name: settings.shopName || 'Garagem do Brilho',
                     short_name: (settings.shopName || 'Garagem Brilho').slice(0, 12),
+                    description: settings.centerDescription || DEFAULT_CENTER_DESCRIPTION,
                     start_url: startUrl,
                     scope: baseUrl,
                     display: 'standalone',
