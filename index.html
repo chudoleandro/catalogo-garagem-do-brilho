@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garagem do Brilho | Catálogo & Painel Administrativo</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons via CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0B0F19',
+                        cardBg: '#131B2E',
+                        cardHover: '#1A243D',
+                        electricBlue: '#00D4FF',
+                        autoGold: '#F59E0B',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-gray-100 font-sans antialiased selection:bg-electricBlue selection:text-darkBg min-h-screen flex flex-col">
+
+    <!-- Notificação Toast Customizada (Substitui alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de Autenticação do Dono -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-autoGold/10 border border-autoGold/30 flex items-center justify-center text-autoGold">
+                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Acesso do Proprietário</h3>
+                        <p class="text-xs text-gray-400">Gerencie serviços, fotos e preços</p>
+                    </div>
+                </div>
+                <button onclick="closeAuthModal()" class="text-gray-400 hover:text-white p-2 rounded-lg transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <form id="auth-form" onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-1">Senha de Acesso</label>
+                    <input type="password" id="admin-password" required placeholder="Digite a senha..." 
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-electricBlue transition-colors">
+                    <p class="text-xs text-electricBlue mt-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>Dica para teste da prévia: use a senha <strong>1234</strong></span>
+                    </p>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeAuthModal()" class="flex-1 py-3 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-90 text-darkBg font-bold transition-all shadow-lg shadow-electricBlue/20">
+                        Entrar no Painel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Customizado -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirmar Ação</h3>
+            <p id="confirm-message" class="text-sm text-gray-300 mb-6">Tem certeza que deseja continuar?</p>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium transition-colors">
+                    Cancelar
+                </button>
+                <button type="button" id="confirm-btn-yes" class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition-colors">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabeçalho Principal (Barra Superior Fixa) -->
+    <header class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Logo Compacta & Nome da Estética na Barra -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchMode('client')">
+                <div id="navbar-logo-wrapper" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-electricBlue to-blue-600 flex items-center justify-center text-darkBg shadow-lg shadow-electricBlue/20 shrink-0 overflow-hidden border border-gray-700/60">
+                    <i class="fa-solid fa-car-burst text-lg sm:text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="header-shop-name" class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+                        GARAGEM DO BRILHO
+                    </h1>
+                    <p id="header-shop-slogan" class="text-[11px] sm:text-xs text-autoGold font-medium tracking-wide">
+                        Estética Automotiva Premium
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles de Navegação e Contato -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botão Alternar Modo (Cliente / Dono) -->
+                <button id="toggle-mode-btn" onclick="handleModeToggle()" 
+                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-xs sm:text-sm font-semibold text-gray-200 transition-all">
+                    <i id="toggle-mode-icon" class="fa-solid fa-lock text-autoGold"></i>
+                    <span id="toggle-mode-text" class="hidden sm:inline">Painel do Dono</span>
+                    <span id="toggle-mode-text-mobile" class="sm:hidden">Admin</span>
+                </button>
+
+                <!-- Botão WhatsApp Rápido (Visível no modo cliente) -->
+                <a id="header-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-darkBg text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">
+                    <i class="fa-brands fa-whatsapp text-base sm:text-lg"></i>
+                    <span class="hidden md:inline">Falar no WhatsApp</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VISÃO 1: VITRINE DO CLIENTE (CATÁLOGO PÚBLICO)                        -->
+    <!-- ===================================================================== -->
+    <main id="client-view" class="flex-1">
+        <!-- Hero Banner com Capa de Fundo Panorâmica e Logo em Destaque -->
+        <section class="relative overflow-hidden border-b border-gray-800/80 bg-darkBg py-12 sm:py-20">
+            <!-- Imagem de Capa Panorâmica Dinâmica -->
+            <img id="hero-cover-image" 
+                src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80" 
+                alt="Capa Estética Automotiva" 
+                class="absolute inset-0 w-full h-full object-cover object-center opacity-45 scale-105 transition-all duration-700">
+            
+            <!-- Degradê Escuro Metálico para Leitura Perfeita -->
+            <div class="absolute inset-0 bg-gradient-to-b from-darkBg/80 via-darkBg/75 to-darkBg"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-darkBg/90 via-transparent to-darkBg/90"></div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[220px] bg-electricBlue/15 blur-[110px] rounded-full pointer-events-none"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center text-center">
+                <!-- Logo Central em Destaque sobre a Capa -->
+                <div id="hero-logo-container" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-autoGold via-electricBlue to-cyan-300 shadow-2xl shadow-black/80 mb-5">
+                    <div id="hero-logo-inner" class="w-full h-full rounded-full bg-cardBg flex items-center justify-center overflow-hidden border-2 border-darkBg">
+                        <i class="fa-solid fa-car-burst text-3xl sm:text-4xl text-electricBlue"></i>
+                    </div>
+                </div>
+
+                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-darkBg/80 backdrop-blur-md border border-autoGold/40 text-autoGold text-xs font-bold uppercase tracking-wider mb-3 shadow-lg">
+                    <i class="fa-solid fa-sparkles"></i> <span id="hero-badge-slogan">Estética Automotiva Premium</span>
+                </span>
+
+                <h2 id="hero-shop-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3 drop-shadow-md">
+                    GARAGEM DO BRILHO
+                </h2>
+
+                <p class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow">
+                    Cuidado extremo em cada detalhe do seu veículo. Produtos importados de pH neutro, correção de pintura e proteção cerâmica de alta performance.
+                </p>
+            </div>
+        </section>
+
+        <!-- Barra de Filtros por Categoria -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+                    <!-- Botões gerados via JS -->
+                </div>
+                
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                    <input type="text" id="search-service-input" oninput="renderClientCatalog()" placeholder="Buscar serviço..." 
+                        class="w-full bg-cardBg border border-gray-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid de Serviços -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Cards renderizados dinamicamente via JS -->
+            </div>
+
+            <!-- Estado Vazio (Caso filtro não encontre nada) -->
+            <div id="empty-catalog-state" class="hidden text-center py-16 bg-cardBg/40 border border-gray-800 rounded-2xl">
+                <div class="w-16 h-16 rounded-2xl bg-gray-800/80 text-gray-500 flex items-center justify-center mx-auto mb-4">
+                    <i class="fa-solid fa-car-side text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-1">Nenhum serviço encontrado</h3>
+                <p class="text-sm text-gray-400">Tente selecionar outra categoria ou limpar a busca.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VISÃO 2: PAINEL DO DONO (GERENCIAMENTO DINÂMICO)                      -->
+    <!-- ===================================================================== -->
+    <main id="admin-view" class="hidden flex-1 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Banner Superior do Painel -->
+            <div class="bg-gradient-to-r from-cardBg to-[#182238] border border-gray-800 rounded-2xl p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-autoGold text-xs font-bold uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
+                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos direto do celular/PC e ajuste preços em tempo real.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Restaurar Padrões
+                    </button>
+                    <button onclick="switchMode('client')" class="px-4 py-2.5 rounded-xl bg-electricBlue hover:bg-cyan-400 text-darkBg text-xs font-bold transition-colors flex items-center gap-2 shadow-lg shadow-electricBlue/20">
+                        <i class="fa-solid fa-eye"></i> Ver Vitrine do Cliente
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Coluna Esquerda: Formulário de Cadastro/Edição + Config da Loja -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Card: Adicionar / Editar Serviço -->
+                    <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between mb-5 pb-4 border-b border-gray-800">
+                            <h3 id="form-section-title" class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-electricBlue"></i> Novo Serviço
+                            </h3>
+                            <button id="cancel-edit-btn" onclick="resetServiceForm()" class="hidden text-xs text-red-400 hover:text-red-300 font-semibold">
+                                Cancelar Edição
+                            </button>
+                        </div>
+
+                        <form id="service-form" onsubmit="handleSaveService(event)" class="space-y-4">
+                            <input type="hidden" id="service-id">
+
+                            <!-- Nome do Serviço -->
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome do Serviço *</label>
+                                <input type="text" id="service-title" required placeholder="Ex: Vitrificação Cerâmica 9H" 
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                            </div>
+
+                            <!-- Categoria e Tempo -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Categoria *</label>
+                                    <select id="service-category" required 
+                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                        <option value="Lavagem Técnica">Lavagem Técnica</option>
+                                        <option value="Polimento & Correção">Polimento & Correção</option>
+                                        <option value="Vitrificação">Vitrificação</option>
+                                        <option value="Higienização Interna">Higienização Interna</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Tempo Estimado *</label>
+                                    <input type="text" id="service-duration" required placeholder="Ex: 3h 30m" 
+                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                </div>
+                            </div>
+
+                            <!-- Preço e Prefixo -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Valor (R$) *</label>
+                                    <input type="number" id="service-price" required step="0.01" min="0" placeholder="Ex: 350.00" 
+                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                </div>
+                                <div class="flex items-end pb-2">
+                                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                        <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
+                                        <span class="text-xs text-gray-300">Exibir "A partir de"</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Imagem: Upload Direto do Celular/PC -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-4 space-y-3">
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Foto do Serviço *</label>
+                                
+                                <!-- Botão de Upload -->
+                                <label class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-dashed border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors">
+                                    <i class="fa-solid fa-camera text-sm"></i>
+                                    <span>Selecionar Foto do Celular ou PC</span>
+                                    <input type="file" id="service-image-file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                </label>
+
+                                <!-- Preview da Imagem -->
+                                <div id="image-preview-container" class="hidden relative rounded-xl overflow-hidden border border-gray-700 h-40 bg-black">
+                                    <img id="image-preview" src="" alt="Pré-visualização" class="w-full h-full object-cover">
+                                    <button type="button" onclick="clearImage()" title="Remover foto" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 text-red-400 hover:text-white flex items-center justify-center transition-colors">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Descrição Detalhada -->
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional *</label>
+                                <textarea id="service-description" required rows="3" placeholder="Descreva os benefícios, produtos utilizados e o resultado esperado..."
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors"></textarea>
+                            </div>
+
+                            <!-- Etapas / O que está incluso -->
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Etapas Inclusas (separadas por vírgula)</label>
+                                <input type="text" id="service-features" placeholder="Ex: Lavagem Snow Foam, Descontaminação, Selante UV"
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                            </div>
+
+                            <!-- Opções de Destaque e Visibilidade -->
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <label class="flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="checkbox" id="service-featured" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
+                                    <span class="text-xs text-gray-300"><i class="fa-solid fa-star text-autoGold mr-1"></i>Destacar na vitrine</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="checkbox" id="service-active" checked class="w-4 h-4 rounded accent-emerald-500 bg-darkBg border-gray-700">
+                                    <span class="text-xs text-gray-300">Visível para clientes</span>
+                                </label>
+                            </div>
+
+                            <!-- Botão Salvar -->
+                            <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-electricBlue/20 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span id="submit-btn-text">Salvar Serviço no Catálogo</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Card: Identidade Visual e Configurações da Loja -->
+                    <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                        <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4 pb-3 border-b border-gray-800">
+                            <i class="fa-solid fa-palette text-autoGold"></i> Identidade Visual da Loja
+                        </h3>
+                        <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+                            
+                            <!-- Upload Direto da Logo (Sem link de URL) -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Logo da Estética</label>
+                                    <button type="button" id="btn-reset-logo" onclick="removeCustomLogo()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
+                                        Restaurar Ícone Padrão
+                                    </button>
+                                </div>
+                                
+                                <div class="flex items-center gap-3.5">
+                                    <div id="admin-logo-preview" class="w-16 h-16 rounded-full bg-cardBg border-2 border-autoGold/50 flex items-center justify-center overflow-hidden shrink-0">
+                                        <i class="fa-solid fa-car-burst text-xl text-electricBlue"></i>
+                                    </div>
+                                    <label class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-dashed border-autoGold/50 text-xs font-semibold text-autoGold cursor-pointer transition-colors text-center">
+                                        <i class="fa-solid fa-upload"></i>
+                                        <span>Enviar Logo (Galeria / PC)</span>
+                                        <input type="file" id="setting-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Upload Direto da Capa de Fundo (Sem link de URL) -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Imagem de Capa (Fundo do Topo)</label>
+                                    <button type="button" id="btn-reset-cover" onclick="removeCustomCover()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
+                                        Restaurar Capa Padrão
+                                    </button>
+                                </div>
+
+                                <div class="relative rounded-xl overflow-hidden border border-gray-700 h-28 bg-black">
+                                    <img id="admin-cover-preview" src="" alt="Prévia da Capa" class="w-full h-full object-cover opacity-80">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-2.5">
+                                        <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-darkBg/90 hover:bg-gray-800 border border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors backdrop-blur-sm">
+                                            <i class="fa-solid fa-image"></i>
+                                            <span>Trocar Foto de Capa</span>
+                                            <input type="file" id="setting-cover-file" accept="image/*" onchange="handleCoverUpload(event)" class="hidden">
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Nome da Estética Automotiva</label>
+                                <input type="text" id="setting-shop-name" required 
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Slogan / Subtítulo</label>
+                                <input type="text" id="setting-shop-slogan" required 
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDD)</label>
+                                <input type="tel" id="setting-whatsapp" required placeholder="5511999999999" 
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                                <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (ex: 5519999998888)</p>
+                            </div>
+                            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
+                                Salvar Identidade & Dados da Loja
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Lista de Serviços Cadastrados -->
+                <div class="lg:col-span-7">
+                    <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Serviços Cadastrados</h3>
+                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos ou preços</p>
+                            </div>
+                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue">
+                                0 serviços
+                            </span>
+                        </div>
+
+                        <div id="admin-services-list" class="space-y-4">
+                            <!-- Lista renderizada via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="bg-cardBg/50 border-t border-gray-800/80 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-electricBlue"></i>
+                <span id="footer-shop-name" class="font-semibold text-gray-300">GARAGEM DO BRILHO</span>
+                <span>— Todos os direitos reservados.</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="handleModeToggle()" class="hover:text-electricBlue transition-colors underline underline-offset-4">
+                    Área Restrita (Lojista)
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA JAVASCRIPT (PERSISTÊNCIA, UPLOAD COMPRIMIDO E INTERATIVIDADE)  -->
+    <!-- ===================================================================== -->
+    <script>
+        // Chaves do LocalStorage
+        const STORAGE_KEY_SERVICES = 'estetica_auto_services_v1';
+        const STORAGE_KEY_SETTINGS = 'estetica_auto_settings_v1';
+        const ADMIN_PASSWORD = '1234';
+
+        // Estado Global da Aplicação
+        let isAdminAuthenticated = false;
+        let currentMode = 'client'; // 'client' ou 'admin'
+        let activeCategory = 'Todos';
+        let currentUploadedBase64 = ''; // Armazena imagem convertida via FileReader
+
+        // Configurações Padrão da Loja
+        const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
+        const defaultSettings = {
+            shopName: 'GARAGEM DO BRILHO',
+            shopSlogan: 'Estética Automotiva Premium',
+            whatsapp: '5511999999999',
+            logoImage: '', // Vazio usa o ícone padrão; preenchido usa Base64
+            coverImage: DEFAULT_COVER_URL
+        };
+
+        // Serviços Iniciais de Exemplo (Alta Qualidade)
+        const defaultServices = [
+            {
+                id: 'srv-1',
+                title: 'Lavagem Técnica Detalhada',
+                category: 'Lavagem Técnica',
+                price: 140.00,
+                startingFrom: true,
+                duration: '2h 30m',
+                image: 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=900&q=80',
+                description: 'Limpeza minuciosa com shampoo de pH neutro, pincéis de cerdas ultra macias em emblemas, grades e caixas de roda, evitando micro-riscos na pintura.',
+                features: ['Pré-lavagem Snow Foam', 'Limpeza detalhada de rodas e pinças', 'Condicionamento de pneus e plásticos externos', 'Cera líquida de proteção rápida'],
+                featured: false,
+                active: true
+            },
+            {
+                id: 'srv-2',
+                title: 'Polimento Técnico & Correção de Pintura',
+                category: 'Polimento & Correção',
+                price: 650.00,
+                startingFrom: true,
+                duration: '1 dia',
+                image: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=900&q=80',
+                description: 'Remoção de até 85% dos micro-riscos (swirls), hologramas e marcas de lavagens incorretas, devolvendo profundidade de cor e reflexo espelhado.',
+                features: ['Descontaminação com Clay Bar', 'Corte, refino e lustro técnico', 'Proteção com selante sintético de 6 meses', 'Inspeção com luz de detalhamento'],
+                featured: true,
+                active: true
+            },
+            {
+                id: 'srv-3',
+                title: 'Vitrificação Cerâmica 9H (3 Anos)',
+                category: 'Vitrificação',
+                price: 1290.00,
+                startingFrom: true,
+                duration: '2 dias',
+                image: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80',
+                description: 'Escudo cerâmico de altíssima dureza e repelência extrema a água e sujeira (efeito hidrofóbico). Protege contra raios UV, seiva de árvores e fezes de aves.',
+                features: ['Preparação completa do verniz', 'Aplicação de Coating Cerâmico 9H', 'Brilho vitrificado intenso', 'Certificado de garantia de 36 meses'],
+                featured: true,
+                active: true
+            },
+            {
+                id: 'srv-4',
+                title: 'Higienização Interna & Hidratação de Couro',
+                category: 'Higienização Interna',
+                price: 380.00,
+                startingFrom: true,
+                duration: '5h',
+                image: 'https://images.unsplash.com/photo-1507136566006-cfc505b114fc?auto=format&fit=crop&w=900&q=80',
+                description: 'Extração profunda de sujeiras em bancos, carpetes e teto com bactericida. Bancos em couro são limpos e hidratados para recuperar o toque fosco original.',
+                features: ['Extração a vapor e sucção profunda', 'Limpeza e hidratação de bancos em couro', 'Oxi-sanitização (elimina ácaros e odores)', 'Proteção UV no painel'],
+                featured: false,
+                active: true
+            },
+            {
+                id: 'srv-5',
+                title: 'Vitrificação de Faróis & Plásticos',
+                category: 'Vitrificação',
+                price: 220.00,
+                startingFrom: false,
+                duration: '2h',
+                image: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80',
+                description: 'Restauração da transparência das lentes amareladas e aplicação de proteção cerâmica específica para evitar novo ressecamento pelo sol.',
+                features: ['Lixamento técnico progressivo', 'Polimento ótico de alta transparência', 'Coating cerâmico anti-UV', 'Renovação de plásticos externos'],
+                featured: false,
+                active: true
+            },
+            {
+                id: 'srv-6',
+                title: 'Lavagem Detalhada de Motor com Verniz',
+                category: 'Lavagem Técnica',
+                price: 180.00,
+                startingFrom: false,
+                duration: '2h',
+                image: 'https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=80',
+                description: 'Limpeza segura a seco/vapor controlado dos componentes do cofre do motor, seguida de aplicação de verniz protetor resistente a altas temperaturas.',
+                features: ['Isolamento seguro de módulos eletrônicos', 'Desengraxe técnico sem ácidos', 'Aplicação de verniz de motor', 'Acabamento acetinado sem acúmulo de poeira'],
+                featured: false,
+                active: true
+            }
+        ];
+
+        // Dados carregados em memória
+        let services = [];
+        let settings = {};
+
+        // Inicialização ao carregar a página
+        window.onload = function() {
+            loadDataFromStorage();
+            applyShopSettingsToUI();
+            renderCategoryFilters();
+            renderClientCatalog();
+            renderAdminList();
+        };
+
+        // Carregar dados do LocalStorage com fallback seguro
+        function loadDataFromStorage() {
+            try {
+                const savedServices = localStorage.getItem(STORAGE_KEY_SERVICES);
+                const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+
+                services = savedServices ? JSON.parse(savedServices) : [...defaultServices];
+                settings = savedSettings ? JSON.parse(savedSettings) : { ...defaultSettings };
+
+                if (!savedServices) {
+                    saveServicesToStorage();
+                }
+                if (!savedSettings) {
+                    saveSettingsToStorage();
+                }
+            } catch (error) {
+                console.error('Erro ao ler localStorage:', error);
+                services = [...defaultServices];
+                settings = { ...defaultSettings };
+            }
+        }
+
+        function saveServicesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
+            } catch (e) {
+                showToast('Atenção: Limite de armazenamento atingido. Tente usar imagens menores ou links URL.', 'error');
+            }
+        }
+
+        function saveSettingsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            } catch (e) {
+                showToast('Atenção: Limite de armazenamento do navegador atingido. Tente imagens mais leves.', 'error');
+            }
+        }
+
+        // Aplicar configurações da loja (Logo, Capa, Nome, Slogan, WhatsApp) na interface
+        function applyShopSettingsToUI() {
+            document.getElementById('header-shop-name').textContent = settings.shopName;
+            document.getElementById('header-shop-slogan').textContent = settings.shopSlogan;
+            document.getElementById('hero-shop-title').textContent = settings.shopName;
+            document.getElementById('hero-badge-slogan').textContent = settings.shopSlogan;
+            document.getElementById('footer-shop-name').textContent = settings.shopName;
+            document.title = `${settings.shopName} | Catálogo Digital`;
+
+            // Atualiza Capa de Fundo no Hero e no Preview do Painel
+            const activeCover = settings.coverImage || DEFAULT_COVER_URL;
+            document.getElementById('hero-cover-image').src = activeCover;
+            document.getElementById('admin-cover-preview').src = activeCover;
+
+            const btnResetCover = document.getElementById('btn-reset-cover');
+            if (settings.coverImage && settings.coverImage !== DEFAULT_COVER_URL) {
+                btnResetCover.classList.remove('hidden');
+            } else {
+                btnResetCover.classList.add('hidden');
+            }
+
+            // Atualiza Logo na Barra Superior, no Hero Banner e no Preview do Painel
+            const navbarLogoWrapper = document.getElementById('navbar-logo-wrapper');
+            const heroLogoInner = document.getElementById('hero-logo-inner');
+            const adminLogoPreview = document.getElementById('admin-logo-preview');
+            const btnResetLogo = document.getElementById('btn-reset-logo');
+
+            if (settings.logoImage) {
+                navbarLogoWrapper.innerHTML = `<img src="${settings.logoImage}" alt="Logo" class="w-full h-full object-cover">`;
+                heroLogoInner.innerHTML = `<img src="${settings.logoImage}" alt="Logo ${settings.shopName}" class="w-full h-full object-cover">`;
+                adminLogoPreview.innerHTML = `<img src="${settings.logoImage}" alt="Prévia Logo" class="w-full h-full object-cover">`;
+                btnResetLogo.classList.remove('hidden');
+            } else {
+                navbarLogoWrapper.innerHTML = `<i class="fa-solid fa-car-burst text-lg sm:text-xl"></i>`;
+                heroLogoInner.innerHTML = `<i class="fa-solid fa-car-burst text-3xl sm:text-4xl text-electricBlue"></i>`;
+                adminLogoPreview.innerHTML = `<i class="fa-solid fa-car-burst text-xl text-electricBlue"></i>`;
+                btnResetLogo.classList.add('hidden');
+            }
+
+            // Atualizar inputs de texto do painel
+            document.getElementById('setting-shop-name').value = settings.shopName;
+            document.getElementById('setting-shop-slogan').value = settings.shopSlogan;
+            document.getElementById('setting-whatsapp').value = settings.whatsapp;
+
+            // Link geral de WhatsApp no cabeçalho
+            const cleanPhone = settings.whatsapp.replace(/\D/g, '');
+            const generalMsg = encodeURIComponent(`Olá! Vim pelo catálogo digital da *${settings.shopName}* e gostaria de tirar uma dúvida.`);
+            document.getElementById('header-whatsapp-btn').href = `https://wa.me/${cleanPhone}?text=${generalMsg}`;
+        }
+
+        // Formata valores numéricos para Real Brasileiro (R$)
+        function formatCurrency(value) {
+            return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        // =====================================================================
+        // VITRINE DO CLIENTE: FILTROS E RENDERIZAÇÃO DOS CARDS
+        // =====================================================================
+        function renderCategoryFilters() {
+            const container = document.getElementById('category-filters');
+            if (!container) return;
+
+            const categories = ['Todos', 'Lavagem Técnica', 'Polimento & Correção', 'Vitrificação', 'Higienização Interna'];
+            container.innerHTML = categories.map(cat => {
+                const isActive = activeCategory === cat;
+                const activeClasses = isActive
+                    ? 'bg-electricBlue text-darkBg font-bold shadow-lg shadow-electricBlue/20 border-electricBlue'
+                    : 'bg-cardBg hover:bg-cardHover text-gray-300 border-gray-800 font-medium';
+                return `
+                    <button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-xl border text-xs sm:text-sm whitespace-nowrap transition-all ${activeClasses}">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(category) {
+            activeCategory = category;
+            renderCategoryFilters();
+            renderClientCatalog();
+        }
+
+        function renderClientCatalog() {
+            const grid = document.getElementById('services-grid');
+            const emptyState = document.getElementById('empty-catalog-state');
+            const searchInput = document.getElementById('search-service-input');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const filteredServices = services.filter(service => {
+                if (!service.active) return false;
+                const matchesCategory = activeCategory === 'Todos' || service.category === activeCategory;
+                const matchesSearch = !searchTerm ||
+                    service.title.toLowerCase().includes(searchTerm) ||
+                    service.description.toLowerCase().includes(searchTerm) ||
+                    service.category.toLowerCase().includes(searchTerm);
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filteredServices.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const cleanPhone = (settings.whatsapp || '').replace(/\D/g, '');
+
+            grid.innerHTML = filteredServices.map(service => {
+                const waMsg = encodeURIComponent(`Olá, *${settings.shopName}*! Tenho interesse no serviço *${service.title}* (${service.startingFrom ? 'a partir de ' : ''}${formatCurrency(service.price)}). Gostaria de agendar um horário.`);
+                const waUrl = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+
+                const featuresHtml = (service.features && service.features.length > 0)
+                    ? `<ul class="space-y-1.5 mb-5 pt-3 border-t border-gray-800/80">
+                        ${service.features.map(f => `
+                            <li class="flex items-start gap-2 text-xs text-gray-300">
+                                <i class="fa-solid fa-check text-electricBlue mt-0.5 shrink-0"></i>
+                                <span>${f}</span>
+                            </li>
+                        `).join('')}
+                       </ul>`
+                    : '';
+
+                return `
+                    <article class="group bg-cardBg border ${service.featured ? 'border-autoGold/50 shadow-xl shadow-autoGold/5' : 'border-gray-800'} rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-electricBlue/50">
+                        <div class="relative h-52 sm:h-56 overflow-hidden bg-gray-900">
+                            <img src="${service.image}" alt="${service.title}"
+                                onerror="this.src='https://placehold.co/800x500/131B2E/00D4FF?text=${encodeURIComponent(service.title)}'"
+                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            <div class="absolute inset-0 bg-gradient-to-t from-cardBg via-transparent to-black/30"></div>
+                            
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-2">
+                                <span class="px-3 py-1 rounded-lg bg-darkBg/85 backdrop-blur-md border border-gray-700/80 text-[11px] font-semibold text-electricBlue">
+                                    ${service.category}
+                                </span>
+                                ${service.featured ? `
+                                    <span class="px-2.5 py-1 rounded-lg bg-autoGold text-darkBg text-[11px] font-extrabold uppercase tracking-wide shadow-md">
+                                        <i class="fa-solid fa-star mr-1"></i>Mais Pedido
+                                    </span>
+                                ` : ''}
+                            </div>
+
+                            <div class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-darkBg/85 backdrop-blur-md border border-gray-800 text-[11px] font-medium text-gray-300 flex items-center gap-1.5">
+                                <i class="fa-regular fa-clock text-autoGold"></i>
+                                <span>${service.duration}</span>
+                            </div>
+                        </div>
+
+                        <div class="p-5 sm:p-6 flex-1 flex flex-col">
+                            <h3 class="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-electricBlue transition-colors">
+                                ${service.title}
+                            </h3>
+                            <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-4 flex-1">
+                                ${service.description}
+                            </p>
+
+                            ${featuresHtml}
+
+                            <div class="pt-4 border-t border-gray-800 flex items-center justify-between gap-3 mt-auto">
+                                <div>
+                                    <span class="block text-[11px] text-gray-400">
+                                        ${service.startingFrom ? 'A partir de' : 'Investimento'}
+                                    </span>
+                                    <span class="text-xl sm:text-2xl font-extrabold text-white">
+                                        ${formatCurrency(service.price)}
+                                    </span>
+                                </div>
+
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                                    class="px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-darkBg font-extrabold text-xs sm:text-sm transition-all shadow-lg shadow-emerald-500/20 flex items-center gap-2 shrink-0">
+                                    <i class="fa-brands fa-whatsapp text-base"></i>
+                                    <span>Agendar</span>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // ALTERNÂNCIA DE MODOS (CLIENTE VS DONO) E AUTENTICAÇÃO
+        // =====================================================================
+        function handleModeToggle() {
+            if (currentMode === 'client') {
+                if (isAdminAuthenticated) {
+                    switchMode('admin');
+                } else {
+                    openAuthModal();
+                }
+            } else {
+                switchMode('client');
+            }
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('admin-password').value = '';
+            setTimeout(() => document.getElementById('admin-password').focus(), 100);
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const passInput = document.getElementById('admin-password').value;
+            if (passInput === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                closeAuthModal();
+                switchMode('admin');
+                showToast('Bem-vindo ao Painel do Proprietário!', 'success');
+            } else {
+                showToast('Senha incorreta. Dica: digite 1234', 'error');
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const clientView = document.getElementById('client-view');
+            const adminView = document.getElementById('admin-view');
+            const toggleBtnText = document.getElementById('toggle-mode-text');
+            const toggleBtnTextMobile = document.getElementById('toggle-mode-text-mobile');
+            const toggleIcon = document.getElementById('toggle-mode-icon');
+            const headerWhatsappBtn = document.getElementById('header-whatsapp-btn');
+
+            if (mode === 'admin') {
+                clientView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                toggleBtnText.textContent = 'Modo Cliente';
+                toggleBtnTextMobile.textContent = 'Vitrine';
+                toggleIcon.className = 'fa-solid fa-store text-electricBlue';
+                headerWhatsappBtn.classList.add('hidden');
+                renderAdminList();
+            } else {
+                adminView.classList.add('hidden');
+                clientView.classList.remove('hidden');
+                toggleBtnText.textContent = 'Painel do Dono';
+                toggleBtnTextMobile.textContent = 'Admin';
+                toggleIcon.className = 'fa-solid fa-lock text-autoGold';
+                headerWhatsappBtn.classList.remove('hidden');
+                renderClientCatalog();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // PAINEL DO DONO: UPLOAD DE LOGO, CAPA E FOTOS DE SERVIÇOS (CANVAS)
+        // =====================================================================
+        
+        // Função utilitária genérica para comprimir imagens via HTML5 Canvas
+        function compressImageFile(file, maxWidth, maxHeight, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+                    if (maxHeight && height > maxHeight) {
+                        width = Math.round((width * maxHeight) / height);
+                        height = maxHeight;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Exporta em JPEG otimizado (ou PNG se for logo com transparência)
+                    const isPng = file.type === 'image/png';
+                    const outputFormat = isPng ? 'image/png' : 'image/jpeg';
+                    const compressedDataUrl = canvas.toDataURL(outputFormat, quality);
+                    callback(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Upload da Logo da Estética (máx 400x400px)
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            compressImageFile(file, 400, 400, 0.85, function(base64Logo) {
+                settings.logoImage = base64Logo;
+                saveSettingsToStorage();
+                applyShopSettingsToUI();
+                showToast('Logo atualizada e aplicada no topo!', 'success');
+            });
+            event.target.value = '';
+        }
+
+        function removeCustomLogo() {
+            settings.logoImage = '';
+            saveSettingsToStorage();
+            applyShopSettingsToUI();
+            showToast('Ícone padrão restaurado.', 'info');
+        }
+
+        // Upload da Imagem de Capa Panorâmica (máx 1280px largura, qualidade 0.80)
+        function handleCoverUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            compressImageFile(file, 1280, 720, 0.80, function(base64Cover) {
+                settings.coverImage = base64Cover;
+                saveSettingsToStorage();
+                applyShopSettingsToUI();
+                showToast('Capa de fundo atualizada com sucesso!', 'success');
+            });
+            event.target.value = '';
+        }
+
+        function removeCustomCover() {
+            settings.coverImage = DEFAULT_COVER_URL;
+            saveSettingsToStorage();
+            applyShopSettingsToUI();
+            showToast('Capa padrão restaurada.', 'info');
+        }
+
+        // Upload de Foto de Serviço (máx 800px largura)
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            compressImageFile(file, 800, 600, 0.78, function(base64ServiceImg) {
+                currentUploadedBase64 = base64ServiceImg;
+                showImagePreview(currentUploadedBase64);
+                showToast('Foto do serviço carregada e otimizada!', 'success');
+            });
+        }
+
+        function showImagePreview(src) {
+            const container = document.getElementById('image-preview-container');
+            const img = document.getElementById('image-preview');
+            img.src = src;
+            container.classList.remove('hidden');
+        }
+
+        function hideImagePreview() {
+            const container = document.getElementById('image-preview-container');
+            container.classList.add('hidden');
+            document.getElementById('image-preview').src = '';
+        }
+
+        function clearImage() {
+            currentUploadedBase64 = '';
+            document.getElementById('service-image-file').value = '';
+            hideImagePreview();
+        }
+
+        function handleSaveService(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('service-id').value;
+            const title = document.getElementById('service-title').value.trim();
+            const category = document.getElementById('service-category').value;
+            const duration = document.getElementById('service-duration').value.trim();
+            const price = parseFloat(document.getElementById('service-price').value);
+            const startingFrom = document.getElementById('service-starting-from').checked;
+            const description = document.getElementById('service-description').value.trim();
+            const featuresRaw = document.getElementById('service-features').value.trim();
+            const featured = document.getElementById('service-featured').checked;
+            const active = document.getElementById('service-active').checked;
+
+            // Determina a fonte da imagem
+            let finalImage = currentUploadedBase64;
+            if (!finalImage) {
+                finalImage = 'https://placehold.co/800x500/131B2E/00D4FF?text=' + encodeURIComponent(title);
+            }
+
+            const featuresArray = featuresRaw 
+                ? featuresRaw.split(',').map(item => item.trim()).filter(item => item.length > 0)
+                : [];
+
+            if (id) {
+                // Editando serviço existente
+                const index = services.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    services[index] = {
+                        ...services[index],
+                        title, category, duration, price, startingFrom,
+                        image: finalImage, description, features: featuresArray,
+                        featured, active
+                    };
+                    showToast('Serviço atualizado com sucesso!', 'success');
+                }
+            } else {
+                // Criando novo serviço
+                const newService = {
+                    id: 'srv-' + Date.now(),
+                    title, category, duration, price, startingFrom,
+                    image: finalImage, description, features: featuresArray,
+                    featured, active
+                };
+                services.unshift(newService);
+                showToast('Novo serviço adicionado ao catálogo!', 'success');
+            }
+
+            saveServicesToStorage();
+            resetServiceForm();
+            renderAdminList();
+            renderClientCatalog();
+        }
+
+        function editService(id) {
+            const service = services.find(s => s.id === id);
+            if (!service) return;
+
+            document.getElementById('service-id').value = service.id;
+            document.getElementById('service-title').value = service.title;
+            document.getElementById('service-category').value = service.category;
+            document.getElementById('service-duration').value = service.duration;
+            document.getElementById('service-price').value = service.price;
+            document.getElementById('service-starting-from').checked = service.startingFrom;
+            document.getElementById('service-description').value = service.description;
+            document.getElementById('service-features').value = (service.features || []).join(', ');
+            document.getElementById('service-featured').checked = service.featured;
+            document.getElementById('service-active').checked = service.active;
+
+            currentUploadedBase64 = service.image;
+            showImagePreview(service.image);
+
+            // Atualiza UI do formulário para modo edição
+            document.getElementById('form-section-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-autoGold"></i> Editando Serviço';
+            document.getElementById('submit-btn-text').textContent = 'Salvar Alterações';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            // Rola suavemente até o formulário no mobile
+            document.getElementById('service-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetServiceForm() {
+            document.getElementById('service-form').reset();
+            document.getElementById('service-id').value = '';
+            document.getElementById('service-active').checked = true;
+            clearImage();
+
+            document.getElementById('form-section-title').innerHTML = '<i class="fa-solid fa-plus-circle text-electricBlue"></i> Novo Serviço';
+            document.getElementById('submit-btn-text').textContent = 'Salvar Serviço no Catálogo';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function toggleServiceVisibility(id) {
+            const index = services.findIndex(s => s.id === id);
+            if (index !== -1) {
+                services[index].active = !services[index].active;
+                saveServicesToStorage();
+                renderAdminList();
+                renderClientCatalog();
+                showToast(services[index].active ? 'Serviço ativado no catálogo.' : 'Serviço ocultado da vitrine.', 'info');
+            }
+        }
+
+        function toggleServiceFeatured(id) {
+            const index = services.findIndex(s => s.id === id);
+            if (index !== -1) {
+                services[index].featured = !services[index].featured;
+                saveServicesToStorage();
+                renderAdminList();
+                renderClientCatalog();
+                showToast(services[index].featured ? 'Serviço marcado como destaque!' : 'Destaque removido.', 'info');
+            }
+        }
+
+        function confirmDeleteService(id) {
+            const service = services.find(s => s.id === id);
+            if (!service) return;
+
+            openConfirmModal(
+                'Excluir Serviço',
+                `Deseja realmente remover "${service.title}" do seu catálogo?`,
+                () => {
+                    services = services.filter(s => s.id !== id);
+                    saveServicesToStorage();
+                    renderAdminList();
+                    renderClientCatalog();
+                    showToast('Serviço excluído permanentemente.', 'info');
+                }
+            );
+        }
+
+        function confirmRestoreDefaults() {
+            openConfirmModal(
+                'Restaurar Catálogo Padrão',
+                'Isso substituirá suas alterações atuais pelos serviços de exemplo originais. Continuar?',
+                () => {
+                    services = [...defaultServices];
+                    settings = { ...defaultSettings };
+                    saveServicesToStorage();
+                    saveSettingsToStorage();
+                    applyShopSettingsToUI();
+                    resetServiceForm();
+                    renderAdminList();
+                    renderClientCatalog();
+                    showToast('Exemplos padrão restaurados com sucesso!', 'success');
+                }
+            );
+        }
+
+        function handleSaveSettings(event) {
+            event.preventDefault();
+            settings.shopName = document.getElementById('setting-shop-name').value.trim();
+            settings.shopSlogan = document.getElementById('setting-shop-slogan').value.trim();
+            settings.whatsapp = document.getElementById('setting-whatsapp').value.trim();
+
+            saveSettingsToStorage();
+            applyShopSettingsToUI();
+            renderClientCatalog();
+            showToast('Dados da estética atualizados!', 'success');
+        }
+
+        // Renderiza a lista de gerenciamento do dono
+        function renderAdminList() {
+            const container = document.getElementById('admin-services-list');
+            const countBadge = document.getElementById('admin-services-count');
+            countBadge.textContent = `${services.length} ${services.length === 1 ? 'serviço' : 'serviços'}`;
+
+            if (services.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 border border-dashed border-gray-800 rounded-xl">
+                        <p class="text-sm text-gray-400">Nenhum serviço cadastrado ainda. Use o formulário ao lado para adicionar.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = services.map(service => {
+                const statusBadge = service.active 
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Visível</span>`
+                    : `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-gray-400 border border-gray-700">Oculto</span>`;
+
+                return `
+                    <div class="bg-darkBg/80 border ${service.active ? 'border-gray-800' : 'border-gray-800/40 opacity-60'} rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 transition-all hover:border-gray-700">
+                        <img src="${service.image}" alt="${service.title}" 
+                            onerror="this.src='https://placehold.co/200x200/131B2E/00D4FF?text=Foto'"
+                            class="w-full sm:w-24 h-32 sm:h-20 rounded-lg object-cover shrink-0 bg-gray-900">
+                        
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-[11px] font-semibold text-electricBlue">${service.category}</span>
+                                ${statusBadge}
+                                ${service.featured ? '<span class="text-[10px] text-autoGold font-bold"><i class="fa-solid fa-star"></i> Destaque</span>' : ''}
+                            </div>
+                            <h4 class="text-base font-bold text-white truncate">${service.title}</h4>
+                            <p class="text-xs text-gray-400 mt-0.5">
+                                ${service.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(service.price)}</strong> • <i class="fa-regular fa-clock"></i> ${service.duration}
+                            </p>
+                        </div>
+
+                        <!-- Ações Rápidas -->
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-800">
+                            <button onclick="toggleServiceFeatured('${service.id}')" title="Destacar Serviço"
+                                class="p-2.5 rounded-lg bg-gray-800/80 hover:bg-gray-700 ${service.featured ? 'text-autoGold' : 'text-gray-400'} transition-colors">
+                                <i class="fa-solid fa-star text-xs"></i>
+                            </button>
+                            <button onclick="toggleServiceVisibility('${service.id}')" title="${service.active ? 'Ocultar do Catálogo' : 'Mostrar no Catálogo'}"
+                                class="p-2.5 rounded-lg bg-gray-800/80 hover:bg-gray-700 text-gray-300 transition-colors">
+                                <i class="fa-solid ${service.active ? 'fa-eye' : 'fa-eye-slash'} text-xs"></i>
+                            </button>
+                            <button onclick="editService('${service.id}')" title="Editar Serviço"
+                                class="px-3 py-2 rounded-lg bg-electricBlue/15 hover:bg-electricBlue/25 text-electricBlue font-semibold text-xs transition-colors flex items-center gap-1.5">
+                                <i class="fa-solid fa-pen"></i>
+                                <span>Editar</span>
+                            </button>
+                            <button onclick="confirmDeleteService('${service.id}')" title="Excluir Serviço"
+                                class="p-2.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 transition-colors">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // UTILITÁRIOS DE INTERFACE (MODAL DE CONFIRMAÇÃO E TOAST NOTIFICATIONS)
+        // =====================================================================
+        function openConfirmModal(title, message, onConfirmCallback) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            
+            const yesBtn = document.getElementById('confirm-btn-yes');
+            yesBtn.onclick = () => {
+                onConfirmCallback();
+                closeConfirmModal();
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+                error: 'bg-red-950/95 border-red-500/50 text-red-200',
+                info: 'bg-cardBg/95 border-electricBlue/50 text-gray-100'
+            };
+
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-red-400',
+                info: 'fa-circle-info text-electricBlue'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border backdrop-blur-md shadow-2xl text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
