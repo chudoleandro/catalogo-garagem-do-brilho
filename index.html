@@ -255,7 +255,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
             <!-- Banner Superior do Painel -->
-            <div class="bg-gradient-to-r from-cardBg to-[#182238] border border-gray-800 rounded-2xl p-6 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="bg-gradient-to-r from-cardBg to-[#182238] border border-gray-800 rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 text-autoGold text-xs font-bold uppercase tracking-wider mb-1">
                         <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
@@ -273,12 +273,12 @@
                 </div>
             </div>
 
-            <!-- Submenus de Navegação do Painel Administrativo -->
-            <div class="flex flex-wrap items-center gap-2 mb-8 bg-cardBg/80 border border-gray-800 p-2 rounded-2xl">
+            <!-- Submenus do Painel Administrativo -->
+            <div class="bg-cardBg/80 border border-gray-800 rounded-2xl p-2 mb-8 flex flex-wrap items-center gap-2">
                 <button type="button" id="admin-tab-services" onclick="switchAdminSubmenu('services')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-electricBlue text-darkBg shadow-md shadow-electricBlue/20 transition-all">
-                    <i class="fa-solid fa-car-burst"></i>
-                    <span>Serviços</span>
+                    <i class="fa-solid fa-car-wash"></i>
+                    <span>Serviços & Categorias</span>
                 </button>
                 <button type="button" id="admin-tab-identity" onclick="switchAdminSubmenu('identity')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
@@ -290,14 +290,16 @@
                     <i class="fa-solid fa-tags"></i>
                     <span>Promoções</span>
                 </button>
+                <button type="button" id="admin-tab-database" onclick="switchAdminSubmenu('database')"
+                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
+                    <i class="fa-solid fa-database"></i>
+                    <span>Banco Firestore</span>
+                </button>
             </div>
 
-            <!-- SUBMENU 1: SERVIÇOS -->
+            <!-- SUBMENU 1: SERVIÇOS & CATEGORIAS -->
             <div id="admin-submenu-services" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                <!-- Coluna Esquerda: Formulário de Cadastro/Edição -->
                 <div class="lg:col-span-5 space-y-6">
-
                     <!-- Card: Adicionar / Editar Serviço -->
                     <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
                         <div class="flex items-center justify-between mb-5 pb-4 border-b border-gray-800">
@@ -312,23 +314,17 @@
                         <form id="service-form" onsubmit="handleSaveService(event)" class="space-y-4">
                             <input type="hidden" id="service-id">
 
-                            <!-- Nome do Serviço -->
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome do Serviço *</label>
                                 <input type="text" id="service-title" required placeholder="Ex: Vitrificação Cerâmica 9H"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
-                            <!-- Categoria e Tempo -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Categoria *</label>
                                     <select id="service-category" required
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
-                                        <option value="Lavagem Técnica">Lavagem Técnica</option>
-                                        <option value="Polimento & Correção">Polimento & Correção</option>
-                                        <option value="Vitrificação">Vitrificação</option>
-                                        <option value="Higienização Interna">Higienização Interna</option>
                                     </select>
                                 </div>
                                 <div>
@@ -338,29 +334,38 @@
                                 </div>
                             </div>
 
-                            <!-- Preço e Prefixo -->
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Valor (R$) <span class="text-gray-500 font-normal normal-case">(opcional)</span></label>
-                                    <input type="number" id="service-price" step="0.01" min="0" placeholder="Ex: 350.00"
-                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
-                                </div>
-                                <div class="flex items-end pb-2">
-                                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                                        <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
-                                        <span class="text-xs text-gray-300">Exibir "A partir de"</span>
-                                    </label>
+                            <!-- Criar Nova Categoria -->
+                            <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2">
+                                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Criar Nova Categoria (Opcional)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="new-category-input" placeholder="Ex: Coating de Rodas"
+                                        class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricBlue">
+                                    <button type="button" onclick="handleAddCategory()"
+                                        class="px-3.5 py-2 rounded-xl bg-electricBlue/15 hover:bg-electricBlue/25 border border-electricBlue/40 text-electricBlue text-xs font-bold transition-colors shrink-0">
+                                        + Criar
+                                    </button>
                                 </div>
                             </div>
 
-                            <!-- Opção Valor Após Avaliação (Disponível para todos os serviços e opcional) -->
-                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl px-3.5 py-2.5">
-                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                            <!-- Preço e Valor Após Avaliação -->
+                            <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3.5 space-y-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Valor (R$) <span class="text-gray-500 normal-case">(opcional)</span></label>
+                                        <input type="number" id="service-price" step="0.01" min="0" placeholder="Ex: 350.00"
+                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                    </div>
+                                    <div class="pt-4">
+                                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                                            <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
+                                            <span class="text-xs text-gray-300">Exibir "A partir de"</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1 border-t border-gray-800/80">
                                     <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
-                                    <span class="text-xs font-medium text-gray-200">
-                                        <i class="fa-solid fa-clipboard-check text-autoGold mr-1"></i>
-                                        Valor após avaliação <span class="text-gray-400 font-normal">(opcional — oculta o preço no catálogo)</span>
-                                    </span>
+                                    <span class="text-xs font-semibold text-autoGold">Valor após avaliação (oculta preço no catálogo)</span>
                                 </label>
                             </div>
 
@@ -368,14 +373,12 @@
                             <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-4 space-y-3">
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Foto do Serviço *</label>
 
-                                <!-- Botão de Upload -->
                                 <label class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gray-800 hover:bg-gray-700 border border-dashed border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors">
                                     <i class="fa-solid fa-camera text-sm"></i>
                                     <span>Selecionar Foto do Celular ou PC</span>
                                     <input type="file" id="service-image-file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
                                 </label>
 
-                                <!-- Preview da Imagem -->
                                 <div id="image-preview-container" class="hidden relative rounded-xl overflow-hidden border border-gray-700 h-40 bg-black">
                                     <img id="image-preview" src="" alt="Pré-visualização" class="w-full h-full object-cover">
                                     <button type="button" onclick="clearImage()" title="Remover foto" class="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/80 text-red-400 hover:text-white flex items-center justify-center transition-colors">
@@ -384,21 +387,18 @@
                                 </div>
                             </div>
 
-                            <!-- Descrição Detalhada -->
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional *</label>
                                 <textarea id="service-description" required rows="3" placeholder="Descreva os benefícios, produtos utilizados e o resultado esperado..."
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors"></textarea>
                             </div>
 
-                            <!-- Etapas / O que está incluso -->
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Etapas Inclusas (separadas por vírgula)</label>
                                 <input type="text" id="service-features" placeholder="Ex: Lavagem Snow Foam, Descontaminação, Selante UV"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
-                            <!-- Opções de Destaque e Visibilidade -->
                             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                                 <label class="flex items-center gap-2 cursor-pointer select-none">
                                     <input type="checkbox" id="service-featured" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
@@ -410,7 +410,6 @@
                                 </label>
                             </div>
 
-                            <!-- Botão Salvar -->
                             <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-electricBlue/20 flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-floppy-disk"></i>
                                 <span id="submit-btn-text">Salvar Serviço no Catálogo</span>
@@ -437,18 +436,17 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
-            <!-- SUBMENU 2: IDENTIDADE & LOJA -->
-            <div id="admin-submenu-identity" class="hidden max-w-2xl">
+            <!-- SUBMENU 2: IDENTIDADE VISUAL & CONFIGURAÇÕES DA LOJA -->
+            <div id="admin-submenu-identity" class="hidden max-w-3xl mx-auto">
                 <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                    <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4 pb-3 border-b border-gray-800">
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-5 pb-3 border-b border-gray-800">
                         <i class="fa-solid fa-palette text-autoGold"></i> Identidade Visual e Informações da Loja
                     </h3>
                     <form onsubmit="handleSaveSettings(event)" class="space-y-4">
 
-                        <!-- Upload Direto da Logo (Sem link de URL) -->
+                        <!-- Upload Direto da Logo -->
                         <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Logo da Estética</label>
@@ -469,7 +467,7 @@
                             </div>
                         </div>
 
-                        <!-- Upload Direto da Capa de Fundo (Sem link de URL) + Barra de Brilho/Opacidade -->
+                        <!-- Upload Direto da Capa de Fundo + Barra de Brilho/Opacidade -->
                         <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Imagem de Capa (Fundo do Topo)</label>
@@ -478,9 +476,9 @@
                                 </button>
                             </div>
 
-                            <div class="relative rounded-xl overflow-hidden border border-gray-700 h-28 bg-black">
-                                <img id="admin-cover-preview" src="" alt="Prévia da Capa" style="opacity: 0.45;" class="w-full h-full object-cover transition-opacity duration-200">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
+                            <div class="relative rounded-xl overflow-hidden border border-gray-700 h-32 bg-black">
+                                <img id="admin-cover-preview" src="" alt="Prévia da Capa" class="w-full h-full object-cover transition-opacity duration-200">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-2.5">
                                     <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-darkBg/90 hover:bg-gray-800 border border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors backdrop-blur-sm">
                                         <i class="fa-solid fa-image"></i>
                                         <span>Trocar Foto de Capa</span>
@@ -489,22 +487,14 @@
                                 </div>
                             </div>
 
-                            <!-- Barra para ajustar se a capa fica mais clara ou mais escura -->
                             <div class="space-y-1.5 pt-1">
-                                <div class="flex items-center justify-between text-[11px]">
-                                    <span class="text-gray-300 font-semibold flex items-center gap-1.5">
-                                        <i class="fa-solid fa-circle-half-stroke text-electricBlue"></i>
-                                        Intensidade da Capa (Mais Escuro / Mais Claro)
-                                    </span>
-                                    <span id="cover-opacity-value" class="font-bold text-autoGold">45%</span>
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="text-gray-300 font-medium">Intensidade da Capa (Mais claro / Mais escuro)</span>
+                                    <span id="cover-opacity-value" class="font-bold text-electricBlue">45%</span>
                                 </div>
                                 <input type="range" id="setting-cover-opacity" min="10" max="100" step="1" value="45"
                                     oninput="handleCoverOpacityInput(this.value)"
-                                    class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-electricBlue">
-                                <div class="flex justify-between text-[10px] text-gray-500">
-                                    <span>Mais escuro</span>
-                                    <span>Mais claro</span>
-                                </div>
+                                    class="w-full accent-electricBlue cursor-pointer">
                             </div>
                         </div>
 
@@ -521,7 +511,6 @@
                         <div>
                             <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Frase Central (Acima das Informações da Loja)</label>
                             <textarea id="setting-center-description" rows="2" required
-                                placeholder="Ex: Cuidado extremo em cada detalhe do seu veículo..."
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold"></textarea>
                         </div>
                         <div>
@@ -555,22 +544,69 @@
             </div>
 
             <!-- SUBMENU 3: PROMOÇÕES -->
-            <div id="admin-submenu-promotions" class="hidden space-y-6">
+            <div id="admin-submenu-promotions" class="hidden">
                 <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-800">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
                         <div>
                             <h3 class="text-lg font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-tags text-autoGold"></i> Promoções nos Serviços
                             </h3>
-                            <p class="text-xs text-gray-400">Ative ofertas, defina um valor promocional ou selo especial para qualquer serviço do catálogo.</p>
+                            <p class="text-xs text-gray-400">Ative ofertas especiais, defina valores promocionais ou personalize etiquetas para os clientes</p>
                         </div>
-                        <span id="admin-promotions-count" class="px-3 py-1 rounded-full bg-autoGold/15 border border-autoGold/40 text-xs font-bold text-autoGold self-start sm:self-auto">
+                        <span id="admin-promotions-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-autoGold">
                             0 em promoção
                         </span>
                     </div>
 
                     <div id="admin-promotions-list" class="space-y-4">
                         <!-- Lista de promoções renderizada via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBMENU 4: BANCO FIRESTORE (COLEÇÕES & DOCUMENTOS) -->
+            <div id="admin-submenu-database" class="hidden max-w-4xl mx-auto">
+                <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-database text-electricBlue"></i> Banco de Dados Firestore (Coleções & Documentos)
+                            </h3>
+                            <p class="text-xs text-gray-400">Crie ou sincronize todas as coleções e documentos do catálogo em tempo real para os clientes</p>
+                        </div>
+                        <span id="firestore-status-badge" class="px-3 py-1.5 rounded-xl bg-darkBg border border-gray-700 text-xs font-bold text-gray-300">
+                            Verificando conexão...
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
+                            <div class="font-bold text-electricBlue mb-1">services</div>
+                            <div class="text-gray-400">Documentos de serviços, preços e destaque</div>
+                        </div>
+                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
+                            <div class="font-bold text-autoGold mb-1">categories</div>
+                            <div class="text-gray-400">Documento <code class="text-gray-200">main</code> com categorias do catálogo</div>
+                        </div>
+                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
+                            <div class="font-bold text-emerald-400 mb-1">promotions</div>
+                            <div class="text-gray-400">Documentos de promoções ativas por serviço</div>
+                        </div>
+                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
+                            <div class="font-bold text-pink-400 mb-1">shop_meta</div>
+                            <div class="text-gray-400">Documento <code class="text-gray-200">main</code> com nome, frase e contato</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-darkBg/60 border border-gray-800 rounded-2xl p-4">
+                        <div class="text-xs text-gray-300 leading-relaxed">
+                            Clique em <strong>Criar / Sincronizar Todas as Coleções</strong> para gravar imediatamente todos os documentos no Firestore e ativar o espelhamento em tempo real.
+                        </div>
+                        <button type="button" id="btn-provision-firestore" onclick="provisionAllFirestoreCollections()"
+                            class="px-5 py-3 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs font-extrabold uppercase tracking-wider transition-all shadow-lg shadow-electricBlue/20 shrink-0 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>Criar / Sincronizar Todas as Coleções</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -590,25 +626,639 @@
     </footer>
 
     <!-- ===================================================================== -->
+    <!-- INTEGRAÇÃO FIREBASE FIRESTORE EM TEMPO REAL (VITRINE + PAINEL ADMIN)  -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuração do Firebase via variáveis globais do ambiente ou fallback do projeto
+        const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'garagem-do-brilho-app';
+        const appId = String(rawAppId || 'garagem-do-brilho-app').replace(/[\/\\]/g, '_');
+
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+            }
+        } catch (cfgErr) {
+            console.warn('Configuração do Firebase inválida ou ausente:', cfgErr);
+        }
+
+        if (!firebaseConfig || !firebaseConfig.apiKey) {
+            firebaseConfig = {
+                apiKey: "AIzaSyBr4XDsvBPLVZOsLaMKybGAPqJRHGlrWH0",
+                authDomain: "catalogo-estetica.firebaseapp.com",
+                projectId: "catalogo-estetica",
+                storageBucket: "catalogo-estetica.firebasestorage.app",
+                messagingSenderId: "874160727510",
+                appId: "1:874160727510:web:1784771b35464c894bf077"
+            };
+        }
+
+        let db = null;
+        let auth = null;
+        let isFirebaseReady = false;
+        let hasSeededInitialData = false;
+        let hasNotifiedAuthConfig = false;
+        const unsubscribeListeners = [];
+
+        function getServicesCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'services');
+        }
+
+        function getServiceDocRef(serviceId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'services', String(serviceId));
+        }
+
+        function getCategoriesCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+        }
+
+        function getCategoriesDocRef() {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'categories', 'main');
+        }
+
+        function getPromotionsCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'promotions');
+        }
+
+        function getPromotionDocRef(serviceId) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'promotions', String(serviceId));
+        }
+
+        function getShopMetaCollectionRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'shop_meta');
+        }
+
+        function getShopMetaDocRef() {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'shop_meta', 'main');
+        }
+
+        function updateFirestoreStatusBadge(text, tone = 'info') {
+            const badge = document.getElementById('firestore-status-badge');
+            if (!badge) return;
+            const map = {
+                ok: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+                error: 'bg-red-500/15 border-red-500/40 text-red-300',
+                info: 'bg-darkBg border-gray-700 text-electricBlue'
+            };
+            badge.className = `px-3 py-1.5 rounded-xl border text-xs font-bold ${map[tone] || map.info}`;
+            badge.textContent = text;
+        }
+
+        async function ensureFirestoreAndOptionalAuth() {
+            if (!db && firebaseConfig && firebaseConfig.apiKey) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                try {
+                    auth = getAuth(app);
+                } catch (authInitErr) {
+                    console.warn('Auth não inicializado:', authInitErr);
+                    auth = null;
+                }
+            }
+
+            if (auth && !auth.currentUser) {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (authErr) {
+                    const errCode = authErr?.code || '';
+                    console.warn('Autenticação anônima ignorada ou pendente:', errCode, authErr);
+                    if (errCode === 'auth/configuration-not-found' && !hasNotifiedAuthConfig) {
+                        hasNotifiedAuthConfig = true;
+                        if (typeof showToast === 'function') {
+                            showToast('Firestore ativo em modo aberto. Se quiser usar Auth, clique em "Começar" na aba Authentication do Firebase.', 'info');
+                        }
+                    }
+                }
+            }
+
+            isFirebaseReady = Boolean(db);
+            return isFirebaseReady;
+        }
+
+        async function provisionAllFirestoreCollections(silent = false) {
+            const ready = await ensureFirestoreAndOptionalAuth();
+            if (!ready || !db) {
+                updateFirestoreStatusBadge('Offline / Verifique Firestore', 'error');
+                if (!silent && typeof showToast === 'function') {
+                    showToast('Verifique se o Cloud Firestore foi criado no projeto Firebase.', 'error');
+                }
+                return false;
+            }
+
+            try {
+                updateFirestoreStatusBadge('Criando coleções e documentos...', 'info');
+
+                const safeCategories = Array.isArray(categories) && categories.length > 0 ? [...categories] : [...DEFAULT_CATEGORIES];
+                const safeServices = Array.isArray(services) && services.length > 0 ? [...services] : [...defaultServices];
+                const safeSettings = { ...defaultSettings, ...settings };
+
+                await setDoc(getShopMetaDocRef(), {
+                    ...safeSettings,
+                    settings: safeSettings,
+                    updatedAt: Date.now()
+                }, { merge: true });
+
+                await setDoc(getCategoriesDocRef(), {
+                    items: safeCategories,
+                    categories: safeCategories,
+                    updatedAt: Date.now()
+                }, { merge: true });
+
+                for (const srv of safeServices) {
+                    if (!srv || !srv.id) continue;
+                    await setDoc(getServiceDocRef(srv.id), {
+                        ...srv,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+
+                    await setDoc(getPromotionDocRef(srv.id), {
+                        serviceId: srv.id,
+                        title: srv.title || '',
+                        promoActive: Boolean(srv.promoActive),
+                        promoPrice: (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? Number(srv.promoPrice) : null,
+                        promoBadge: srv.promoBadge || 'Oferta Especial',
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+
+                updateFirestoreStatusBadge('Conectado • Coleções criadas e sincronizadas', 'ok');
+                if (!silent && typeof showToast === 'function') {
+                    showToast('Coleções services, categories, promotions e shop_meta criadas no Firestore!', 'success');
+                }
+                return true;
+            } catch (err) {
+                console.error('Erro ao criar coleções no Firestore:', err);
+                const codeInfo = err?.code ? ` (${err.code})` : '';
+                updateFirestoreStatusBadge(`Erro ao gravar${codeInfo}`, 'error');
+                if (!silent && typeof showToast === 'function') {
+                    showToast(`Falha ao criar coleções no Firestore${codeInfo}. Verifique se o Firestore Database está criado e publicado.`, 'error');
+                }
+                return false;
+            }
+        }
+
+        window.provisionAllFirestoreCollections = provisionAllFirestoreCollections;
+
+        async function initRealtimeFirebase() {
+            try {
+                if (!firebaseConfig || !firebaseConfig.apiKey) {
+                    updateFirestoreStatusBadge('Sem configuração Firebase', 'error');
+                    return;
+                }
+
+                const ready = await ensureFirestoreAndOptionalAuth();
+                if (!ready || !db) {
+                    updateFirestoreStatusBadge('Firestore indisponível', 'error');
+                    return;
+                }
+
+                updateFirestoreStatusBadge('Conectado • Tempo real ativo', 'ok');
+                await ensureInitialSeedIfEmpty();
+                attachRealtimeListeners();
+            } catch (err) {
+                console.error('Erro ao inicializar Firebase em tempo real:', err);
+                const codeInfo = err?.code ? ` (${err.code})` : '';
+                updateFirestoreStatusBadge(`Erro de conexão${codeInfo}`, 'error');
+                if (typeof showToast === 'function') {
+                    showToast(`Banco em tempo real indisponível${codeInfo}. Verifique Firestore no Firebase.`, 'error');
+                }
+            }
+        }
+
+        async function ensureInitialSeedIfEmpty() {
+            if (!isFirebaseReady || !db || hasSeededInitialData) return;
+            hasSeededInitialData = true;
+
+            try {
+                const [metaSnap, catSnap] = await Promise.all([
+                    getDoc(getShopMetaDocRef()),
+                    getDoc(getCategoriesDocRef())
+                ]);
+
+                if (!metaSnap.exists() || !catSnap.exists()) {
+                    await provisionAllFirestoreCollections(true);
+                    return;
+                }
+
+                const currentServices = Array.isArray(services) && services.length > 0 ? services : defaultServices;
+                for (const srv of currentServices) {
+                    if (!srv || !srv.id) continue;
+                    const [srvSnap, promoSnap] = await Promise.all([
+                        getDoc(getServiceDocRef(srv.id)),
+                        getDoc(getPromotionDocRef(srv.id))
+                    ]);
+                    if (!srvSnap.exists()) {
+                        await setDoc(getServiceDocRef(srv.id), { ...srv, updatedAt: Date.now() }, { merge: true });
+                    }
+                    if (!promoSnap.exists()) {
+                        await setDoc(getPromotionDocRef(srv.id), {
+                            serviceId: srv.id,
+                            title: srv.title || '',
+                            promoActive: Boolean(srv.promoActive),
+                            promoPrice: (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? Number(srv.promoPrice) : null,
+                            promoBadge: srv.promoBadge || 'Oferta Especial',
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    }
+                }
+            } catch (seedErr) {
+                console.warn('Não foi possível semear dados iniciais no Firestore:', seedErr);
+                if (typeof showToast === 'function') {
+                    const codeInfo = seedErr?.code ? ` (${seedErr.code})` : '';
+                    showToast(`Crie o Firestore Database no console do Firebase para publicar aos clientes${codeInfo}.`, 'error');
+                }
+            }
+        }
+
+        function attachRealtimeListeners() {
+            if (!isFirebaseReady || !db) return;
+
+            while (unsubscribeListeners.length > 0) {
+                const unsub = unsubscribeListeners.pop();
+                if (typeof unsub === 'function') unsub();
+            }
+
+            const unsubServices = onSnapshot(
+                getServicesCollectionRef(),
+                (snapshot) => {
+                    const remoteServices = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        if (data && typeof data === 'object') {
+                            remoteServices.push({
+                                ...data,
+                                id: data.id || docSnap.id
+                            });
+                        }
+                    });
+
+                    remoteServices.sort((a, b) => {
+                        const numA = Number(String(a.id || '').replace(/\D+/g, '')) || 0;
+                        const numB = Number(String(b.id || '').replace(/\D+/g, '')) || 0;
+                        if (String(a.id || '').startsWith('srv-') && String(b.id || '').startsWith('srv-')) {
+                            if (a.id.length > 8 && b.id.length > 8) return numB - numA;
+                        }
+                        return 0;
+                    });
+
+                    if (remoteServices.length > 0) {
+                        services = remoteServices;
+                        try {
+                            localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
+                        } catch (_) {}
+                    }
+
+                    let addedCat = false;
+                    services.forEach((srv) => {
+                        if (srv && srv.category && !categories.some((c) => c.toLowerCase() === String(srv.category).trim().toLowerCase())) {
+                            categories.push(String(srv.category).trim());
+                            addedCat = true;
+                        }
+                    });
+                    if (addedCat) {
+                        renderCategorySelectOptions();
+                        renderCategoryFilters();
+                    }
+
+                    if (typeof renderClientCatalog === 'function') renderClientCatalog();
+                    if (typeof renderAdminServicesList === 'function') renderAdminServicesList();
+                    if (typeof renderAdminPromotionsList === 'function') renderAdminPromotionsList();
+                },
+                (err) => {
+                    console.error('Erro no snapshot de serviços:', err);
+                }
+            );
+
+            const unsubMeta = onSnapshot(
+                getShopMetaDocRef(),
+                (docSnap) => {
+                    if (!docSnap.exists()) return;
+
+                    const data = docSnap.data() || {};
+                    const incomingSettings = (data.settings && typeof data.settings === 'object') ? data.settings : data;
+                    const parsedOpacity = Number(incomingSettings.coverOpacity);
+                    settings = {
+                        ...defaultSettings,
+                        ...incomingSettings,
+                        centerDescription: (typeof incomingSettings.centerDescription === 'string' && incomingSettings.centerDescription.trim())
+                            ? incomingSettings.centerDescription
+                            : DEFAULT_CENTER_DESCRIPTION,
+                        displayPhone: incomingSettings.displayPhone || FIXED_PHONE,
+                        address: incomingSettings.address || FIXED_ADDRESS,
+                        instagram: incomingSettings.instagram || FIXED_INSTAGRAM,
+                        coverOpacity: Number.isFinite(parsedOpacity)
+                            ? Math.min(100, Math.max(10, parsedOpacity))
+                            : DEFAULT_COVER_OPACITY
+                    };
+                    try {
+                        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                    } catch (_) {}
+
+                    if (Array.isArray(data.categories) && data.categories.length > 0) {
+                        categories = data.categories
+                            .map((c) => String(c || '').trim())
+                            .filter((c) => c && c.toLowerCase() !== 'todos');
+                        if (categories.length === 0) categories = [...DEFAULT_CATEGORIES];
+                        try {
+                            localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+                        } catch (_) {}
+                    }
+
+                    if (typeof applyShopSettingsToUI === 'function') applyShopSettingsToUI();
+                    if (typeof renderCategorySelectOptions === 'function') renderCategorySelectOptions();
+                    if (typeof renderCategoryFilters === 'function') renderCategoryFilters();
+                    if (typeof renderClientCatalog === 'function') renderClientCatalog();
+                },
+                (err) => {
+                    console.error('Erro no snapshot da loja:', err);
+                }
+            );
+
+            const unsubCategories = onSnapshot(
+                getCategoriesCollectionRef(),
+                (snapshot) => {
+                    const mainDoc = snapshot.docs.find((d) => d.id === 'main');
+                    if (!mainDoc) return;
+                    const data = mainDoc.data() || {};
+                    const rawCats = Array.isArray(data.items) ? data.items : (Array.isArray(data.categories) ? data.categories : null);
+                    if (!rawCats) return;
+
+                    const cleaned = rawCats
+                        .map((c) => String(c || '').trim())
+                        .filter((c) => c && c.toLowerCase() !== 'todos');
+                    if (cleaned.length > 0) {
+                        categories = cleaned;
+                        try {
+                            localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+                        } catch (_) {}
+                        if (typeof renderCategorySelectOptions === 'function') renderCategorySelectOptions();
+                        if (typeof renderCategoryFilters === 'function') renderCategoryFilters();
+                        if (typeof renderClientCatalog === 'function') renderClientCatalog();
+                    }
+                },
+                (err) => {
+                    console.error('Erro no snapshot de categorias:', err);
+                }
+            );
+
+            const unsubPromotions = onSnapshot(
+                getPromotionsCollectionRef(),
+                (snapshot) => {
+                    if (snapshot.empty) return;
+                    const promoMap = new Map();
+                    snapshot.forEach((docSnap) => {
+                        const pData = docSnap.data() || {};
+                        const srvId = String(pData.serviceId || docSnap.id);
+                        promoMap.set(srvId, pData);
+                    });
+
+                    let changed = false;
+                    services = services.map((srv) => {
+                        const pData = promoMap.get(String(srv.id));
+                        if (!pData) return srv;
+                        changed = true;
+                        return {
+                            ...srv,
+                            promoActive: Boolean(pData.promoActive),
+                            promoPrice: (pData.promoPrice !== null && pData.promoPrice !== undefined && pData.promoPrice !== '') ? Number(pData.promoPrice) : null,
+                            promoBadge: pData.promoBadge || 'Oferta Especial'
+                        };
+                    });
+
+                    if (changed) {
+                        try {
+                            localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
+                        } catch (_) {}
+                        if (typeof renderClientCatalog === 'function') renderClientCatalog();
+                        if (typeof renderAdminPromotionsList === 'function') renderAdminPromotionsList();
+                    }
+                },
+                (err) => {
+                    console.error('Erro no snapshot de promoções:', err);
+                }
+            );
+
+            unsubscribeListeners.push(unsubServices, unsubMeta, unsubCategories, unsubPromotions);
+        }
+
+        async function syncShopMetaToCloud() {
+            if (!isFirebaseReady || !db) return;
+            try {
+                await Promise.all([
+                    setDoc(getShopMetaDocRef(), {
+                        ...settings,
+                        settings: { ...settings },
+                        updatedAt: Date.now()
+                    }, { merge: true }),
+                    setDoc(getCategoriesDocRef(), {
+                        items: [...categories],
+                        categories: [...categories],
+                        updatedAt: Date.now()
+                    }, { merge: true })
+                ]);
+            } catch (err) {
+                console.error('Erro ao salvar configurações no Firestore:', err);
+                if (typeof showToast === 'function') {
+                    showToast('Erro ao sincronizar configurações no Firebase.', 'error');
+                }
+            }
+        }
+
+        async function syncSingleServiceToCloud(serviceObj) {
+            if (!isFirebaseReady || !db || !serviceObj || !serviceObj.id) return;
+            try {
+                await Promise.all([
+                    setDoc(getServiceDocRef(serviceObj.id), {
+                        ...serviceObj,
+                        updatedAt: Date.now()
+                    }, { merge: true }),
+                    setDoc(getPromotionDocRef(serviceObj.id), {
+                        serviceId: serviceObj.id,
+                        title: serviceObj.title || '',
+                        promoActive: Boolean(serviceObj.promoActive),
+                        promoPrice: (serviceObj.promoPrice !== null && serviceObj.promoPrice !== undefined && serviceObj.promoPrice !== '') ? Number(serviceObj.promoPrice) : null,
+                        promoBadge: serviceObj.promoBadge || 'Oferta Especial',
+                        updatedAt: Date.now()
+                    }, { merge: true })
+                ]);
+            } catch (err) {
+                console.error('Erro ao salvar serviço no Firestore:', err);
+                if (typeof showToast === 'function') {
+                    showToast('Erro ao publicar serviço no Firebase em tempo real.', 'error');
+                }
+            }
+        }
+
+        async function deleteServiceFromCloud(serviceId) {
+            if (!isFirebaseReady || !db || !serviceId) return;
+            try {
+                await Promise.all([
+                    deleteDoc(getServiceDocRef(serviceId)),
+                    deleteDoc(getPromotionDocRef(serviceId)).catch(() => {})
+                ]);
+            } catch (err) {
+                console.error('Erro ao excluir serviço no Firestore:', err);
+                if (typeof showToast === 'function') {
+                    showToast('Erro ao excluir serviço do Firebase.', 'error');
+                }
+            }
+        }
+
+        function hookCloudSyncIntoApp() {
+            const origSaveSettings = window.saveSettingsToStorage;
+            if (typeof origSaveSettings === 'function') {
+                window.saveSettingsToStorage = function () {
+                    origSaveSettings();
+                    syncShopMetaToCloud();
+                };
+            }
+
+            const origSaveCategories = window.saveCategoriesToStorage;
+            if (typeof origSaveCategories === 'function') {
+                window.saveCategoriesToStorage = function () {
+                    origSaveCategories();
+                    syncShopMetaToCloud();
+                };
+            }
+
+            const origSaveServiceForm = window.handleSaveService;
+            if (typeof origSaveServiceForm === 'function') {
+                window.handleSaveService = function (event) {
+                    const prevIds = new Set(services.map((s) => s.id));
+                    const editingId = document.getElementById('service-id')?.value?.trim() || '';
+                    origSaveServiceForm(event);
+
+                    const targetId = editingId || services.find((s) => !prevIds.has(s.id))?.id;
+                    if (targetId) {
+                        const savedItem = services.find((s) => s.id === targetId);
+                        if (savedItem) syncSingleServiceToCloud(savedItem);
+                    }
+                };
+            }
+
+            const origSavePromo = window.saveServicePromotion;
+            if (typeof origSavePromo === 'function') {
+                window.saveServicePromotion = function (serviceId) {
+                    origSavePromo(serviceId);
+                    const updatedItem = services.find((s) => s.id === serviceId);
+                    if (updatedItem) syncSingleServiceToCloud(updatedItem);
+                };
+            }
+
+            const origToggleActive = window.toggleServiceActive;
+            if (typeof origToggleActive === 'function') {
+                window.toggleServiceActive = function (serviceId) {
+                    origToggleActive(serviceId);
+                    const updatedItem = services.find((s) => s.id === serviceId);
+                    if (updatedItem) syncSingleServiceToCloud(updatedItem);
+                };
+            }
+
+            const origDeleteService = window.deleteService;
+            if (typeof origDeleteService === 'function') {
+                window.deleteService = function (serviceId) {
+                    const service = services.find((s) => s.id === serviceId);
+                    const name = service ? service.title : 'este serviço';
+                    openConfirmModal(
+                        'Excluir Serviço',
+                        `Deseja realmente remover "${name}" do catálogo?`,
+                        () => {
+                            services = services.filter((s) => s.id !== serviceId);
+                            saveServicesToStorage();
+                            deleteServiceFromCloud(serviceId);
+                            renderAdminServicesList();
+                            renderAdminPromotionsList();
+                            renderClientCatalog();
+                            showToast('Serviço removido.', 'success');
+                        }
+                    );
+                };
+            }
+
+            const origRestoreDefaults = window.confirmRestoreDefaults;
+            if (typeof origRestoreDefaults === 'function') {
+                window.confirmRestoreDefaults = function () {
+                    openConfirmModal(
+                        'Restaurar Padrões Iniciais',
+                        'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
+                        async () => {
+                            const oldIds = services.map((s) => s.id);
+                            services = [...defaultServices];
+                            categories = [...DEFAULT_CATEGORIES];
+                            settings = { ...defaultSettings };
+                            activeCategory = 'Todos';
+                            saveServicesToStorage();
+                            saveCategoriesToStorage();
+                            saveSettingsToStorage();
+
+                            if (isFirebaseReady && db) {
+                                for (const oldId of oldIds) {
+                                    if (!defaultServices.some((d) => d.id === oldId)) {
+                                        await deleteServiceFromCloud(oldId);
+                                    }
+                                }
+                                for (const defSrv of defaultServices) {
+                                    await syncSingleServiceToCloud(defSrv);
+                                }
+                                await syncShopMetaToCloud();
+                            }
+
+                            resetServiceForm();
+                            applyShopSettingsToUI();
+                            renderCategorySelectOptions();
+                            renderCategoryFilters();
+                            renderClientCatalog();
+                            renderAdminServicesList();
+                            renderAdminPromotionsList();
+                            showToast('Dados padrão restaurados!', 'success');
+                        }
+                    );
+                };
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            hookCloudSyncIntoApp();
+            initRealtimeFirebase();
+        });
+    </script>
+
+    <!-- ===================================================================== -->
     <!-- LÓGICA JAVASCRIPT (PERSISTÊNCIA, UPLOAD COMPRIMIDO E INTERATIVIDADE)  -->
     <!-- ===================================================================== -->
     <script>
-        // Chaves do LocalStorage
         const STORAGE_KEY_SERVICES = 'estetica_auto_services_v1';
         const STORAGE_KEY_SETTINGS = 'estetica_auto_settings_v1';
+        const STORAGE_KEY_CATEGORIES = 'estetica_auto_categories_v1';
         const ADMIN_PASSWORD = '1234';
 
-        // Estado Global da Aplicação
-        let isAdminAuthenticated = false;
-        let currentMode = 'client'; // 'client' ou 'admin'
-        let currentAdminSubmenu = 'services'; // 'services', 'identity' ou 'promotions'
-        let activeCategory = 'Todos';
-        let currentUploadedBase64 = ''; // Armazena imagem de serviço convertida via Canvas/FileReader
-        let pendingConfirmCallback = null; // Callback para modal de confirmação customizado
-        let secretLogoTapCount = 0; // Contador de cliques secretos na logo para abrir o admin
-        let secretLogoTapTimer = null; // Temporizador para resetar sequência de cliques
+        const DEFAULT_CATEGORIES = [
+            'Lavagem Técnica',
+            'Polimento & Correção',
+            'Vitrificação',
+            'Higienização Interna'
+        ];
 
-        // Configurações Padrão da Loja
+        let isAdminAuthenticated = false;
+        let currentMode = 'client';
+        let currentAdminSubmenu = 'services';
+        let activeCategory = 'Todos';
+        let categories = [...DEFAULT_CATEGORIES];
+        let currentUploadedBase64 = '';
+        let pendingConfirmCallback = null;
+        let secretLogoTapCount = 0;
+        let secretLogoTapTimer = null;
+
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.png', 'garagem.jpg', 'garagem.jpeg', 'garagem.webp'];
         const FIXED_PHONE = '(19)99932-7974';
@@ -624,12 +1274,11 @@
             displayPhone: FIXED_PHONE,
             address: FIXED_ADDRESS,
             instagram: FIXED_INSTAGRAM,
-            logoImage: '', // Vazio usa o arquivo local 'garagem' da pasta do projeto; preenchido usa o upload do painel
+            logoImage: '',
             coverImage: DEFAULT_COVER_URL,
             coverOpacity: DEFAULT_COVER_OPACITY
         };
 
-        // Serviços Iniciais de Exemplo
         const defaultServices = [
             {
                 id: 'srv-1',
@@ -692,7 +1341,7 @@
                 afterEvaluation: false,
                 promoActive: false,
                 promoPrice: null,
-                promoBadge: 'Combo Care',
+                promoBadge: 'Oferta Especial',
                 featured: false,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
@@ -701,17 +1350,30 @@
             }
         ];
 
-        // Variáveis em memória carregadas no init
         let services = [];
         let settings = { ...defaultSettings };
-        let deferredInstallPrompt = null; // Guarda o evento nativo de instalação PWA do navegador
+        let deferredInstallPrompt = null;
 
-        // =====================================================================
-        // PERSISTÊNCIA E CARREGAMENTO DE DADOS
-        // =====================================================================
-
-        // Carrega serviços e configurações do localStorage com fallback seguro
         function loadDataFromStorage() {
+            try {
+                const savedCategories = localStorage.getItem(STORAGE_KEY_CATEGORIES);
+                if (savedCategories) {
+                    const parsedCategories = JSON.parse(savedCategories);
+                    if (Array.isArray(parsedCategories) && parsedCategories.length > 0) {
+                        categories = parsedCategories
+                            .map((cat) => String(cat || '').trim())
+                            .filter((cat) => cat && cat.toLowerCase() !== 'todos');
+                    } else {
+                        categories = [...DEFAULT_CATEGORIES];
+                    }
+                } else {
+                    categories = [...DEFAULT_CATEGORIES];
+                }
+            } catch (error) {
+                console.error('Erro ao ler categorias do localStorage:', error);
+                categories = [...DEFAULT_CATEGORIES];
+            }
+
             try {
                 const savedServices = localStorage.getItem(STORAGE_KEY_SERVICES);
                 if (savedServices) {
@@ -723,6 +1385,16 @@
             } catch (error) {
                 console.error('Erro ao ler serviços do localStorage:', error);
                 services = [...defaultServices];
+            }
+
+            services.forEach((srv) => {
+                if (srv && srv.category && !categories.some((c) => c.toLowerCase() === String(srv.category).trim().toLowerCase())) {
+                    categories.push(String(srv.category).trim());
+                }
+            });
+
+            if (categories.length === 0) {
+                categories = [...DEFAULT_CATEGORIES];
             }
 
             try {
@@ -750,7 +1422,6 @@
             }
         }
 
-        // Salva a lista atual de serviços no localStorage
         function saveServicesToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
@@ -760,7 +1431,6 @@
             }
         }
 
-        // Salva as configurações da loja no localStorage
         function saveSettingsToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
@@ -770,7 +1440,62 @@
             }
         }
 
-        // Renderiza a logo padrão buscando o arquivo 'garagem' na pasta do projeto com fallback em cascata
+        function saveCategoriesToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
+            } catch (error) {
+                console.error('Erro ao salvar categorias no localStorage:', error);
+            }
+        }
+
+        function renderCategorySelectOptions(selectedCategory = '') {
+            const selectEl = document.getElementById('service-category');
+            if (!selectEl) return;
+
+            const currentVal = selectedCategory || selectEl.value || categories[0] || DEFAULT_CATEGORIES[0];
+            selectEl.innerHTML = categories.map((cat) => `
+                <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
+            `).join('');
+
+            const matched = categories.find((c) => c.toLowerCase() === String(currentVal).toLowerCase());
+            if (matched) {
+                selectEl.value = matched;
+            } else if (categories.length > 0) {
+                selectEl.value = categories[0];
+            }
+        }
+
+        function handleAddCategory() {
+            const inputEl = document.getElementById('new-category-input');
+            if (!inputEl) return;
+
+            const newCat = inputEl.value.trim();
+            if (!newCat) {
+                showToast('Digite o nome da nova categoria.', 'error');
+                return;
+            }
+
+            if (newCat.toLowerCase() === 'todos') {
+                showToast('"Todos" já é o filtro geral do catálogo.', 'info');
+                return;
+            }
+
+            const existing = categories.find((c) => c.toLowerCase() === newCat.toLowerCase());
+            if (existing) {
+                renderCategorySelectOptions(existing);
+                inputEl.value = '';
+                showToast(`Categoria "${existing}" já existe e foi selecionada.`, 'info');
+                return;
+            }
+
+            categories.push(newCat);
+            saveCategoriesToStorage();
+            renderCategorySelectOptions(newCat);
+            renderCategoryFilters();
+            inputEl.value = '';
+            showToast(`Categoria "${newCat}" criada!`, 'success');
+        }
+
         function renderDefaultProjectLogo(container, iconClasses, shouldSyncManifest = false) {
             if (!container) return;
             container.innerHTML = '';
@@ -805,11 +1530,6 @@
             tryNextCandidate();
         }
 
-        // =====================================================================
-        // NOTIFICAÇÕES TOAST & MODAL DE CONFIRMAÇÃO
-        // =====================================================================
-
-        // Exibe aviso flutuante não bloqueante (substitui alert)
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             if (!container) return;
@@ -840,7 +1560,6 @@
             }, 3200);
         }
 
-        // Abre modal de confirmação customizado (substitui confirm)
         function openConfirmModal(title, message, onConfirm) {
             pendingConfirmCallback = onConfirm;
             document.getElementById('confirm-title').textContent = title;
@@ -858,7 +1577,6 @@
             modal.classList.add('flex');
         }
 
-        // Fecha modal de confirmação
         function closeConfirmModal() {
             pendingConfirmCallback = null;
             const modal = document.getElementById('confirm-modal');
@@ -866,11 +1584,6 @@
             modal.classList.remove('flex');
         }
 
-        // =====================================================================
-        // AUTENTICAÇÃO, CLIQUE SECRETO NA LOGO (5X) E ALTERNÂNCIA DE MODOS
-        // =====================================================================
-
-        // Registra cliques na logo: ao completar 5 cliques rápidos, abre o login ou painel do dono
         function registerSecretLogoTap() {
             if (currentMode === 'admin') return;
 
@@ -901,7 +1614,6 @@
             }, 1800);
         }
 
-        // Alterna entre a visão do cliente e o painel administrativo
         function handleModeToggle() {
             if (currentMode === 'admin') {
                 switchMode('client');
@@ -915,7 +1627,6 @@
             }
         }
 
-        // Exibe modal de senha do proprietário
         function openAuthModal() {
             const modal = document.getElementById('auth-modal');
             const passInput = document.getElementById('admin-password');
@@ -925,14 +1636,12 @@
             setTimeout(() => passInput.focus(), 50);
         }
 
-        // Fecha modal de senha
         function closeAuthModal() {
             const modal = document.getElementById('auth-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        // Valida senha e libera acesso ao Painel do Dono
         function handleLogin(event) {
             event.preventDefault();
             const passwordInput = document.getElementById('admin-password').value.trim();
@@ -947,7 +1656,6 @@
             }
         }
 
-        // Troca visualmente entre Vitrine do Cliente e Painel do Dono
         function switchMode(mode) {
             currentMode = mode;
             const clientView = document.getElementById('client-view');
@@ -981,20 +1689,21 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Alterna entre os submenus internos do Painel do Dono (Serviços, Identidade & Loja, Promoções)
         function switchAdminSubmenu(submenu) {
-            currentAdminSubmenu = ['services', 'identity', 'promotions'].includes(submenu) ? submenu : 'services';
+            currentAdminSubmenu = ['services', 'identity', 'promotions', 'database'].includes(submenu) ? submenu : 'services';
 
             const panels = {
                 services: document.getElementById('admin-submenu-services'),
                 identity: document.getElementById('admin-submenu-identity'),
-                promotions: document.getElementById('admin-submenu-promotions')
+                promotions: document.getElementById('admin-submenu-promotions'),
+                database: document.getElementById('admin-submenu-database')
             };
 
             const tabs = {
                 services: document.getElementById('admin-tab-services'),
                 identity: document.getElementById('admin-tab-identity'),
-                promotions: document.getElementById('admin-tab-promotions')
+                promotions: document.getElementById('admin-tab-promotions'),
+                database: document.getElementById('admin-tab-database')
             };
 
             Object.keys(panels).forEach((key) => {
@@ -1014,11 +1723,6 @@
             }
         }
 
-        // =====================================================================
-        // COMPRESSÃO E UPLOAD DE IMAGENS (SERVIÇOS, LOGO E CAPA)
-        // =====================================================================
-
-        // Comprime uma imagem usando Canvas para manter performance e evitar estourar localStorage
         function compressImageFile(file, maxWidth, maxHeight, quality) {
             return new Promise((resolve, reject) => {
                 if (!file || !file.type.startsWith('image/')) {
@@ -1048,7 +1752,6 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
 
-                        // Mantém PNG se for logo com transparência; caso contrário usa JPEG otimizado
                         const isPng = file.type === 'image/png';
                         const mimeType = isPng ? 'image/png' : 'image/jpeg';
                         const output = isPng ? canvas.toDataURL(mimeType) : canvas.toDataURL(mimeType, quality);
@@ -1060,7 +1763,6 @@
             });
         }
 
-        // Upload da foto do serviço no formulário
         async function handleImageUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1077,7 +1779,6 @@
             event.target.value = '';
         }
 
-        // Remove foto selecionada no formulário de serviço
         function clearImage() {
             currentUploadedBase64 = '';
             document.getElementById('image-preview').src = '';
@@ -1085,7 +1786,6 @@
             document.getElementById('service-image-file').value = '';
         }
 
-        // Upload direto da Logo da Estética (sem link de URL)
         async function handleLogoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1102,7 +1802,6 @@
             event.target.value = '';
         }
 
-        // Restaura logo padrão (arquivo 'garagem' na pasta ou ícone vetorial)
         function removeCustomLogo() {
             settings.logoImage = '';
             saveSettingsToStorage();
@@ -1110,7 +1809,6 @@
             showToast('Logo padrão restaurada!', 'info');
         }
 
-        // Upload direto da Imagem de Capa do topo (sem link de URL)
         async function handleCoverUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -1127,7 +1825,6 @@
             event.target.value = '';
         }
 
-        // Restaura imagem de capa padrão
         function removeCustomCover() {
             settings.coverImage = DEFAULT_COVER_URL;
             saveSettingsToStorage();
@@ -1135,7 +1832,6 @@
             showToast('Capa padrão restaurada!', 'info');
         }
 
-        // Atualiza em tempo real a intensidade (mais claro/escuro) da capa no admin e no topo
         function handleCoverOpacityInput(value) {
             const numericOpacity = Math.min(100, Math.max(10, Number(value) || DEFAULT_COVER_OPACITY));
             settings.coverOpacity = numericOpacity;
@@ -1143,7 +1839,6 @@
             saveSettingsToStorage();
         }
 
-        // Aplica a opacidade configurada na capa da vitrine e na prévia do painel
         function applyCoverOpacityToUI(opacityPercent) {
             const safePercent = Math.min(100, Math.max(10, Number(opacityPercent) || DEFAULT_COVER_OPACITY));
             const alpha = safePercent / 100;
@@ -1159,11 +1854,6 @@
             if (label) label.textContent = `${safePercent}%`;
         }
 
-        // =====================================================================
-        // CRUD DE SERVIÇOS E CONFIGURAÇÕES DA LOJA
-        // =====================================================================
-
-        // Salva novo serviço ou atualiza um serviço existente
         function handleSaveService(event) {
             event.preventDefault();
 
@@ -1196,7 +1886,6 @@
                 .filter(Boolean);
 
             if (idField) {
-                // Edição de serviço existente
                 const index = services.findIndex((s) => s.id === idField);
                 if (index !== -1) {
                     services[index] = {
@@ -1216,7 +1905,6 @@
                     showToast('Serviço atualizado com sucesso!', 'success');
                 }
             } else {
-                // Novo serviço
                 const newService = {
                     id: 'srv-' + Date.now(),
                     title,
@@ -1242,7 +1930,6 @@
             renderClientCatalog();
         }
 
-        // Salva a configuração promocional de um serviço específico a partir do submenu Promoções
         function saveServicePromotion(serviceId) {
             const service = services.find((s) => s.id === serviceId);
             if (!service) return;
@@ -1272,7 +1959,6 @@
             showToast(promoActive ? `Promoção ativada em "${service.title}"!` : `Promoção desativada em "${service.title}".`, 'success');
         }
 
-        // Renderiza o submenu de Promoções com controle individual para cada serviço
         function renderAdminPromotionsList() {
             const listContainer = document.getElementById('admin-promotions-list');
             const countBadge = document.getElementById('admin-promotions-count');
@@ -1347,7 +2033,6 @@
             }).join('');
         }
 
-        // Preenche o formulário com os dados do serviço escolhido para edição
         function editService(serviceId) {
             const service = services.find((s) => s.id === serviceId);
             if (!service) return;
@@ -1379,7 +2064,6 @@
             document.getElementById('service-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        // Limpa o formulário e retorna ao modo de criação de novo serviço
         function resetServiceForm() {
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
@@ -1393,7 +2077,6 @@
             document.getElementById('cancel-edit-btn').classList.add('hidden');
         }
 
-        // Alterna visibilidade do serviço (Ativo / Oculto)
         function toggleServiceActive(serviceId) {
             const service = services.find((s) => s.id === serviceId);
             if (!service) return;
@@ -1404,7 +2087,6 @@
             showToast(service.active ? 'Serviço visível na vitrine.' : 'Serviço ocultado da vitrine.', 'info');
         }
 
-        // Solicita confirmação e exclui um serviço
         function deleteService(serviceId) {
             const service = services.find((s) => s.id === serviceId);
             const name = service ? service.title : 'este serviço';
@@ -1422,7 +2104,6 @@
             );
         }
 
-        // Salva configurações de texto e contato da estética
         function handleSaveSettings(event) {
             event.preventDefault();
             settings.shopName = document.getElementById('setting-shop-name').value.trim() || defaultSettings.shopName;
@@ -1440,18 +2121,21 @@
             showToast('Dados da estética atualizados!', 'success');
         }
 
-        // Restaura catálogo e identidade para os valores padrão iniciais
         function confirmRestoreDefaults() {
             openConfirmModal(
                 'Restaurar Padrões Iniciais',
-                'Isso redefinirá os serviços de exemplo e as configurações da loja. Deseja continuar?',
+                'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
                 () => {
                     services = [...defaultServices];
+                    categories = [...DEFAULT_CATEGORIES];
                     settings = { ...defaultSettings };
+                    activeCategory = 'Todos';
                     saveServicesToStorage();
+                    saveCategoriesToStorage();
                     saveSettingsToStorage();
                     resetServiceForm();
                     applyShopSettingsToUI();
+                    renderCategorySelectOptions();
                     renderCategoryFilters();
                     renderClientCatalog();
                     renderAdminServicesList();
@@ -1461,93 +2145,103 @@
             );
         }
 
-        // =====================================================================
-        // RENDERIZAÇÃO DA VITRINE DO CLIENTE E PAINEL DO DONO
-        // =====================================================================
-
-        // Aplica configurações da loja (Logo, Capa, Nome, Slogan, Frase Central, WhatsApp, Contato) na interface
         function applyShopSettingsToUI() {
-            document.getElementById('header-shop-name').textContent = settings.shopName;
-            document.getElementById('header-shop-slogan').textContent = settings.shopSlogan;
-            document.getElementById('hero-shop-title').textContent = settings.shopName;
-            document.getElementById('hero-badge-slogan').textContent = settings.shopSlogan;
-            document.getElementById('hero-center-description').textContent = settings.centerDescription || DEFAULT_CENTER_DESCRIPTION;
-            document.getElementById('footer-shop-name').textContent = settings.shopName;
+            const setTextIfExists = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            const setValueIfExists = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+
+            setTextIfExists('header-shop-name', settings.shopName);
+            setTextIfExists('header-shop-slogan', settings.shopSlogan);
+            setTextIfExists('hero-shop-title', settings.shopName);
+            setTextIfExists('hero-badge-slogan', settings.shopSlogan);
+            setTextIfExists('hero-center-description', settings.centerDescription || DEFAULT_CENTER_DESCRIPTION);
+            setTextIfExists('footer-shop-name', settings.shopName);
             document.title = `${settings.shopName} | Catálogo Digital`;
 
-            // Atualiza Barra Central de Contato (Telefone, Endereço e Instagram)
             const phoneLink = document.getElementById('hero-phone-link');
             const phoneVal = (settings.displayPhone || FIXED_PHONE).trim();
-            document.getElementById('hero-phone-text').textContent = phoneVal;
-            const telDigits = phoneVal.replace(/\D/g, '');
-            phoneLink.href = telDigits ? `tel:+55${telDigits}` : 'tel:+5519999327974';
-            phoneLink.classList.remove('hidden');
+            setTextIfExists('hero-phone-text', phoneVal);
+            if (phoneLink) {
+                const telDigits = phoneVal.replace(/\D/g, '');
+                phoneLink.href = telDigits ? `tel:+55${telDigits}` : 'tel:+5519999327974';
+                phoneLink.classList.remove('hidden');
+            }
 
             const addressLink = document.getElementById('hero-address-link');
             const addressVal = (settings.address || FIXED_ADDRESS).trim();
-            document.getElementById('hero-address-text').textContent = addressVal;
-            addressLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressVal)}`;
-            addressLink.classList.remove('hidden');
+            setTextIfExists('hero-address-text', addressVal);
+            if (addressLink) {
+                addressLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressVal)}`;
+                addressLink.classList.remove('hidden');
+            }
 
             const instaLink = document.getElementById('hero-instagram-link');
             const instaRaw = (settings.instagram || FIXED_INSTAGRAM).trim();
             const handleClean = instaRaw.replace(/^@+/, '');
-            document.getElementById('hero-instagram-text').textContent = '@' + handleClean;
-            instaLink.href = `https://instagram.com/${encodeURIComponent(handleClean)}`;
-            instaLink.classList.remove('hidden');
+            setTextIfExists('hero-instagram-text', '@' + handleClean);
+            if (instaLink) {
+                instaLink.href = `https://instagram.com/${encodeURIComponent(handleClean)}`;
+                instaLink.classList.remove('hidden');
+            }
 
-            // Atualiza Capa de Fundo no Hero, no Preview do Painel e intensidade configurada
             const activeCover = settings.coverImage || DEFAULT_COVER_URL;
-            document.getElementById('hero-cover-image').src = activeCover;
-            document.getElementById('admin-cover-preview').src = activeCover;
+            const heroCoverEl = document.getElementById('hero-cover-image');
+            const adminCoverEl = document.getElementById('admin-cover-preview');
+            if (heroCoverEl) heroCoverEl.src = activeCover;
+            if (adminCoverEl) adminCoverEl.src = activeCover;
             applyCoverOpacityToUI(settings.coverOpacity);
 
             const btnResetCover = document.getElementById('btn-reset-cover');
-            if (settings.coverImage && settings.coverImage !== DEFAULT_COVER_URL) {
-                btnResetCover.classList.remove('hidden');
-            } else {
-                btnResetCover.classList.add('hidden');
+            if (btnResetCover) {
+                if (settings.coverImage && settings.coverImage !== DEFAULT_COVER_URL) {
+                    btnResetCover.classList.remove('hidden');
+                } else {
+                    btnResetCover.classList.add('hidden');
+                }
             }
 
-            // Atualiza Logo na Barra Superior, no Hero Banner e no Preview do Painel
             const navbarLogoWrapper = document.getElementById('navbar-logo-wrapper');
             const heroLogoInner = document.getElementById('hero-logo-inner');
             const adminLogoPreview = document.getElementById('admin-logo-preview');
             const btnResetLogo = document.getElementById('btn-reset-logo');
 
             if (settings.logoImage) {
-                navbarLogoWrapper.innerHTML = `<img src="${settings.logoImage}" alt="Logo" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
-                heroLogoInner.innerHTML = `<img src="${settings.logoImage}" alt="Logo ${escapeHtml(settings.shopName)}" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
-                adminLogoPreview.innerHTML = `<img src="${settings.logoImage}" alt="Prévia Logo" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
-                btnResetLogo.classList.remove('hidden');
+                if (navbarLogoWrapper) navbarLogoWrapper.innerHTML = `<img src="${settings.logoImage}" alt="Logo" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
+                if (heroLogoInner) heroLogoInner.innerHTML = `<img src="${settings.logoImage}" alt="Logo ${escapeHtml(settings.shopName)}" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
+                if (adminLogoPreview) adminLogoPreview.innerHTML = `<img src="${settings.logoImage}" alt="Prévia Logo" class="w-full h-full object-cover" onload="updateDynamicManifest()">`;
+                if (btnResetLogo) btnResetLogo.classList.remove('hidden');
                 updateDynamicManifest();
             } else {
                 renderDefaultProjectLogo(navbarLogoWrapper, 'text-lg sm:text-xl', false);
                 renderDefaultProjectLogo(heroLogoInner, 'text-3xl sm:text-4xl text-electricBlue', true);
                 renderDefaultProjectLogo(adminLogoPreview, 'text-xl text-electricBlue', false);
-                btnResetLogo.classList.add('hidden');
+                if (btnResetLogo) btnResetLogo.classList.add('hidden');
                 updateDynamicManifest();
             }
 
-            // Atualizar inputs de texto do painel
-            document.getElementById('setting-shop-name').value = settings.shopName;
-            document.getElementById('setting-shop-slogan').value = settings.shopSlogan;
-            document.getElementById('setting-center-description').value = settings.centerDescription || DEFAULT_CENTER_DESCRIPTION;
-            document.getElementById('setting-whatsapp').value = settings.whatsapp;
-            document.getElementById('setting-display-phone').value = settings.displayPhone || FIXED_PHONE;
-            document.getElementById('setting-address').value = settings.address || FIXED_ADDRESS;
-            document.getElementById('setting-instagram').value = settings.instagram || FIXED_INSTAGRAM;
+            setValueIfExists('setting-shop-name', settings.shopName);
+            setValueIfExists('setting-shop-slogan', settings.shopSlogan);
+            setValueIfExists('setting-center-description', settings.centerDescription || DEFAULT_CENTER_DESCRIPTION);
+            setValueIfExists('setting-whatsapp', settings.whatsapp);
+            setValueIfExists('setting-display-phone', settings.displayPhone || FIXED_PHONE);
+            setValueIfExists('setting-address', settings.address || FIXED_ADDRESS);
+            setValueIfExists('setting-instagram', settings.instagram || FIXED_INSTAGRAM);
 
-            // Link geral de WhatsApp no cabeçalho
-            const cleanPhone = settings.whatsapp.replace(/\D/g, '');
-            const generalMsg = encodeURIComponent(`Olá! Vim pelo catálogo digital da *${settings.shopName}* e gostaria de tirar uma dúvida.`);
-            document.getElementById('header-whatsapp-btn').href = `https://wa.me/${cleanPhone}?text=${generalMsg}`;
+            const headerWaBtn = document.getElementById('header-whatsapp-btn');
+            if (headerWaBtn) {
+                const cleanPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
+                const generalMsg = encodeURIComponent(`Olá! Vim pelo catálogo digital da *${settings.shopName}* e gostaria de tirar uma dúvida.`);
+                headerWaBtn.href = `https://wa.me/${cleanPhone}?text=${generalMsg}`;
+            }
 
-            // Atualiza manifesto PWA dinâmico com nome e ícone atuais
             updateDynamicManifest();
         }
 
-        // Gera um ícone PNG quadrado em Base64 usando Canvas para garantir que o navegador aceite a instalação como App
         function buildManifestIconDataUrl(size) {
             try {
                 const canvas = document.createElement('canvas');
@@ -1555,18 +2249,15 @@
                 canvas.height = size;
                 const ctx = canvas.getContext('2d');
 
-                // Fundo escuro do tema
                 ctx.fillStyle = '#0B0F19';
                 ctx.fillRect(0, 0, size, size);
 
-                // Anel decorativo em azul elétrico
                 ctx.strokeStyle = '#00D4FF';
                 ctx.lineWidth = Math.max(6, Math.round(size * 0.04));
                 ctx.beginPath();
                 ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2);
                 ctx.stroke();
 
-                // Desenha a logo atual (seja da pasta 'garagem' ou enviada no painel) centralizada
                 const imgEl = document.querySelector('#hero-logo-inner img');
                 if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
                     try {
@@ -1577,12 +2268,9 @@
                         ctx.drawImage(imgEl, size * 0.14, size * 0.14, size * 0.72, size * 0.72);
                         ctx.restore();
                         return canvas.toDataURL('image/png');
-                    } catch (canvasErr) {
-                        // Em abertura direta via file:// o navegador bloqueia leitura do canvas; usa fallback visual
-                    }
+                    } catch (canvasErr) {}
                 }
 
-                // Fallback visual nítido ("GB" em destaque) para o ícone do app
                 ctx.fillStyle = '#F59E0B';
                 ctx.font = `800 ${Math.round(size * 0.28)}px Inter, sans-serif`;
                 ctx.textAlign = 'center';
@@ -1595,7 +2283,6 @@
             }
         }
 
-        // Atualiza o Web App Manifest com ícones PNG garantidos para liberar "Instalar" no navegador
         function updateDynamicManifest() {
             try {
                 const manifestLink = document.getElementById('pwa-manifest-link');
@@ -1642,7 +2329,6 @@
             }
         }
 
-        // Captura o prompt de instalação do navegador (Android/Chrome/Edge)
         window.addEventListener('beforeinstallprompt', (event) => {
             event.preventDefault();
             deferredInstallPrompt = event;
@@ -1653,7 +2339,6 @@
             }
         });
 
-        // Dispara a instalação nativa no aparelho quando o usuário clica em "Instalar App"
         async function triggerInstallApp() {
             if (!deferredInstallPrompt) {
                 showToast('No Chrome/Safari do celular, toque no menu (⋮ ou compartilhar) e escolha "Adicionar à tela inicial".', 'info');
@@ -1677,7 +2362,6 @@
             }
         }
 
-        // Oculta o botão de instalação caso o app já tenha sido instalado
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
             const installBtn = document.getElementById('install-app-btn');
@@ -1688,7 +2372,6 @@
             showToast('App instalado com sucesso!', 'success');
         });
 
-        // Registra um Service Worker básico em memória quando em contexto seguro (https / localhost)
         function registerAppServiceWorker() {
             try {
                 if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
@@ -1716,14 +2399,13 @@
             }
         }
 
-        // Renderiza botões de filtro por categoria
         function renderCategoryFilters() {
             const container = document.getElementById('category-filters');
             if (!container) return;
 
-            const categories = ['Todos', 'Lavagem Técnica', 'Polimento & Correção', 'Vitrificação', 'Higienização Interna'];
+            const filterList = ['Todos', ...categories];
 
-            container.innerHTML = categories.map((cat) => {
+            container.innerHTML = filterList.map((cat) => {
                 const isSelected = activeCategory === cat;
                 const activeClasses = 'bg-electricBlue text-darkBg font-extrabold border-electricBlue shadow-md shadow-electricBlue/20';
                 const inactiveClasses = 'bg-cardBg hover:bg-cardHover text-gray-300 font-semibold border-gray-800';
@@ -1737,14 +2419,25 @@
             }).join('');
         }
 
-        // Seleciona categoria e atualiza catálogo
         function selectCategory(category) {
             activeCategory = category;
             renderCategoryFilters();
             renderClientCatalog();
+
+            const servicesGrid = document.getElementById('services-grid');
+            const emptyState = document.getElementById('empty-catalog-state');
+            const targetEl = (emptyState && !emptyState.classList.contains('hidden')) ? emptyState : servicesGrid;
+
+            if (targetEl) {
+                const headerOffset = 92;
+                const targetTop = targetEl.getBoundingClientRect().top + window.pageYOffset - headerOffset;
+                window.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: 'smooth'
+                });
+            }
         }
 
-        // Renderiza os cards de serviços ativos na vitrine do cliente
         function renderClientCatalog() {
             const grid = document.getElementById('services-grid');
             const emptyState = document.getElementById('empty-catalog-state');
@@ -1777,7 +2470,6 @@
                 const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
                 const formattedPromoPrice = hasPromoPrice ? formatCurrency(srv.promoPrice) : '';
 
-                // Quando "Valor após avaliação" está ativo, oculta o preço no catálogo para o cliente
                 let priceDisplayHtml = '<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>';
                 if (srv.afterEvaluation) {
                     priceDisplayHtml = `<span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>`;
@@ -1831,7 +2523,6 @@
                 return `
                     <article class="group bg-cardBg hover:bg-cardHover border border-gray-800/90 hover:border-electricBlue/40 rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-lg hover:shadow-2xl hover:shadow-electricBlue/10">
                         <div>
-                            <!-- Foto do Serviço -->
                             <div class="relative h-52 bg-darkBg overflow-hidden">
                                 <img src="${srv.image}"
                                     onerror="this.src='https://placehold.co/800x500/131B2E/00D4FF?text=Estetica+Automotiva'"
@@ -1853,7 +2544,6 @@
                                 </div>
                             </div>
 
-                            <!-- Conteúdo Textual -->
                             <div class="p-5 sm:p-6">
                                 <h3 class="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-electricBlue transition-colors">
                                     ${escapeHtml(srv.title)}
@@ -1865,7 +2555,6 @@
                             </div>
                         </div>
 
-                        <!-- Rodapé do Card: Valor + Botão Agendar -->
                         <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
                             <div>
                                 ${priceDisplayHtml}
@@ -1882,7 +2571,6 @@
             }).join('');
         }
 
-        // Renderiza a lista de serviços no Painel do Dono
         function renderAdminServicesList() {
             const listContainer = document.getElementById('admin-services-list');
             const countBadge = document.getElementById('admin-services-count');
@@ -1952,17 +2640,11 @@
             }).join('');
         }
 
-        // =====================================================================
-        // UTILITÁRIOS E INICIALIZAÇÃO
-        // =====================================================================
-
-        // Formata valor numérico para moeda BRL
         function formatCurrency(value) {
             const num = Number(value) || 0;
             return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        // Escapa caracteres especiais para evitar injeção de HTML em textos dinâmicos
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -1972,10 +2654,10 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Inicializa a aplicação ao carregar a página
         window.addEventListener('DOMContentLoaded', () => {
             loadDataFromStorage();
             applyShopSettingsToUI();
+            renderCategorySelectOptions();
             renderCategoryFilters();
             renderClientCatalog();
             renderAdminServicesList();
