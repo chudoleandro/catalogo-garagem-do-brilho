@@ -2478,6 +2478,24 @@
             updateDynamicManifest();
         }
 
+        function getActiveSystemLogoUrl() {
+            if (settings && typeof settings.logoImage === 'string' && settings.logoImage.trim()) {
+                return settings.logoImage.trim();
+            }
+
+            const heroImg = document.querySelector('#hero-logo-inner img');
+            if (heroImg && heroImg.getAttribute('src')) {
+                return heroImg.getAttribute('src');
+            }
+
+            const navImg = document.querySelector('#navbar-logo-wrapper img');
+            if (navImg && navImg.getAttribute('src')) {
+                return navImg.getAttribute('src');
+            }
+
+            return 'garagem.jpg';
+        }
+
         function buildManifestIconDataUrl(size) {
             try {
                 const canvas = document.createElement('canvas');
@@ -2488,24 +2506,25 @@
                 ctx.fillStyle = '#0B0F19';
                 ctx.fillRect(0, 0, size, size);
 
+                const activeLogo = getActiveSystemLogoUrl();
+                const imgEl = document.querySelector('#hero-logo-inner img') || document.querySelector('#navbar-logo-wrapper img');
+
+                if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                    try {
+                        ctx.drawImage(imgEl, 0, 0, size, size);
+                        return canvas.toDataURL('image/png');
+                    } catch (canvasErr) {}
+                }
+
+                if (activeLogo && activeLogo.startsWith('data:image/')) {
+                    return activeLogo;
+                }
+
                 ctx.strokeStyle = '#00D4FF';
                 ctx.lineWidth = Math.max(6, Math.round(size * 0.04));
                 ctx.beginPath();
                 ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2);
                 ctx.stroke();
-
-                const imgEl = document.querySelector('#hero-logo-inner img');
-                if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
-                    try {
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
-                        ctx.clip();
-                        ctx.drawImage(imgEl, size * 0.14, size * 0.14, size * 0.72, size * 0.72);
-                        ctx.restore();
-                        return canvas.toDataURL('image/png');
-                    } catch (canvasErr) {}
-                }
 
                 ctx.fillStyle = '#F59E0B';
                 ctx.font = `800 ${Math.round(size * 0.28)}px Inter, sans-serif`;
@@ -2515,19 +2534,44 @@
 
                 return canvas.toDataURL('image/png');
             } catch (e) {
-                return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+                return getActiveSystemLogoUrl();
             }
         }
 
         function updateDynamicManifest() {
             try {
                 const manifestLink = document.getElementById('pwa-manifest-link');
-                const icon192 = buildManifestIconDataUrl(192);
-                const icon512 = buildManifestIconDataUrl(512);
+                const activeLogo = getActiveSystemLogoUrl();
+                const icon192 = buildManifestIconDataUrl(192) || activeLogo;
+                const icon512 = buildManifestIconDataUrl(512) || activeLogo;
 
                 const appleIconEl = document.getElementById('pwa-apple-icon');
                 if (appleIconEl) {
                     appleIconEl.href = icon192;
+                }
+
+                const iconEntries = [
+                    {
+                        src: icon192,
+                        sizes: '192x192',
+                        type: 'image/png',
+                        purpose: 'any'
+                    },
+                    {
+                        src: icon512,
+                        sizes: '512x512',
+                        type: 'image/png',
+                        purpose: 'any maskable'
+                    }
+                ];
+
+                if (activeLogo && !activeLogo.startsWith('data:image/')) {
+                    iconEntries.unshift({
+                        src: activeLogo,
+                        sizes: '512x512',
+                        type: 'image/jpeg',
+                        purpose: 'any maskable'
+                    });
                 }
 
                 const manifestObj = {
@@ -2540,20 +2584,7 @@
                     orientation: 'portrait-primary',
                     background_color: '#0B0F19',
                     theme_color: '#0B0F19',
-                    icons: [
-                        {
-                            src: icon192,
-                            sizes: '192x192',
-                            type: 'image/png',
-                            purpose: 'any'
-                        },
-                        {
-                            src: icon512,
-                            sizes: '512x512',
-                            type: 'image/png',
-                            purpose: 'any maskable'
-                        }
-                    ]
+                    icons: iconEntries
                 };
 
                 const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
