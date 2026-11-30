@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0B0F19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Garagem do Brilho">
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Garagem%20do%20Brilho%22%2C%22short_name%22%3A%22Garagem%20Brilho%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="garagem.png">
     <title>Garagem do Brilho | Catálogo & Painel Administrativo</title>
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -123,6 +129,13 @@
 
             <!-- Controles de Navegação e Contato -->
             <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Botão Instalar como App (Exibido quando o navegador oferece instalação PWA) -->
+                <button type="button" id="install-app-btn" onclick="triggerInstallApp()"
+                    class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/50 text-autoGold text-xs sm:text-sm font-bold transition-all">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">Instalar App</span>
+                </button>
+
                 <!-- Botão Alternar Modo (Cliente / Dono) -->
                 <button type="button" id="toggle-mode-btn" onclick="handleModeToggle()"
                     class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-xs sm:text-sm font-semibold text-gray-200 transition-all">
@@ -590,6 +603,7 @@
         // Variáveis em memória carregadas no init
         let services = [];
         let settings = { ...defaultSettings };
+        let deferredInstallPrompt = null; // Guarda o evento nativo de instalação PWA do navegador
 
         // =====================================================================
         // PERSISTÊNCIA E CARREGAMENTO DE DADOS
@@ -1199,7 +1213,103 @@
             const cleanPhone = settings.whatsapp.replace(/\D/g, '');
             const generalMsg = encodeURIComponent(`Olá! Vim pelo catálogo digital da *${settings.shopName}* e gostaria de tirar uma dúvida.`);
             document.getElementById('header-whatsapp-btn').href = `https://wa.me/${cleanPhone}?text=${generalMsg}`;
+
+            // Atualiza manifesto PWA dinâmico com nome e ícone atuais
+            updateDynamicManifest();
         }
+
+        // Atualiza o Web App Manifest em memória para refletir o nome e o ícone do catálogo
+        function updateDynamicManifest() {
+            try {
+                const iconSrc = settings.logoImage || 'garagem.png';
+                const appleIconEl = document.getElementById('pwa-apple-icon');
+                if (appleIconEl) {
+                    appleIconEl.href = iconSrc;
+                }
+
+                const manifestObj = {
+                    name: settings.shopName || 'Garagem do Brilho',
+                    short_name: (settings.shopName || 'Garagem Brilho').slice(0, 12),
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#0B0F19',
+                    theme_color: '#0B0F19',
+                    icons: [
+                        {
+                            src: iconSrc,
+                            sizes: '192x192',
+                            type: iconSrc.startsWith('data:image/png') ? 'image/png' : 'image/jpeg',
+                            purpose: 'any maskable'
+                        },
+                        {
+                            src: iconSrc,
+                            sizes: '512x512',
+                            type: iconSrc.startsWith('data:image/png') ? 'image/png' : 'image/jpeg',
+                            purpose: 'any maskable'
+                        }
+                    ]
+                };
+
+                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(blob);
+                const manifestLink = document.getElementById('pwa-manifest-link');
+                if (manifestLink) {
+                    if (manifestLink.dataset.blobUrl) {
+                        URL.revokeObjectURL(manifestLink.dataset.blobUrl);
+                    }
+                    manifestLink.href = manifestUrl;
+                    manifestLink.dataset.blobUrl = manifestUrl;
+                }
+            } catch (error) {
+                console.warn('Não foi possível atualizar o manifesto PWA:', error);
+            }
+        }
+
+        // Captura o prompt de instalação do navegador (Android/Chrome/Edge)
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) {
+                installBtn.classList.remove('hidden');
+                installBtn.classList.add('flex');
+            }
+        });
+
+        // Dispara a instalação nativa no aparelho quando o usuário clica em "Instalar App"
+        async function triggerInstallApp() {
+            if (!deferredInstallPrompt) {
+                showToast('No Chrome/Safari do celular, toque no menu (⋮ ou compartilhar) e escolha "Adicionar à tela inicial".', 'info');
+                return;
+            }
+
+            deferredInstallPrompt.prompt();
+            const choiceResult = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+                installBtn.classList.remove('flex');
+            }
+
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+                showToast('Aplicativo instalado na tela inicial!', 'success');
+            } else {
+                showToast('Instalação cancelada.', 'info');
+            }
+        }
+
+        // Oculta o botão de instalação caso o app já tenha sido instalado
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const installBtn = document.getElementById('install-app-btn');
+            if (installBtn) {
+                installBtn.classList.add('hidden');
+                installBtn.classList.remove('flex');
+            }
+            showToast('App instalado com sucesso!', 'success');
+        });
 
         // Renderiza botões de filtro por categoria
         function renderCategoryFilters() {
