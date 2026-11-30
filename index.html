@@ -704,7 +704,6 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Configuração do Firebase via variáveis globais do ambiente ou fallback do projeto
         const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'garagem-do-brilho-app';
         const appId = String(rawAppId || 'garagem-do-brilho-app').replace(/[\/\\]/g, '_');
 
@@ -2563,13 +2562,19 @@
                 const icon512 = buildManifestIconDataUrl(512) || activeLogo;
 
                 const baseUrl = new URL('./', window.location.href).href;
-                const startUrl = new URL('./index.html', baseUrl).href;
-                const appIdUrl = baseUrl;
+                const startUrl = baseUrl;
+                const appIdUrl = new URL('./', window.location.pathname || '/').pathname || '/garagem-do-brilho/';
 
                 const iconEntries = [
                     {
                         src: icon192,
                         sizes: '192x192',
+                        type: 'image/png',
+                        purpose: 'any'
+                    },
+                    {
+                        src: icon512,
+                        sizes: '512x512',
                         type: 'image/png',
                         purpose: 'any'
                     },
@@ -2589,7 +2594,7 @@
                     start_url: startUrl,
                     scope: baseUrl,
                     display: 'standalone',
-                    display_override: ['standalone', 'fullscreen'],
+                    display_override: ['standalone', 'window-controls-overlay'],
                     orientation: 'portrait-primary',
                     background_color: '#0B0F19',
                     theme_color: '#0B0F19',
@@ -2658,11 +2663,10 @@
         function registerAppServiceWorker() {
             try {
                 if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
-                    const swUrl = new URL('./service-worker.js', window.location.href).href;
                     const scopeUrl = new URL('./', window.location.href).pathname;
-                    navigator.serviceWorker.register(swUrl, { scope: scopeUrl }).catch(() => {
-                        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-                    });
+                    navigator.serviceWorker.register('./sw.js', { scope: scopeUrl })
+                        .catch(() => navigator.serviceWorker.register('./service-worker.js', { scope: scopeUrl }))
+                        .catch((err) => console.warn('Falha ao registrar Service Worker:', err));
                 }
             } catch (err) {
                 console.warn('Service Worker não suportado neste ambiente:', err);
