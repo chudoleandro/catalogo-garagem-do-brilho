@@ -381,7 +381,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Categoria *</label>
-                                    <select id="service-category" required
+                                    <select id="service-category" required onchange="syncEditCategoryNameInput()"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                     </select>
                                 </div>
@@ -392,9 +392,22 @@
                                 </div>
                             </div>
 
-                            <!-- Criar Nova Categoria -->
+                            <!-- Editar Nome da Categoria Selecionada (Opcional) -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2">
-                                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Criar Nova Categoria (Opcional)</label>
+                                <label for="edit-selected-category-input" class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Editar Nome da Categoria Selecionada</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="edit-selected-category-input" placeholder="Novo nome para a categoria..."
+                                        class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-autoGold">
+                                    <button type="button" onclick="handleRenameSelectedCategory()"
+                                        class="px-3.5 py-2 rounded-xl bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/40 text-autoGold text-xs font-bold transition-colors shrink-0">
+                                        Salvar Nome
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Criar, Editar e Excluir Categorias -->
+                            <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
+                                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Gerenciar Categorias</label>
                                 <div class="flex gap-2">
                                     <input type="text" id="new-category-input" placeholder="Ex: Coating de Rodas"
                                         class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricBlue">
@@ -402,6 +415,9 @@
                                         class="px-3.5 py-2 rounded-xl bg-electricBlue/15 hover:bg-electricBlue/25 border border-electricBlue/40 text-electricBlue text-xs font-bold transition-colors shrink-0">
                                         + Criar
                                     </button>
+                                </div>
+                                <div id="admin-categories-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                                    <!-- Categorias renderizadas via JS -->
                                 </div>
                             </div>
 
@@ -1504,6 +1520,182 @@
             } else if (categories.length > 0) {
                 selectEl.value = categories[0];
             }
+            syncEditCategoryNameInput();
+        }
+
+        function syncEditCategoryNameInput() {
+            const selectEl = document.getElementById('service-category');
+            const editInput = document.getElementById('edit-selected-category-input');
+            if (!selectEl || !editInput) return;
+            editInput.value = selectEl.value || '';
+        }
+
+        function applyCategoryRename(index, updatedName) {
+            const currentCat = categories[index];
+            if (!currentCat) return false;
+
+            const cleanName = String(updatedName || '').trim();
+            if (!cleanName) {
+                showToast('O nome da categoria não pode ficar vazio.', 'error');
+                return false;
+            }
+
+            if (cleanName.toLowerCase() === 'todos') {
+                showToast('"Todos" é reservado para o filtro geral.', 'error');
+                return false;
+            }
+
+            const duplicate = categories.some((c, i) => i !== index && c.toLowerCase() === cleanName.toLowerCase());
+            if (duplicate) {
+                showToast('Já existe uma categoria com esse nome.', 'error');
+                return false;
+            }
+
+            const oldLower = currentCat.toLowerCase();
+            categories[index] = cleanName;
+
+            services = services.map((srv) => {
+                if (String(srv.category || '').toLowerCase() === oldLower) {
+                    return { ...srv, category: cleanName };
+                }
+                return srv;
+            });
+
+            if (activeCategory.toLowerCase() === oldLower) {
+                activeCategory = cleanName;
+            }
+
+            saveCategoriesToStorage();
+            saveServicesToStorage();
+            if (typeof syncShopMetaToCloud === 'function') syncShopMetaToCloud();
+            if (typeof syncSingleServiceToCloud === 'function') {
+                services.forEach((srv) => {
+                    if (String(srv.category || '').toLowerCase() === cleanName.toLowerCase()) {
+                        syncSingleServiceToCloud(srv);
+                    }
+                });
+            }
+
+            renderCategorySelectOptions(cleanName);
+            renderCategoryFilters();
+            renderAdminCategoriesList();
+            renderAdminServicesList();
+            renderAdminPromotionsList();
+            renderClientCatalog();
+            showToast(`Categoria atualizada para "${cleanName}".`, 'success');
+            return true;
+        }
+
+        function handleRenameSelectedCategory() {
+            const selectEl = document.getElementById('service-category');
+            const editInput = document.getElementById('edit-selected-category-input');
+            if (!selectEl || !editInput) return;
+
+            const targetCat = selectEl.value;
+            const idx = categories.findIndex((c) => c.toLowerCase() === String(targetCat || '').toLowerCase());
+            if (idx === -1) {
+                showToast('Selecione uma categoria válida para editar.', 'error');
+                return;
+            }
+
+            applyCategoryRename(idx, editInput.value);
+        }
+
+        function renderAdminCategoriesList() {
+            const container = document.getElementById('admin-categories-list');
+            if (!container) return;
+
+            if (!Array.isArray(categories) || categories.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-gray-500 py-1">Nenhuma categoria cadastrada.</p>`;
+                return;
+            }
+
+            container.innerHTML = categories.map((cat, idx) => {
+                const count = services.filter((s) => String(s.category || '').toLowerCase() === String(cat).toLowerCase()).length;
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-cardBg/90 border border-gray-800 rounded-lg px-2.5 py-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xs font-semibold text-gray-200 truncate">${escapeHtml(cat)}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-darkBg text-gray-400 shrink-0">${count}</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="editCategory(${idx})" title="Editar categoria"
+                                class="p-1.5 rounded-lg bg-electricBlue/15 hover:bg-electricBlue/25 text-electricBlue text-[11px] transition-colors">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button type="button" onclick="deleteCategory(${idx})" title="Excluir categoria"
+                                class="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-[11px] transition-colors">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function editCategory(index) {
+            const currentCat = categories[index];
+            if (!currentCat) return;
+
+            const typed = prompt('Editar nome da categoria:', currentCat);
+            if (typed === null) return;
+            applyCategoryRename(index, typed);
+        }
+
+        function deleteCategory(index) {
+            const targetCat = categories[index];
+            if (!targetCat) return;
+
+            if (categories.length <= 1) {
+                showToast('Mantenha pelo menos uma categoria cadastrada.', 'error');
+                return;
+            }
+
+            const linkedServices = services.filter((s) => String(s.category || '').toLowerCase() === targetCat.toLowerCase());
+            const extraWarning = linkedServices.length > 0
+                ? ` (${linkedServices.length} serviço(s) vinculado(s) serão movidos para outra categoria)`
+                : '';
+
+            openConfirmModal(
+                'Excluir Categoria',
+                `Deseja realmente excluir a categoria "${targetCat}"${extraWarning}?`,
+                () => {
+                    const remaining = categories.filter((_, i) => i !== index);
+                    const fallbackCat = remaining[0] || DEFAULT_CATEGORIES[0];
+
+                    categories = remaining;
+
+                    if (linkedServices.length > 0) {
+                        services = services.map((srv) => {
+                            if (String(srv.category || '').toLowerCase() === targetCat.toLowerCase()) {
+                                return { ...srv, category: fallbackCat };
+                            }
+                            return srv;
+                        });
+                        saveServicesToStorage();
+                        if (typeof syncSingleServiceToCloud === 'function') {
+                            services.forEach((srv) => {
+                                if (srv.category === fallbackCat) syncSingleServiceToCloud(srv);
+                            });
+                        }
+                    }
+
+                    if (activeCategory.toLowerCase() === targetCat.toLowerCase()) {
+                        activeCategory = 'Todos';
+                    }
+
+                    saveCategoriesToStorage();
+                    if (typeof syncShopMetaToCloud === 'function') syncShopMetaToCloud();
+
+                    renderCategorySelectOptions(fallbackCat);
+                    renderCategoryFilters();
+                    renderAdminCategoriesList();
+                    renderAdminServicesList();
+                    renderAdminPromotionsList();
+                    renderClientCatalog();
+                    showToast(`Categoria "${targetCat}" excluída.`, 'success');
+                }
+            );
         }
 
         function handleAddCategory() {
@@ -1531,8 +1723,10 @@
 
             categories.push(newCat);
             saveCategoriesToStorage();
+            if (typeof syncShopMetaToCloud === 'function') syncShopMetaToCloud();
             renderCategorySelectOptions(newCat);
             renderCategoryFilters();
+            renderAdminCategoriesList();
             inputEl.value = '';
             showToast(`Categoria "${newCat}" criada!`, 'success');
         }
@@ -2080,7 +2274,8 @@
 
             document.getElementById('service-id').value = service.id;
             document.getElementById('service-title').value = service.title;
-            document.getElementById('service-category').value = service.category;
+            renderCategorySelectOptions(service.category);
+            syncEditCategoryNameInput();
             document.getElementById('service-duration').value = service.duration;
             document.getElementById('service-price').value = (service.price !== null && service.price !== undefined && service.price !== '') ? service.price : '';
             document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
@@ -2780,6 +2975,7 @@
             applyShopSettingsToUI();
             renderCategorySelectOptions();
             renderCategoryFilters();
+            renderAdminCategoriesList();
             renderClientCatalog();
             renderAdminServicesList();
             renderAdminPromotionsList();
