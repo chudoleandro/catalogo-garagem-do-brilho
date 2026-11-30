@@ -2550,6 +2550,9 @@
                     appleIconEl.href = icon192;
                 }
 
+                const baseUrl = new URL('./', window.location.href).href;
+                const startUrl = new URL('./index.html', baseUrl).href;
+
                 const iconEntries = [
                     {
                         src: icon192,
@@ -2567,7 +2570,7 @@
 
                 if (activeLogo && !activeLogo.startsWith('data:image/')) {
                     iconEntries.unshift({
-                        src: activeLogo,
+                        src: new URL(activeLogo, baseUrl).href,
                         sizes: '512x512',
                         type: 'image/jpeg',
                         purpose: 'any maskable'
@@ -2575,21 +2578,29 @@
                 }
 
                 const manifestObj = {
-                    id: './',
+                    id: startUrl,
                     name: settings.shopName || 'Garagem do Brilho',
                     short_name: (settings.shopName || 'Garagem Brilho').slice(0, 12),
-                    start_url: './',
-                    scope: './',
+                    start_url: startUrl,
+                    scope: baseUrl,
                     display: 'standalone',
+                    display_override: ['standalone', 'fullscreen'],
                     orientation: 'portrait-primary',
                     background_color: '#0B0F19',
                     theme_color: '#0B0F19',
+                    prefer_related_applications: false,
                     icons: iconEntries
                 };
 
-                const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+                const manifestJson = JSON.stringify(manifestObj);
+                const manifestBlob = new Blob([manifestJson], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
                 if (manifestLink) {
-                    manifestLink.href = manifestDataUrl;
+                    if (manifestLink.dataset.blobUrl) {
+                        URL.revokeObjectURL(manifestLink.dataset.blobUrl);
+                    }
+                    manifestLink.href = manifestUrl;
+                    manifestLink.dataset.blobUrl = manifestUrl;
                 }
             } catch (error) {
                 console.warn('Não foi possível atualizar o manifesto PWA:', error);
@@ -2608,7 +2619,7 @@
 
         async function triggerInstallApp() {
             if (!deferredInstallPrompt) {
-                showToast('No Chrome/Safari do celular, toque no menu (⋮ ou compartilhar) e escolha "Adicionar à tela inicial".', 'info');
+                showToast('No Chrome/Safari do celular, toque no menu (⋮ ou compartilhar) e escolha "Instalar aplicativo" ou "Adicionar à tela inicial".', 'info');
                 return;
             }
 
@@ -2639,27 +2650,34 @@
             showToast('App instalado com sucesso!', 'success');
         });
 
+        function buildServiceWorkerUrl() {
+            const swCode = `
+                const CACHE_NAME = 'garagem-brilho-app-v2';
+                self.addEventListener('install', (event) => {
+                    self.skipWaiting();
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(self.clients.claim());
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    event.respondWith(
+                        fetch(event.request).catch(() => caches.match(event.request))
+                    );
+                });
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            return URL.createObjectURL(swBlob);
+        }
+
         function registerAppServiceWorker() {
             try {
                 if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
-                    const swCode = `
-                        const CACHE_NAME = 'garagem-brilho-app-v1';
-                        self.addEventListener('install', (event) => {
-                            self.skipWaiting();
-                        });
-                        self.addEventListener('activate', (event) => {
-                            event.waitUntil(self.clients.claim());
-                        });
-                        self.addEventListener('fetch', (event) => {
-                            if (event.request.method !== 'GET') return;
-                            event.respondWith(
-                                fetch(event.request).catch(() => caches.match(event.request))
-                            );
-                        });
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                    const swUrl = buildServiceWorkerUrl();
+                    const scopeUrl = new URL('./', window.location.href).pathname;
+                    navigator.serviceWorker.register(swUrl, { scope: scopeUrl }).catch(() => {
+                        navigator.serviceWorker.register(swUrl).catch(() => {});
+                    });
                 }
             } catch (err) {
                 console.warn('Service Worker não suportado neste ambiente:', err);
