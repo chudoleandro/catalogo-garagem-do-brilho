@@ -113,12 +113,13 @@
     <!-- Cabeçalho Principal (Barra Superior Fixa) -->
     <header class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-gray-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-            <!-- Logo Compacta & Nome da Estética na Barra -->
-            <div class="flex items-center gap-3 cursor-pointer" onclick="switchMode('client')">
-                <div id="navbar-logo-wrapper" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-electricBlue to-blue-600 flex items-center justify-center text-darkBg shadow-lg shadow-electricBlue/20 shrink-0 overflow-hidden border border-gray-700/60">
+            <!-- Logo Compacta & Nome da Estética na Barra (5 cliques abrem o Painel do Dono) -->
+            <div class="flex items-center gap-3 select-none">
+                <div id="navbar-logo-wrapper" onclick="registerSecretLogoTap()" title="Logo da Estética"
+                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-electricBlue to-blue-600 flex items-center justify-center text-darkBg shadow-lg shadow-electricBlue/20 shrink-0 overflow-hidden border border-gray-700/60 cursor-pointer">
                     <i class="fa-solid fa-car-burst text-lg sm:text-xl"></i>
                 </div>
-                <div>
+                <div class="cursor-pointer" onclick="switchMode('client')">
                     <h1 id="header-shop-name" class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-tight">
                         GARAGEM DO BRILHO
                     </h1>
@@ -137,12 +138,12 @@
                     <span class="hidden sm:inline">Instalar App</span>
                 </button>
 
-                <!-- Botão Alternar Modo (Cliente / Dono) -->
+                <!-- Botão Sair do Painel (Oculto na vitrine pública; visível apenas quando estiver dentro do Painel do Dono) -->
                 <button type="button" id="toggle-mode-btn" onclick="handleModeToggle()"
-                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-xs sm:text-sm font-semibold text-gray-200 transition-all">
-                    <i id="toggle-mode-icon" class="fa-solid fa-lock text-autoGold"></i>
-                    <span id="toggle-mode-text" class="hidden sm:inline">Painel do Dono</span>
-                    <span id="toggle-mode-text-mobile" class="sm:hidden">Admin</span>
+                    class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-xs sm:text-sm font-semibold text-gray-200 transition-all">
+                    <i id="toggle-mode-icon" class="fa-solid fa-store text-electricBlue"></i>
+                    <span id="toggle-mode-text" class="hidden sm:inline">Ver Catálogo</span>
+                    <span id="toggle-mode-text-mobile" class="sm:hidden">Vitrine</span>
                 </button>
 
                 <!-- Botão WhatsApp Rápido (Visível no modo cliente) -->
@@ -175,8 +176,9 @@
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[220px] bg-electricBlue/15 blur-[110px] rounded-full pointer-events-none"></div>
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center text-center">
-                <!-- Logo Central em Destaque sobre a Capa -->
-                <div id="hero-logo-container" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-autoGold via-electricBlue to-cyan-300 shadow-2xl shadow-black/80 mb-5">
+                <!-- Logo Central em Destaque sobre a Capa (5 cliques abrem o Painel do Dono) -->
+                <div id="hero-logo-container" onclick="registerSecretLogoTap()" title="Logo da Estética"
+                    class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-autoGold via-electricBlue to-cyan-300 shadow-2xl shadow-black/80 mb-5 cursor-pointer select-none">
                     <div id="hero-logo-inner" class="w-full h-full rounded-full bg-cardBg flex items-center justify-center overflow-hidden border-2 border-darkBg">
                         <i class="fa-solid fa-car-burst text-3xl sm:text-4xl text-electricBlue"></i>
                     </div>
@@ -190,7 +192,7 @@
                     GARAGEM DO BRILHO
                 </h2>
 
-                <p class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow">
+                <p id="hero-center-description" class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow">
                     Cuidado extremo em cada detalhe do seu veículo. Produtos importados de pH neutro, correção de pintura e proteção cerâmica de alta performance.
                 </p>
 
@@ -271,9 +273,29 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Submenus de Navegação do Painel Administrativo -->
+            <div class="flex flex-wrap items-center gap-2 mb-8 bg-cardBg/80 border border-gray-800 p-2 rounded-2xl">
+                <button type="button" id="admin-tab-services" onclick="switchAdminSubmenu('services')"
+                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-electricBlue text-darkBg shadow-md shadow-electricBlue/20 transition-all">
+                    <i class="fa-solid fa-car-burst"></i>
+                    <span>Serviços</span>
+                </button>
+                <button type="button" id="admin-tab-identity" onclick="switchAdminSubmenu('identity')"
+                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
+                    <i class="fa-solid fa-palette"></i>
+                    <span>Identidade & Loja</span>
+                </button>
+                <button type="button" id="admin-tab-promotions" onclick="switchAdminSubmenu('promotions')"
+                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
+                    <i class="fa-solid fa-tags"></i>
+                    <span>Promoções</span>
+                </button>
+            </div>
 
-                <!-- Coluna Esquerda: Formulário de Cadastro/Edição + Config da Loja -->
+            <!-- SUBMENU 1: SERVIÇOS -->
+            <div id="admin-submenu-services" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                <!-- Coluna Esquerda: Formulário de Cadastro/Edição -->
                 <div class="lg:col-span-5 space-y-6">
 
                     <!-- Card: Adicionar / Editar Serviço -->
@@ -319,8 +341,8 @@
                             <!-- Preço e Prefixo -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Valor (R$) *</label>
-                                    <input type="number" id="service-price" required step="0.01" min="0" placeholder="Ex: 350.00"
+                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Valor (R$) <span class="text-gray-500 font-normal normal-case">(opcional)</span></label>
+                                    <input type="number" id="service-price" step="0.01" min="0" placeholder="Ex: 350.00"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                 </div>
                                 <div class="flex items-end pb-2">
@@ -329,6 +351,17 @@
                                         <span class="text-xs text-gray-300">Exibir "A partir de"</span>
                                     </label>
                                 </div>
+                            </div>
+
+                            <!-- Opção Valor Após Avaliação (Disponível para todos os serviços e opcional) -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl px-3.5 py-2.5">
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                    <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
+                                    <span class="text-xs font-medium text-gray-200">
+                                        <i class="fa-solid fa-clipboard-check text-autoGold mr-1"></i>
+                                        Valor após avaliação <span class="text-gray-400 font-normal">(opcional — oculta o preço no catálogo)</span>
+                                    </span>
+                                </label>
                             </div>
 
                             <!-- Imagem: Upload Direto do Celular/PC -->
@@ -384,112 +417,6 @@
                             </button>
                         </form>
                     </div>
-
-                    <!-- Card: Identidade Visual e Configurações da Loja -->
-                    <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                        <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4 pb-3 border-b border-gray-800">
-                            <i class="fa-solid fa-palette text-autoGold"></i> Identidade Visual da Loja
-                        </h3>
-                        <form onsubmit="handleSaveSettings(event)" class="space-y-4">
-
-                            <!-- Upload Direto da Logo (Sem link de URL) -->
-                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between">
-                                    <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Logo da Estética</label>
-                                    <button type="button" id="btn-reset-logo" onclick="removeCustomLogo()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
-                                        Restaurar Logo Padrão
-                                    </button>
-                                </div>
-
-                                <div class="flex items-center gap-3.5">
-                                    <div id="admin-logo-preview" class="w-16 h-16 rounded-full bg-cardBg border-2 border-autoGold/50 flex items-center justify-center overflow-hidden shrink-0">
-                                        <i class="fa-solid fa-car-burst text-xl text-electricBlue"></i>
-                                    </div>
-                                    <label class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-dashed border-autoGold/50 text-xs font-semibold text-autoGold cursor-pointer transition-colors text-center">
-                                        <i class="fa-solid fa-upload"></i>
-                                        <span>Enviar Logo (Galeria / PC)</span>
-                                        <input type="file" id="setting-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Upload Direto da Capa de Fundo (Sem link de URL) + Barra de Brilho/Opacidade -->
-                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Imagem de Capa (Fundo do Topo)</label>
-                                    <button type="button" id="btn-reset-cover" onclick="removeCustomCover()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
-                                        Restaurar Capa Padrão
-                                    </button>
-                                </div>
-
-                                <div class="relative rounded-xl overflow-hidden border border-gray-700 h-28 bg-black">
-                                    <img id="admin-cover-preview" src="" alt="Prévia da Capa" style="opacity: 0.45;" class="w-full h-full object-cover transition-opacity duration-200">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
-                                        <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-darkBg/90 hover:bg-gray-800 border border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors backdrop-blur-sm">
-                                            <i class="fa-solid fa-image"></i>
-                                            <span>Trocar Foto de Capa</span>
-                                            <input type="file" id="setting-cover-file" accept="image/*" onchange="handleCoverUpload(event)" class="hidden">
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <!-- Barra para ajustar se a capa fica mais clara ou mais escura -->
-                                <div class="space-y-1.5 pt-1">
-                                    <div class="flex items-center justify-between text-[11px]">
-                                        <span class="text-gray-300 font-semibold flex items-center gap-1.5">
-                                            <i class="fa-solid fa-circle-half-stroke text-electricBlue"></i>
-                                            Intensidade da Capa (Mais Escuro / Mais Claro)
-                                        </span>
-                                        <span id="cover-opacity-value" class="font-bold text-autoGold">45%</span>
-                                    </div>
-                                    <input type="range" id="setting-cover-opacity" min="10" max="100" step="1" value="45"
-                                        oninput="handleCoverOpacityInput(this.value)"
-                                        class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-electricBlue">
-                                    <div class="flex justify-between text-[10px] text-gray-500">
-                                        <span>Mais escuro</span>
-                                        <span>Mais claro</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Nome da Estética Automotiva</label>
-                                <input type="text" id="setting-shop-name" required
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Slogan / Subtítulo</label>
-                                <input type="text" id="setting-shop-slogan" required
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDD)</label>
-                                <input type="tel" id="setting-whatsapp" required placeholder="5519999327974"
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                                <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (ex: 5519999327974)</p>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Telefone Exibido no Topo</label>
-                                    <input type="text" id="setting-display-phone" value="(19)99932-7974" placeholder="(19)99932-7974"
-                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">@ do Instagram</label>
-                                    <input type="text" id="setting-instagram" value="@GARAGEM.BRILHO" placeholder="@GARAGEM.BRILHO"
-                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                                </div>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Endereço Completo</label>
-                                <input type="text" id="setting-address" value="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP" placeholder="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP"
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            </div>
-                            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
-                                Salvar Identidade & Dados da Loja
-                            </button>
-                        </form>
-                    </div>
                 </div>
 
                 <!-- Coluna Direita: Lista de Serviços Cadastrados -->
@@ -512,6 +439,142 @@
                 </div>
 
             </div>
+
+            <!-- SUBMENU 2: IDENTIDADE & LOJA -->
+            <div id="admin-submenu-identity" class="hidden max-w-2xl">
+                <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2 mb-4 pb-3 border-b border-gray-800">
+                        <i class="fa-solid fa-palette text-autoGold"></i> Identidade Visual e Informações da Loja
+                    </h3>
+                    <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+
+                        <!-- Upload Direto da Logo (Sem link de URL) -->
+                        <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Logo da Estética</label>
+                                <button type="button" id="btn-reset-logo" onclick="removeCustomLogo()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
+                                    Restaurar Logo Padrão
+                                </button>
+                            </div>
+
+                            <div class="flex items-center gap-3.5">
+                                <div id="admin-logo-preview" class="w-16 h-16 rounded-full bg-cardBg border-2 border-autoGold/50 flex items-center justify-center overflow-hidden shrink-0">
+                                    <i class="fa-solid fa-car-burst text-xl text-electricBlue"></i>
+                                </div>
+                                <label class="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-dashed border-autoGold/50 text-xs font-semibold text-autoGold cursor-pointer transition-colors text-center">
+                                    <i class="fa-solid fa-upload"></i>
+                                    <span>Enviar Logo (Galeria / PC)</span>
+                                    <input type="file" id="setting-logo-file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Upload Direto da Capa de Fundo (Sem link de URL) + Barra de Brilho/Opacidade -->
+                        <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Imagem de Capa (Fundo do Topo)</label>
+                                <button type="button" id="btn-reset-cover" onclick="removeCustomCover()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
+                                    Restaurar Capa Padrão
+                                </button>
+                            </div>
+
+                            <div class="relative rounded-xl overflow-hidden border border-gray-700 h-28 bg-black">
+                                <img id="admin-cover-preview" src="" alt="Prévia da Capa" style="opacity: 0.45;" class="w-full h-full object-cover transition-opacity duration-200">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
+                                    <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-darkBg/90 hover:bg-gray-800 border border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors backdrop-blur-sm">
+                                        <i class="fa-solid fa-image"></i>
+                                        <span>Trocar Foto de Capa</span>
+                                        <input type="file" id="setting-cover-file" accept="image/*" onchange="handleCoverUpload(event)" class="hidden">
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Barra para ajustar se a capa fica mais clara ou mais escura -->
+                            <div class="space-y-1.5 pt-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-gray-300 font-semibold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-circle-half-stroke text-electricBlue"></i>
+                                        Intensidade da Capa (Mais Escuro / Mais Claro)
+                                    </span>
+                                    <span id="cover-opacity-value" class="font-bold text-autoGold">45%</span>
+                                </div>
+                                <input type="range" id="setting-cover-opacity" min="10" max="100" step="1" value="45"
+                                    oninput="handleCoverOpacityInput(this.value)"
+                                    class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-electricBlue">
+                                <div class="flex justify-between text-[10px] text-gray-500">
+                                    <span>Mais escuro</span>
+                                    <span>Mais claro</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Nome da Estética Automotiva</label>
+                            <input type="text" id="setting-shop-name" required
+                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Slogan / Subtítulo</label>
+                            <input type="text" id="setting-shop-slogan" required
+                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Frase Central (Acima das Informações da Loja)</label>
+                            <textarea id="setting-center-description" rows="2" required
+                                placeholder="Ex: Cuidado extremo em cada detalhe do seu veículo..."
+                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDD)</label>
+                            <input type="tel" id="setting-whatsapp" required placeholder="5519999327974"
+                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (ex: 5519999327974)</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Telefone Exibido no Topo</label>
+                                <input type="text" id="setting-display-phone" value="(19)99932-7974" placeholder="(19)99932-7974"
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">@ do Instagram</label>
+                                <input type="text" id="setting-instagram" value="@GARAGEM.BRILHO" placeholder="@GARAGEM.BRILHO"
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Endereço Completo</label>
+                            <input type="text" id="setting-address" value="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP" placeholder="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP"
+                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                        </div>
+                        <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
+                            Salvar Identidade & Dados da Loja
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SUBMENU 3: PROMOÇÕES -->
+            <div id="admin-submenu-promotions" class="hidden space-y-6">
+                <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-800">
+                        <div>
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-tags text-autoGold"></i> Promoções nos Serviços
+                            </h3>
+                            <p class="text-xs text-gray-400">Ative ofertas, defina um valor promocional ou selo especial para qualquer serviço do catálogo.</p>
+                        </div>
+                        <span id="admin-promotions-count" class="px-3 py-1 rounded-full bg-autoGold/15 border border-autoGold/40 text-xs font-bold text-autoGold self-start sm:self-auto">
+                            0 em promoção
+                        </span>
+                    </div>
+
+                    <div id="admin-promotions-list" class="space-y-4">
+                        <!-- Lista de promoções renderizada via JS -->
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -522,11 +585,6 @@
                 <i class="fa-solid fa-shield-halved text-electricBlue"></i>
                 <span id="footer-shop-name" class="font-semibold text-gray-300">GARAGEM DO BRILHO</span>
                 <span>— Todos os direitos reservados.</span>
-            </div>
-            <div class="flex items-center gap-4">
-                <button type="button" onclick="handleModeToggle()" class="hover:text-electricBlue transition-colors underline underline-offset-4">
-                    Área Restrita (Lojista)
-                </button>
             </div>
         </div>
     </footer>
@@ -543,9 +601,12 @@
         // Estado Global da Aplicação
         let isAdminAuthenticated = false;
         let currentMode = 'client'; // 'client' ou 'admin'
+        let currentAdminSubmenu = 'services'; // 'services', 'identity' ou 'promotions'
         let activeCategory = 'Todos';
         let currentUploadedBase64 = ''; // Armazena imagem de serviço convertida via Canvas/FileReader
         let pendingConfirmCallback = null; // Callback para modal de confirmação customizado
+        let secretLogoTapCount = 0; // Contador de cliques secretos na logo para abrir o admin
+        let secretLogoTapTimer = null; // Temporizador para resetar sequência de cliques
 
         // Configurações Padrão da Loja
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
@@ -554,9 +615,11 @@
         const FIXED_ADDRESS = 'RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP';
         const FIXED_INSTAGRAM = '@GARAGEM.BRILHO';
         const DEFAULT_COVER_OPACITY = 45;
+        const DEFAULT_CENTER_DESCRIPTION = 'Cuidado extremo em cada detalhe do seu veículo. Produtos importados de pH neutro, correção de pintura e proteção cerâmica de alta performance.';
         const defaultSettings = {
             shopName: 'GARAGEM DO BRILHO',
             shopSlogan: 'Estética Automotiva Premium',
+            centerDescription: DEFAULT_CENTER_DESCRIPTION,
             whatsapp: '5519999327974',
             displayPhone: FIXED_PHONE,
             address: FIXED_ADDRESS,
@@ -575,6 +638,10 @@
                 duration: '2h 00m',
                 price: 140.00,
                 startingFrom: false,
+                afterEvaluation: false,
+                promoActive: false,
+                promoPrice: null,
+                promoBadge: 'Oferta Especial',
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=900&q=80',
@@ -588,6 +655,10 @@
                 duration: '6h 00m',
                 price: 680.00,
                 startingFrom: true,
+                afterEvaluation: false,
+                promoActive: false,
+                promoPrice: null,
+                promoBadge: 'Promoção do Mês',
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80',
@@ -601,6 +672,10 @@
                 duration: '8h 00m',
                 price: 1450.00,
                 startingFrom: true,
+                afterEvaluation: false,
+                promoActive: false,
+                promoPrice: null,
+                promoBadge: 'Condição Especial',
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80',
@@ -614,6 +689,10 @@
                 duration: '4h 00m',
                 price: 290.00,
                 startingFrom: false,
+                afterEvaluation: false,
+                promoActive: false,
+                promoPrice: null,
+                promoBadge: 'Combo Care',
                 featured: false,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
@@ -654,6 +733,9 @@
                     settings = {
                         ...defaultSettings,
                         ...parsedSettings,
+                        centerDescription: (typeof parsedSettings.centerDescription === 'string' && parsedSettings.centerDescription.trim())
+                            ? parsedSettings.centerDescription
+                            : DEFAULT_CENTER_DESCRIPTION,
                         displayPhone: parsedSettings.displayPhone || FIXED_PHONE,
                         address: parsedSettings.address || FIXED_ADDRESS,
                         instagram: parsedSettings.instagram || FIXED_INSTAGRAM,
@@ -785,8 +867,39 @@
         }
 
         // =====================================================================
-        // AUTENTICAÇÃO E ALTERNÂNCIA DE MODOS (CLIENTE / DONO)
+        // AUTENTICAÇÃO, CLIQUE SECRETO NA LOGO (5X) E ALTERNÂNCIA DE MODOS
         // =====================================================================
+
+        // Registra cliques na logo: ao completar 5 cliques rápidos, abre o login ou painel do dono
+        function registerSecretLogoTap() {
+            if (currentMode === 'admin') return;
+
+            secretLogoTapCount += 1;
+
+            if (secretLogoTapTimer) {
+                clearTimeout(secretLogoTapTimer);
+            }
+
+            if (secretLogoTapCount >= 5) {
+                secretLogoTapCount = 0;
+                if (isAdminAuthenticated) {
+                    switchMode('admin');
+                    showToast('Painel do Dono aberto!', 'success');
+                } else {
+                    openAuthModal();
+                }
+                return;
+            }
+
+            if (secretLogoTapCount >= 3) {
+                const remaining = 5 - secretLogoTapCount;
+                showToast(`Toque mais ${remaining}x na logo para acessar o painel...`, 'info');
+            }
+
+            secretLogoTapTimer = setTimeout(() => {
+                secretLogoTapCount = 0;
+            }, 1800);
+        }
 
         // Alterna entre a visão do cliente e o painel administrativo
         function handleModeToggle() {
@@ -839,6 +952,7 @@
             currentMode = mode;
             const clientView = document.getElementById('client-view');
             const adminView = document.getElementById('admin-view');
+            const toggleBtn = document.getElementById('toggle-mode-btn');
             const modeIcon = document.getElementById('toggle-mode-icon');
             const modeText = document.getElementById('toggle-mode-text');
             const modeTextMobile = document.getElementById('toggle-mode-text-mobile');
@@ -846,22 +960,58 @@
             if (mode === 'admin') {
                 clientView.classList.add('hidden');
                 adminView.classList.remove('hidden');
+                toggleBtn.classList.remove('hidden');
+                toggleBtn.classList.add('flex');
                 modeIcon.className = 'fa-solid fa-store text-electricBlue';
                 modeText.textContent = 'Ver Catálogo';
                 modeTextMobile.textContent = 'Vitrine';
+                switchAdminSubmenu(currentAdminSubmenu);
                 renderAdminServicesList();
+                renderAdminPromotionsList();
                 applyShopSettingsToUI();
             } else {
                 adminView.classList.add('hidden');
                 clientView.classList.remove('hidden');
-                modeIcon.className = 'fa-solid fa-lock text-autoGold';
-                modeText.textContent = 'Painel do Dono';
-                modeTextMobile.textContent = 'Admin';
+                toggleBtn.classList.add('hidden');
+                toggleBtn.classList.remove('flex');
                 renderCategoryFilters();
                 renderClientCatalog();
             }
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Alterna entre os submenus internos do Painel do Dono (Serviços, Identidade & Loja, Promoções)
+        function switchAdminSubmenu(submenu) {
+            currentAdminSubmenu = ['services', 'identity', 'promotions'].includes(submenu) ? submenu : 'services';
+
+            const panels = {
+                services: document.getElementById('admin-submenu-services'),
+                identity: document.getElementById('admin-submenu-identity'),
+                promotions: document.getElementById('admin-submenu-promotions')
+            };
+
+            const tabs = {
+                services: document.getElementById('admin-tab-services'),
+                identity: document.getElementById('admin-tab-identity'),
+                promotions: document.getElementById('admin-tab-promotions')
+            };
+
+            Object.keys(panels).forEach((key) => {
+                if (!panels[key] || !tabs[key]) return;
+                const isActive = key === currentAdminSubmenu;
+                panels[key].classList.toggle('hidden', !isActive);
+
+                if (isActive) {
+                    tabs[key].className = 'admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-electricBlue text-darkBg shadow-md shadow-electricBlue/20 transition-all';
+                } else {
+                    tabs[key].className = 'admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all';
+                }
+            });
+
+            if (currentAdminSubmenu === 'promotions') {
+                renderAdminPromotionsList();
+            }
         }
 
         // =====================================================================
@@ -1021,8 +1171,10 @@
             const title = document.getElementById('service-title').value.trim();
             const category = document.getElementById('service-category').value;
             const duration = document.getElementById('service-duration').value.trim();
-            const price = parseFloat(document.getElementById('service-price').value);
+            const rawPrice = document.getElementById('service-price').value.trim();
+            const parsedPrice = rawPrice === '' ? null : parseFloat(rawPrice);
             const startingFrom = document.getElementById('service-starting-from').checked;
+            const afterEvaluation = document.getElementById('service-after-evaluation').checked;
             const description = document.getElementById('service-description').value.trim();
             const rawFeatures = document.getElementById('service-features').value;
             const featured = document.getElementById('service-featured').checked;
@@ -1033,8 +1185,8 @@
                 return;
             }
 
-            if (Number.isNaN(price) || price < 0) {
-                showToast('Informe um valor válido em reais.', 'error');
+            if (rawPrice !== '' && (Number.isNaN(parsedPrice) || parsedPrice < 0)) {
+                showToast('Informe um valor válido em reais ou deixe em branco.', 'error');
                 return;
             }
 
@@ -1052,8 +1204,9 @@
                         title,
                         category,
                         duration,
-                        price,
+                        price: parsedPrice,
                         startingFrom,
+                        afterEvaluation,
                         image: currentUploadedBase64,
                         description,
                         features,
@@ -1069,8 +1222,9 @@
                     title,
                     category,
                     duration,
-                    price,
+                    price: parsedPrice,
                     startingFrom,
+                    afterEvaluation,
                     image: currentUploadedBase64,
                     description,
                     features,
@@ -1084,7 +1238,113 @@
             saveServicesToStorage();
             resetServiceForm();
             renderAdminServicesList();
+            renderAdminPromotionsList();
             renderClientCatalog();
+        }
+
+        // Salva a configuração promocional de um serviço específico a partir do submenu Promoções
+        function saveServicePromotion(serviceId) {
+            const service = services.find((s) => s.id === serviceId);
+            if (!service) return;
+
+            const activeEl = document.getElementById(`promo-active-${serviceId}`);
+            const priceEl = document.getElementById(`promo-price-${serviceId}`);
+            const badgeEl = document.getElementById(`promo-badge-${serviceId}`);
+
+            const promoActive = Boolean(activeEl && activeEl.checked);
+            const rawPromoPrice = priceEl ? priceEl.value.trim() : '';
+            const parsedPromoPrice = rawPromoPrice === '' ? null : parseFloat(rawPromoPrice);
+            const promoBadge = (badgeEl && badgeEl.value.trim()) ? badgeEl.value.trim() : 'Promoção Especial';
+
+            if (rawPromoPrice !== '' && (Number.isNaN(parsedPromoPrice) || parsedPromoPrice < 0)) {
+                showToast('Informe um valor promocional válido ou deixe em branco.', 'error');
+                return;
+            }
+
+            service.promoActive = promoActive;
+            service.promoPrice = parsedPromoPrice;
+            service.promoBadge = promoBadge;
+
+            saveServicesToStorage();
+            renderAdminServicesList();
+            renderAdminPromotionsList();
+            renderClientCatalog();
+            showToast(promoActive ? `Promoção ativada em "${service.title}"!` : `Promoção desativada em "${service.title}".`, 'success');
+        }
+
+        // Renderiza o submenu de Promoções com controle individual para cada serviço
+        function renderAdminPromotionsList() {
+            const listContainer = document.getElementById('admin-promotions-list');
+            const countBadge = document.getElementById('admin-promotions-count');
+            if (!listContainer || !countBadge) return;
+
+            const activePromoCount = services.filter((s) => Boolean(s.promoActive)).length;
+            countBadge.textContent = `${activePromoCount} ${activePromoCount === 1 ? 'em promoção' : 'em promoção'}`;
+
+            if (services.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="text-center py-12 bg-darkBg/50 border border-dashed border-gray-800 rounded-2xl">
+                        <p class="text-sm text-gray-400">Cadastre serviços primeiro no submenu <strong>Serviços</strong> para criar promoções.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = services.map((srv) => {
+                const hasBasePrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+                const basePriceLabel = hasBasePrice ? formatCurrency(srv.price) : (srv.afterEvaluation ? 'Valor após avaliação' : 'Sem valor fixo');
+                const promoPriceVal = (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? srv.promoPrice : '';
+                const badgeVal = srv.promoBadge || 'Oferta Especial';
+
+                return `
+                    <div class="bg-darkBg/70 border ${srv.promoActive ? 'border-autoGold/60' : 'border-gray-800'} rounded-2xl p-4 sm:p-5 space-y-4 transition-colors">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-center gap-3.5 min-w-0">
+                                <img src="${srv.image}"
+                                    onerror="this.src='https://placehold.co/160x120/131B2E/00D4FF?text=Foto'"
+                                    alt="${escapeHtml(srv.title)}"
+                                    class="w-16 h-14 rounded-xl object-cover border border-gray-700 shrink-0 bg-cardBg">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(srv.title)}</h4>
+                                        ${srv.promoActive ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/20 border border-autoGold/50 text-autoGold text-[11px] font-bold">Em Promoção</span>` : ''}
+                                    </div>
+                                    <p class="text-xs text-gray-400">
+                                        ${escapeHtml(srv.category)} • Valor atual: <strong class="text-gray-200">${basePriceLabel}</strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-cardBg border border-gray-700 px-3.5 py-2 rounded-xl self-start sm:self-center">
+                                <input type="checkbox" id="promo-active-${srv.id}" ${srv.promoActive ? 'checked' : ''}
+                                    class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-600">
+                                <span class="text-xs font-bold text-white">Ativar Promoção</span>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-400 uppercase mb-1">Valor Promocional (R$) <span class="text-gray-500 normal-case">(opcional)</span></label>
+                                <input type="number" id="promo-price-${srv.id}" step="0.01" min="0" value="${escapeHtml(promoPriceVal)}" placeholder="Ex: 119.90"
+                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-400 uppercase mb-1">Selo / Etiqueta da Promoção</label>
+                                <input type="text" id="promo-badge-${srv.id}" value="${escapeHtml(badgeVal)}" placeholder="Ex: 20% OFF / Fim de Semana"
+                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button type="button" onclick="saveServicePromotion('${srv.id}')"
+                                class="px-4 py-2 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg text-xs font-extrabold uppercase tracking-wider transition-all shadow-md shadow-autoGold/20 flex items-center gap-2">
+                                <i class="fa-solid fa-check"></i>
+                                <span>Salvar Promoção</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         // Preenche o formulário com os dados do serviço escolhido para edição
@@ -1096,8 +1356,9 @@
             document.getElementById('service-title').value = service.title;
             document.getElementById('service-category').value = service.category;
             document.getElementById('service-duration').value = service.duration;
-            document.getElementById('service-price').value = service.price;
+            document.getElementById('service-price').value = (service.price !== null && service.price !== undefined && service.price !== '') ? service.price : '';
             document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
+            document.getElementById('service-after-evaluation').checked = Boolean(service.afterEvaluation);
             document.getElementById('service-description').value = service.description;
             document.getElementById('service-features').value = (service.features || []).join(', ');
             document.getElementById('service-featured').checked = Boolean(service.featured);
@@ -1122,6 +1383,8 @@
         function resetServiceForm() {
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
+            document.getElementById('service-price').value = '';
+            document.getElementById('service-after-evaluation').checked = false;
             document.getElementById('service-active').checked = true;
             clearImage();
 
@@ -1164,6 +1427,7 @@
             event.preventDefault();
             settings.shopName = document.getElementById('setting-shop-name').value.trim() || defaultSettings.shopName;
             settings.shopSlogan = document.getElementById('setting-shop-slogan').value.trim() || defaultSettings.shopSlogan;
+            settings.centerDescription = document.getElementById('setting-center-description').value.trim() || DEFAULT_CENTER_DESCRIPTION;
             settings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || defaultSettings.whatsapp;
             settings.displayPhone = document.getElementById('setting-display-phone').value.trim() || FIXED_PHONE;
             settings.address = document.getElementById('setting-address').value.trim() || FIXED_ADDRESS;
@@ -1191,6 +1455,7 @@
                     renderCategoryFilters();
                     renderClientCatalog();
                     renderAdminServicesList();
+                    renderAdminPromotionsList();
                     showToast('Dados padrão restaurados!', 'success');
                 }
             );
@@ -1200,12 +1465,13 @@
         // RENDERIZAÇÃO DA VITRINE DO CLIENTE E PAINEL DO DONO
         // =====================================================================
 
-        // Aplica configurações da loja (Logo, Capa, Nome, Slogan, WhatsApp, Contato) na interface
+        // Aplica configurações da loja (Logo, Capa, Nome, Slogan, Frase Central, WhatsApp, Contato) na interface
         function applyShopSettingsToUI() {
             document.getElementById('header-shop-name').textContent = settings.shopName;
             document.getElementById('header-shop-slogan').textContent = settings.shopSlogan;
             document.getElementById('hero-shop-title').textContent = settings.shopName;
             document.getElementById('hero-badge-slogan').textContent = settings.shopSlogan;
+            document.getElementById('hero-center-description').textContent = settings.centerDescription || DEFAULT_CENTER_DESCRIPTION;
             document.getElementById('footer-shop-name').textContent = settings.shopName;
             document.title = `${settings.shopName} | Catálogo Digital`;
 
@@ -1266,6 +1532,7 @@
             // Atualizar inputs de texto do painel
             document.getElementById('setting-shop-name').value = settings.shopName;
             document.getElementById('setting-shop-slogan').value = settings.shopSlogan;
+            document.getElementById('setting-center-description').value = settings.centerDescription || DEFAULT_CENTER_DESCRIPTION;
             document.getElementById('setting-whatsapp').value = settings.whatsapp;
             document.getElementById('setting-display-phone').value = settings.displayPhone || FIXED_PHONE;
             document.getElementById('setting-address').value = settings.address || FIXED_ADDRESS;
@@ -1503,10 +1770,37 @@
             const cleanPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
 
             grid.innerHTML = filtered.map((srv) => {
-                const formattedPrice = formatCurrency(srv.price);
-                const pricePrefix = srv.startingFrom ? '<span class="block text-[11px] font-medium text-gray-400">A partir de</span>' : '';
+                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+                const formattedPrice = hasValidPrice ? formatCurrency(srv.price) : '';
+                const pricePrefix = (hasValidPrice && srv.startingFrom) ? '<span class="block text-[11px] font-medium text-gray-400">A partir de</span>' : '';
+
+                const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+                const formattedPromoPrice = hasPromoPrice ? formatCurrency(srv.promoPrice) : '';
+
+                // Quando "Valor após avaliação" está ativo, oculta o preço no catálogo para o cliente
+                let priceDisplayHtml = '<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>';
+                if (srv.afterEvaluation) {
+                    priceDisplayHtml = `<span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>`;
+                } else if (srv.promoActive && hasPromoPrice) {
+                    priceDisplayHtml = `
+                        ${hasValidPrice ? `<span class="block text-xs text-gray-400 line-through">${formattedPrice}</span>` : ''}
+                        <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formattedPromoPrice}</span>
+                    `;
+                } else if (hasValidPrice) {
+                    priceDisplayHtml = `
+                        ${pricePrefix}
+                        <span class="text-lg sm:text-xl font-extrabold text-white">${formattedPrice}</span>
+                    `;
+                }
+
+                const priceSummaryForWa = srv.afterEvaluation
+                    ? 'valor após avaliação'
+                    : ((srv.promoActive && hasPromoPrice)
+                        ? `promocional ${formattedPromoPrice}`
+                        : (hasValidPrice ? `${srv.startingFrom ? 'a partir de ' : ''}${formattedPrice}` : 'sob consulta'));
+
                 const whatsappMsg = encodeURIComponent(
-                    `Olá! Vi o serviço *${srv.title}* (${srv.startingFrom ? 'a partir de ' : ''}${formattedPrice}) no catálogo da *${settings.shopName}* e gostaria de agendar.`
+                    `Olá! Vi o serviço *${srv.title}* (${priceSummaryForWa}) no catálogo da *${settings.shopName}* e gostaria de agendar.`
                 );
                 const waUrl = `https://wa.me/${cleanPhone}?text=${whatsappMsg}`;
 
@@ -1519,6 +1813,13 @@
                             </li>
                         `).join('')}
                        </ul>`
+                    : '';
+
+                const promoBadgeLabel = escapeHtml(srv.promoBadge || 'Promoção');
+                const promoBadge = srv.promoActive
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 text-darkBg text-[11px] font-extrabold uppercase tracking-wide shadow">
+                        <i class="fa-solid fa-tag text-[10px]"></i> ${promoBadgeLabel}
+                       </span>`
                     : '';
 
                 const featuredBadge = srv.featured
@@ -1542,6 +1843,7 @@
                                     <span class="px-2.5 py-1 rounded-lg bg-darkBg/85 backdrop-blur-md border border-gray-700/80 text-[11px] font-semibold text-electricBlue">
                                         ${escapeHtml(srv.category)}
                                     </span>
+                                    ${promoBadge}
                                     ${featuredBadge}
                                 </div>
 
@@ -1566,8 +1868,7 @@
                         <!-- Rodapé do Card: Valor + Botão Agendar -->
                         <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
                             <div>
-                                ${pricePrefix}
-                                <span class="text-lg sm:text-xl font-extrabold text-white">${formattedPrice}</span>
+                                ${priceDisplayHtml}
                             </div>
 
                             <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
@@ -1599,6 +1900,11 @@
             }
 
             listContainer.innerHTML = services.map((srv) => {
+                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+                const priceAdminText = hasValidPrice
+                    ? `${srv.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(srv.price)}</strong>${srv.afterEvaluation ? ' • <span class="text-autoGold">Valor após avaliação</span>' : ''}`
+                    : (srv.afterEvaluation ? '<span class="text-autoGold font-semibold">Valor após avaliação</span>' : '<span class="text-gray-400">Valor não informado</span>');
+
                 const statusBadge = srv.active
                     ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">Visível</span>`
                     : `<span class="px-2 py-0.5 rounded-md bg-gray-800 border border-gray-700 text-gray-400 text-[11px] font-semibold">Oculto</span>`;
@@ -1622,7 +1928,7 @@
                                 </div>
                                 <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(srv.title)}</h4>
                                 <p class="text-xs text-gray-400">
-                                    ${srv.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(srv.price)}</strong> • ${escapeHtml(srv.duration)}
+                                    ${priceAdminText} • ${escapeHtml(srv.duration)}
                                 </p>
                             </div>
                         </div>
@@ -1673,6 +1979,7 @@
             renderCategoryFilters();
             renderClientCatalog();
             renderAdminServicesList();
+            renderAdminPromotionsList();
             registerAppServiceWorker();
         });
     </script>
