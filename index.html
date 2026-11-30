@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B0F19">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Garagem do Brilho">
-    <link id="pwa-manifest-link" rel="manifest" href="manifest.json">
-    <link id="pwa-apple-icon" rel="apple-touch-icon" href="garagem.jpg">
-    <title>Garagem do Brilho | Catálogo & Painel Administrativo</title>
+    <link id="pwa-manifest-link" rel="manifest" href="./manifest.json">
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="./garagem.jpg">
+    <title>Garagem do Brilho | Catálogo &amp; Painel Administrativo</title>
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons via CDN -->
@@ -332,12 +333,12 @@
                 <button type="button" id="admin-tab-services" onclick="switchAdminSubmenu('services')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-electricBlue text-darkBg shadow-md shadow-electricBlue/20 transition-all">
                     <i class="fa-solid fa-car-wash"></i>
-                    <span>Serviços & Categorias</span>
+                    <span>Serviços &amp; Categorias</span>
                 </button>
                 <button type="button" id="admin-tab-identity" onclick="switchAdminSubmenu('identity')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
                     <i class="fa-solid fa-palette"></i>
-                    <span>Identidade & Loja</span>
+                    <span>Identidade &amp; Loja</span>
                 </button>
                 <button type="button" id="admin-tab-promotions" onclick="switchAdminSubmenu('promotions')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
@@ -607,7 +608,7 @@
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
                         </div>
                         <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
-                            Salvar Identidade & Dados da Loja
+                            Salvar Identidade &amp; Dados da Loja
                         </button>
                     </form>
                 </div>
@@ -640,7 +641,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
                         <div>
                             <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-database text-electricBlue"></i> Banco de Dados Firestore (Coleções & Documentos)
+                                <i class="fa-solid fa-database text-electricBlue"></i> Banco de Dados Firestore (Coleções &amp; Documentos)
                             </h3>
                             <p class="text-xs text-gray-400">Crie ou sincronize todas as coleções e documentos do catálogo em tempo real para os clientes</p>
                         </div>
@@ -1317,7 +1318,7 @@
         let secretLogoTapTimer = null;
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
-        const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.png', 'garagem.jpg', 'garagem.jpeg', 'garagem.webp'];
+        const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.jpg', 'garagem.png', 'garagem.jpeg', 'garagem.webp'];
         const FIXED_PHONE = '(19)99932-7974';
         const FIXED_ADDRESS = 'RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP';
         const FIXED_INSTAGRAM = '@GARAGEM.BRILHO';
@@ -1738,7 +1739,6 @@
             const img = document.createElement('img');
             img.alt = `Logo ${settings.shopName}`;
             img.className = 'w-full h-full object-cover';
-            img.crossOrigin = 'anonymous';
 
             let candidateIndex = 0;
 
@@ -2493,7 +2493,7 @@
                 return navImg.getAttribute('src');
             }
 
-            return 'garagem.jpg';
+            return './garagem.jpg';
         }
 
         function buildManifestIconDataUrl(size) {
@@ -2542,17 +2542,29 @@
             try {
                 const manifestLink = document.getElementById('pwa-manifest-link');
                 const activeLogo = getActiveSystemLogoUrl();
-                const icon192 = buildManifestIconDataUrl(192) || activeLogo;
-                const icon512 = buildManifestIconDataUrl(512) || activeLogo;
 
                 const appleIconEl = document.getElementById('pwa-apple-icon');
                 if (appleIconEl) {
-                    appleIconEl.href = icon192;
+                    appleIconEl.href = activeLogo || './garagem.jpg';
                 }
 
+                if (!activeLogo || !activeLogo.startsWith('data:image/')) {
+                    if (manifestLink && manifestLink.dataset.blobUrl) {
+                        URL.revokeObjectURL(manifestLink.dataset.blobUrl);
+                        delete manifestLink.dataset.blobUrl;
+                    }
+                    if (manifestLink && manifestLink.getAttribute('href') !== './manifest.json') {
+                        manifestLink.href = './manifest.json';
+                    }
+                    return;
+                }
+
+                const icon192 = buildManifestIconDataUrl(192) || activeLogo;
+                const icon512 = buildManifestIconDataUrl(512) || activeLogo;
+
                 const baseUrl = new URL('./', window.location.href).href;
-                const startUrl = baseUrl;
-                const appIdUrl = new URL('./app', baseUrl).href;
+                const startUrl = new URL('./index.html', baseUrl).href;
+                const appIdUrl = baseUrl;
 
                 const iconEntries = [
                     {
@@ -2565,22 +2577,9 @@
                         src: icon512,
                         sizes: '512x512',
                         type: 'image/png',
-                        purpose: 'any maskable'
+                        purpose: 'maskable'
                     }
                 ];
-
-                if (activeLogo && !activeLogo.startsWith('data:image/')) {
-                    const lowerLogo = activeLogo.toLowerCase();
-                    const mimeType = lowerLogo.endsWith('.png')
-                        ? 'image/png'
-                        : (lowerLogo.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
-                    iconEntries.unshift({
-                        src: new URL(activeLogo, baseUrl).href,
-                        sizes: '512x512',
-                        type: mimeType,
-                        purpose: 'any maskable'
-                    });
-                }
 
                 const manifestObj = {
                     id: appIdUrl,
@@ -2656,33 +2655,13 @@
             showToast('App instalado com sucesso!', 'success');
         });
 
-        function buildServiceWorkerUrl() {
-            const swCode = `
-                const CACHE_NAME = 'garagem-brilho-app-v2';
-                self.addEventListener('install', (event) => {
-                    self.skipWaiting();
-                });
-                self.addEventListener('activate', (event) => {
-                    event.waitUntil(self.clients.claim());
-                });
-                self.addEventListener('fetch', (event) => {
-                    if (event.request.method !== 'GET') return;
-                    event.respondWith(
-                        fetch(event.request).catch(() => caches.match(event.request))
-                    );
-                });
-            `;
-            const swBlob = new Blob([swCode], { type: 'application/javascript' });
-            return URL.createObjectURL(swBlob);
-        }
-
         function registerAppServiceWorker() {
             try {
                 if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost')) {
-                    const swUrl = buildServiceWorkerUrl();
+                    const swUrl = new URL('./service-worker.js', window.location.href).href;
                     const scopeUrl = new URL('./', window.location.href).pathname;
                     navigator.serviceWorker.register(swUrl, { scope: scopeUrl }).catch(() => {
-                        navigator.serviceWorker.register(swUrl).catch(() => {});
+                        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
                     });
                 }
             } catch (err) {
@@ -2751,7 +2730,6 @@
             }
 
             emptyState.classList.add('hidden');
-            const cleanPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
 
             grid.innerHTML = filtered.map((srv) => {
                 const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
@@ -2775,17 +2753,6 @@
                         <span class="text-lg sm:text-xl font-extrabold text-white">${formattedPrice}</span>
                     `;
                 }
-
-                const priceSummaryForWa = srv.afterEvaluation
-                    ? 'valor após avaliação'
-                    : ((srv.promoActive && hasPromoPrice)
-                        ? `promocional ${formattedPromoPrice}`
-                        : (hasValidPrice ? `${srv.startingFrom ? 'a partir de ' : ''}${formattedPrice}` : 'sob consulta'));
-
-                const whatsappMsg = encodeURIComponent(
-                    `Olá! Vi o serviço *${srv.title}* (${priceSummaryForWa}) no catálogo da *${settings.shopName}* e gostaria de agendar.`
-                );
-                const waUrl = `https://wa.me/${cleanPhone}?text=${whatsappMsg}`;
 
                 const featuresHtml = (srv.features && srv.features.length > 0)
                     ? `<ul class="space-y-1.5 mb-5 border-t border-gray-800/80 pt-3.5">
