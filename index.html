@@ -166,7 +166,8 @@
                 src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80"
                 onerror="this.src='https://placehold.co/1400x600/0B0F19/00D4FF?text=Estetica+Automotiva'"
                 alt="Capa Estética Automotiva"
-                class="absolute inset-0 w-full h-full object-cover object-center opacity-45 scale-105 transition-all duration-700">
+                style="opacity: 0.45;"
+                class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-all duration-500">
 
             <!-- Degradê Escuro Metálico para Leitura Perfeita -->
             <div class="absolute inset-0 bg-gradient-to-b from-darkBg/80 via-darkBg/75 to-darkBg"></div>
@@ -412,8 +413,8 @@
                                 </div>
                             </div>
 
-                            <!-- Upload Direto da Capa de Fundo (Sem link de URL) -->
-                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
+                            <!-- Upload Direto da Capa de Fundo (Sem link de URL) + Barra de Brilho/Opacidade -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Imagem de Capa (Fundo do Topo)</label>
                                     <button type="button" id="btn-reset-cover" onclick="removeCustomCover()" class="hidden text-[11px] text-red-400 hover:text-red-300 font-medium">
@@ -422,13 +423,31 @@
                                 </div>
 
                                 <div class="relative rounded-xl overflow-hidden border border-gray-700 h-28 bg-black">
-                                    <img id="admin-cover-preview" src="" alt="Prévia da Capa" class="w-full h-full object-cover opacity-80">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-2.5">
+                                    <img id="admin-cover-preview" src="" alt="Prévia da Capa" style="opacity: 0.45;" class="w-full h-full object-cover transition-opacity duration-200">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-2.5">
                                         <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-darkBg/90 hover:bg-gray-800 border border-electricBlue/50 text-xs font-semibold text-electricBlue cursor-pointer transition-colors backdrop-blur-sm">
                                             <i class="fa-solid fa-image"></i>
                                             <span>Trocar Foto de Capa</span>
                                             <input type="file" id="setting-cover-file" accept="image/*" onchange="handleCoverUpload(event)" class="hidden">
                                         </label>
+                                    </div>
+                                </div>
+
+                                <!-- Barra para ajustar se a capa fica mais clara ou mais escura -->
+                                <div class="space-y-1.5 pt-1">
+                                    <div class="flex items-center justify-between text-[11px]">
+                                        <span class="text-gray-300 font-semibold flex items-center gap-1.5">
+                                            <i class="fa-solid fa-circle-half-stroke text-electricBlue"></i>
+                                            Intensidade da Capa (Mais Escuro / Mais Claro)
+                                        </span>
+                                        <span id="cover-opacity-value" class="font-bold text-autoGold">45%</span>
+                                    </div>
+                                    <input type="range" id="setting-cover-opacity" min="10" max="100" step="1" value="45"
+                                        oninput="handleCoverOpacityInput(this.value)"
+                                        class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-electricBlue">
+                                    <div class="flex justify-between text-[10px] text-gray-500">
+                                        <span>Mais escuro</span>
+                                        <span>Mais claro</span>
                                     </div>
                                 </div>
                             </div>
@@ -534,6 +553,7 @@
         const FIXED_PHONE = '(19)99932-7974';
         const FIXED_ADDRESS = 'RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP';
         const FIXED_INSTAGRAM = '@GARAGEM.BRILHO';
+        const DEFAULT_COVER_OPACITY = 45;
         const defaultSettings = {
             shopName: 'GARAGEM DO BRILHO',
             shopSlogan: 'Estética Automotiva Premium',
@@ -542,7 +562,8 @@
             address: FIXED_ADDRESS,
             instagram: FIXED_INSTAGRAM,
             logoImage: '', // Vazio usa o arquivo local 'garagem' da pasta do projeto; preenchido usa o upload do painel
-            coverImage: DEFAULT_COVER_URL
+            coverImage: DEFAULT_COVER_URL,
+            coverOpacity: DEFAULT_COVER_OPACITY
         };
 
         // Serviços Iniciais de Exemplo
@@ -629,12 +650,14 @@
                 const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
                 if (savedSettings) {
                     const parsedSettings = JSON.parse(savedSettings);
+                    const parsedOpacity = Number(parsedSettings.coverOpacity);
                     settings = {
                         ...defaultSettings,
                         ...parsedSettings,
                         displayPhone: parsedSettings.displayPhone || FIXED_PHONE,
                         address: parsedSettings.address || FIXED_ADDRESS,
-                        instagram: parsedSettings.instagram || FIXED_INSTAGRAM
+                        instagram: parsedSettings.instagram || FIXED_INSTAGRAM,
+                        coverOpacity: Number.isFinite(parsedOpacity) ? Math.min(100, Math.max(10, parsedOpacity)) : DEFAULT_COVER_OPACITY
                     };
                 } else {
                     settings = { ...defaultSettings };
@@ -962,6 +985,30 @@
             showToast('Capa padrão restaurada!', 'info');
         }
 
+        // Atualiza em tempo real a intensidade (mais claro/escuro) da capa no admin e no topo
+        function handleCoverOpacityInput(value) {
+            const numericOpacity = Math.min(100, Math.max(10, Number(value) || DEFAULT_COVER_OPACITY));
+            settings.coverOpacity = numericOpacity;
+            applyCoverOpacityToUI(numericOpacity);
+            saveSettingsToStorage();
+        }
+
+        // Aplica a opacidade configurada na capa da vitrine e na prévia do painel
+        function applyCoverOpacityToUI(opacityPercent) {
+            const safePercent = Math.min(100, Math.max(10, Number(opacityPercent) || DEFAULT_COVER_OPACITY));
+            const alpha = safePercent / 100;
+
+            const heroCover = document.getElementById('hero-cover-image');
+            const adminCover = document.getElementById('admin-cover-preview');
+            const slider = document.getElementById('setting-cover-opacity');
+            const label = document.getElementById('cover-opacity-value');
+
+            if (heroCover) heroCover.style.opacity = String(alpha);
+            if (adminCover) adminCover.style.opacity = String(alpha);
+            if (slider) slider.value = String(safePercent);
+            if (label) label.textContent = `${safePercent}%`;
+        }
+
         // =====================================================================
         // CRUD DE SERVIÇOS E CONFIGURAÇÕES DA LOJA
         // =====================================================================
@@ -1121,6 +1168,7 @@
             settings.displayPhone = document.getElementById('setting-display-phone').value.trim() || FIXED_PHONE;
             settings.address = document.getElementById('setting-address').value.trim() || FIXED_ADDRESS;
             settings.instagram = document.getElementById('setting-instagram').value.trim() || FIXED_INSTAGRAM;
+            settings.coverOpacity = Math.min(100, Math.max(10, Number(document.getElementById('setting-cover-opacity').value) || DEFAULT_COVER_OPACITY));
 
             saveSettingsToStorage();
             applyShopSettingsToUI();
@@ -1182,10 +1230,11 @@
             instaLink.href = `https://instagram.com/${encodeURIComponent(handleClean)}`;
             instaLink.classList.remove('hidden');
 
-            // Atualiza Capa de Fundo no Hero e no Preview do Painel
+            // Atualiza Capa de Fundo no Hero, no Preview do Painel e intensidade configurada
             const activeCover = settings.coverImage || DEFAULT_COVER_URL;
             document.getElementById('hero-cover-image').src = activeCover;
             document.getElementById('admin-cover-preview').src = activeCover;
+            applyCoverOpacityToUI(settings.coverOpacity);
 
             const btnResetCover = document.getElementById('btn-reset-cover');
             if (settings.coverImage && settings.coverImage !== DEFAULT_COVER_URL) {
