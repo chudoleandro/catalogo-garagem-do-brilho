@@ -468,11 +468,12 @@
 
         // Configurações Padrão da Loja
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
+        const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.png', 'garagem.jpg', 'garagem.jpeg', 'garagem.webp'];
         const defaultSettings = {
             shopName: 'GARAGEM DO BRILHO',
             shopSlogan: 'Estética Automotiva Premium',
             whatsapp: '5511999999999',
-            logoImage: '', // Vazio usa o ícone padrão; preenchido usa Base64
+            logoImage: '', // Vazio usa o arquivo local 'garagem' da pasta do projeto; preenchido usa o upload do painel
             coverImage: DEFAULT_COVER_URL
         };
 
@@ -593,20 +594,45 @@
             }
         }
 
+        // Salvar lista de serviços no LocalStorage
         function saveServicesToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
-            } catch (e) {
-                showToast('Atenção: Limite de armazenamento atingido. Tente usar imagens menores ou links URL.', 'error');
+            } catch (error) {
+                console.error('Erro ao salvar serviços:', error);
+                showToast('Atenção: Limite de armazenamento local atingido. Tente fotos menores.', 'error');
             }
         }
 
+        // Salvar configurações da loja no LocalStorage
         function saveSettingsToStorage() {
             try {
                 localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-            } catch (e) {
-                showToast('Atenção: Limite de armazenamento do navegador atingido. Tente imagens mais leves.', 'error');
+            } catch (error) {
+                console.error('Erro ao salvar configurações:', error);
+                showToast('Erro ao salvar configurações no navegador.', 'error');
             }
+        }
+
+        // Carrega a logo padrão da pasta do projeto ('garagem.png', '.jpg', '.jpeg', '.webp') com fallback seguro para ícone
+        function renderDefaultProjectLogo(container, iconClasses) {
+            let attemptIndex = 0;
+            const img = document.createElement('img');
+            img.alt = settings.shopName || 'Logo Garagem';
+            img.className = 'w-full h-full object-cover';
+
+            img.onerror = function() {
+                attemptIndex++;
+                if (attemptIndex < DEFAULT_PROJECT_LOGO_CANDIDATES.length) {
+                    img.src = DEFAULT_PROJECT_LOGO_CANDIDATES[attemptIndex];
+                } else {
+                    container.innerHTML = `<i class="fa-solid fa-car-burst ${iconClasses}"></i>`;
+                }
+            };
+
+            img.src = DEFAULT_PROJECT_LOGO_CANDIDATES[attemptIndex];
+            container.innerHTML = '';
+            container.appendChild(img);
         }
 
         // Aplicar configurações da loja (Logo, Capa, Nome, Slogan, WhatsApp) na interface
@@ -642,9 +668,9 @@
                 adminLogoPreview.innerHTML = `<img src="${settings.logoImage}" alt="Prévia Logo" class="w-full h-full object-cover">`;
                 btnResetLogo.classList.remove('hidden');
             } else {
-                navbarLogoWrapper.innerHTML = `<i class="fa-solid fa-car-burst text-lg sm:text-xl"></i>`;
-                heroLogoInner.innerHTML = `<i class="fa-solid fa-car-burst text-3xl sm:text-4xl text-electricBlue"></i>`;
-                adminLogoPreview.innerHTML = `<i class="fa-solid fa-car-burst text-xl text-electricBlue"></i>`;
+                renderDefaultProjectLogo(navbarLogoWrapper, 'text-lg sm:text-xl');
+                renderDefaultProjectLogo(heroLogoInner, 'text-3xl sm:text-4xl text-electricBlue');
+                renderDefaultProjectLogo(adminLogoPreview, 'text-xl text-electricBlue');
                 btnResetLogo.classList.add('hidden');
             }
 
