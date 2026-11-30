@@ -181,19 +181,19 @@
 
                 <!-- Barra Central de Contato: Telefone, Endereço e Instagram -->
                 <div id="hero-contact-bar" class="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                    <a id="hero-phone-link" href="#" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-electricBlue/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
+                    <a id="hero-phone-link" href="tel:+5519999327974" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-electricBlue/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
                         <i class="fa-solid fa-phone text-electricBlue"></i>
-                        <span id="hero-phone-text">(11) 99999-9999</span>
+                        <span id="hero-phone-text">(19)99932-7974</span>
                     </a>
 
-                    <a id="hero-address-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-autoGold/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
+                    <a id="hero-address-link" href="https://www.google.com/maps/search/?api=1&query=RUA%20PLACIDINA%20FERREIRA%20BRAGA%20580%20PARQUE%20HIP%C3%93LITO%20LIMEIRA-SP" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-autoGold/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
                         <i class="fa-solid fa-location-dot text-autoGold"></i>
-                        <span id="hero-address-text">Av. Principal, 1000 - Centro</span>
+                        <span id="hero-address-text">RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP</span>
                     </a>
 
-                    <a id="hero-instagram-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-pink-500/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
+                    <a id="hero-instagram-link" href="https://instagram.com/GARAGEM.BRILHO" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-pink-500/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
                         <i class="fa-brands fa-instagram text-pink-400 text-sm sm:text-base"></i>
-                        <span id="hero-instagram-text">@garagemdobrilho</span>
+                        <span id="hero-instagram-text">@GARAGEM.BRILHO</span>
                     </a>
                 </div>
             </div>
@@ -438,18 +438,18 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Telefone Exibido no Topo</label>
-                                    <input type="text" id="setting-display-phone" placeholder="(11) 99999-9999"
+                                    <input type="text" id="setting-display-phone" value="(19)99932-7974" placeholder="(19)99932-7974"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">@ do Instagram</label>
-                                    <input type="text" id="setting-instagram" placeholder="@garagemdobrilho"
+                                    <input type="text" id="setting-instagram" value="@GARAGEM.BRILHO" placeholder="@GARAGEM.BRILHO"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
                                 </div>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Endereço Completo</label>
-                                <input type="text" id="setting-address" placeholder="Ex: Rua das Flores, 123 - Centro, Limeira - SP"
+                                <input type="text" id="setting-address" value="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP" placeholder="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
                             </div>
                             <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
@@ -517,13 +517,16 @@
         // Configurações Padrão da Loja
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.png', 'garagem.jpg', 'garagem.jpeg', 'garagem.webp'];
+        const FIXED_PHONE = '(19)99932-7974';
+        const FIXED_ADDRESS = 'RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP';
+        const FIXED_INSTAGRAM = '@GARAGEM.BRILHO';
         const defaultSettings = {
             shopName: 'GARAGEM DO BRILHO',
             shopSlogan: 'Estética Automotiva Premium',
-            whatsapp: '5511999999999',
-            displayPhone: '(11) 99999-9999',
-            address: 'Av. Principal, 1000 - Centro',
-            instagram: '@garagemdobrilho',
+            whatsapp: '5519999327974',
+            displayPhone: FIXED_PHONE,
+            address: FIXED_ADDRESS,
+            instagram: FIXED_INSTAGRAM,
             logoImage: '', // Vazio usa o arquivo local 'garagem' da pasta do projeto; preenchido usa o upload do painel
             coverImage: DEFAULT_COVER_URL
         };
@@ -611,7 +614,13 @@
                 const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
                 if (savedSettings) {
                     const parsedSettings = JSON.parse(savedSettings);
-                    settings = { ...defaultSettings, ...parsedSettings };
+                    settings = {
+                        ...defaultSettings,
+                        ...parsedSettings,
+                        displayPhone: parsedSettings.displayPhone || FIXED_PHONE,
+                        address: parsedSettings.address || FIXED_ADDRESS,
+                        instagram: parsedSettings.instagram || FIXED_INSTAGRAM
+                    };
                 } else {
                     settings = { ...defaultSettings };
                 }
@@ -1084,9 +1093,9 @@
             settings.shopName = document.getElementById('setting-shop-name').value.trim() || defaultSettings.shopName;
             settings.shopSlogan = document.getElementById('setting-shop-slogan').value.trim() || defaultSettings.shopSlogan;
             settings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || defaultSettings.whatsapp;
-            settings.displayPhone = document.getElementById('setting-display-phone').value.trim();
-            settings.address = document.getElementById('setting-address').value.trim();
-            settings.instagram = document.getElementById('setting-instagram').value.trim();
+            settings.displayPhone = document.getElementById('setting-display-phone').value.trim() || FIXED_PHONE;
+            settings.address = document.getElementById('setting-address').value.trim() || FIXED_ADDRESS;
+            settings.instagram = document.getElementById('setting-instagram').value.trim() || FIXED_INSTAGRAM;
 
             saveSettingsToStorage();
             applyShopSettingsToUI();
@@ -1129,36 +1138,24 @@
 
             // Atualiza Barra Central de Contato (Telefone, Endereço e Instagram)
             const phoneLink = document.getElementById('hero-phone-link');
-            const phoneVal = (settings.displayPhone || '').trim();
-            if (phoneVal) {
-                document.getElementById('hero-phone-text').textContent = phoneVal;
-                const telDigits = phoneVal.replace(/\D/g, '');
-                phoneLink.href = telDigits ? `tel:+55${telDigits}` : '#';
-                phoneLink.classList.remove('hidden');
-            } else {
-                phoneLink.classList.add('hidden');
-            }
+            const phoneVal = (settings.displayPhone || FIXED_PHONE).trim();
+            document.getElementById('hero-phone-text').textContent = phoneVal;
+            const telDigits = phoneVal.replace(/\D/g, '');
+            phoneLink.href = telDigits ? `tel:+55${telDigits}` : 'tel:+5519999327974';
+            phoneLink.classList.remove('hidden');
 
             const addressLink = document.getElementById('hero-address-link');
-            const addressVal = (settings.address || '').trim();
-            if (addressVal) {
-                document.getElementById('hero-address-text').textContent = addressVal;
-                addressLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressVal)}`;
-                addressLink.classList.remove('hidden');
-            } else {
-                addressLink.classList.add('hidden');
-            }
+            const addressVal = (settings.address || FIXED_ADDRESS).trim();
+            document.getElementById('hero-address-text').textContent = addressVal;
+            addressLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressVal)}`;
+            addressLink.classList.remove('hidden');
 
             const instaLink = document.getElementById('hero-instagram-link');
-            const instaRaw = (settings.instagram || '').trim();
-            if (instaRaw) {
-                const handleClean = instaRaw.replace(/^@+/, '');
-                document.getElementById('hero-instagram-text').textContent = '@' + handleClean;
-                instaLink.href = `https://instagram.com/${encodeURIComponent(handleClean)}`;
-                instaLink.classList.remove('hidden');
-            } else {
-                instaLink.classList.add('hidden');
-            }
+            const instaRaw = (settings.instagram || FIXED_INSTAGRAM).trim();
+            const handleClean = instaRaw.replace(/^@+/, '');
+            document.getElementById('hero-instagram-text').textContent = '@' + handleClean;
+            instaLink.href = `https://instagram.com/${encodeURIComponent(handleClean)}`;
+            instaLink.classList.remove('hidden');
 
             // Atualiza Capa de Fundo no Hero e no Preview do Painel
             const activeCover = settings.coverImage || DEFAULT_COVER_URL;
@@ -1194,9 +1191,9 @@
             document.getElementById('setting-shop-name').value = settings.shopName;
             document.getElementById('setting-shop-slogan').value = settings.shopSlogan;
             document.getElementById('setting-whatsapp').value = settings.whatsapp;
-            document.getElementById('setting-display-phone').value = settings.displayPhone || '';
-            document.getElementById('setting-address').value = settings.address || '';
-            document.getElementById('setting-instagram').value = settings.instagram || '';
+            document.getElementById('setting-display-phone').value = settings.displayPhone || FIXED_PHONE;
+            document.getElementById('setting-address').value = settings.address || FIXED_ADDRESS;
+            document.getElementById('setting-instagram').value = settings.instagram || FIXED_INSTAGRAM;
 
             // Link geral de WhatsApp no cabeçalho
             const cleanPhone = settings.whatsapp.replace(/\D/g, '');
