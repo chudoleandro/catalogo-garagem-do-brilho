@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Garagem do Brilho">
-    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Garagem%20do%20Brilho%22%2C%22short_name%22%3A%22Garagem%20Brilho%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230B0F19%22%2C%22theme_color%22%3A%22%230B0F19%22%7D">
+    <link id="pwa-manifest-link" rel="manifest" href="manifest.json">
     <link id="pwa-apple-icon" rel="apple-touch-icon" href="garagem.png">
     <title>Garagem do Brilho | Catálogo & Painel Administrativo</title>
     <!-- Tailwind CSS via CDN -->
@@ -1218,47 +1218,93 @@
             updateDynamicManifest();
         }
 
-        // Atualiza o Web App Manifest em memória para refletir o nome e o ícone do catálogo
+        // Gera um ícone PNG quadrado em Base64 usando Canvas para garantir que o navegador aceite a instalação como App
+        function buildManifestIconDataUrl(size) {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+
+                // Fundo escuro do tema com borda arredondada
+                ctx.fillStyle = '#0B0F19';
+                ctx.fillRect(0, 0, size, size);
+
+                // Anel decorativo em azul elétrico e dourado
+                ctx.strokeStyle = '#00D4FF';
+                ctx.lineWidth = Math.max(6, Math.round(size * 0.04));
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Se houver logo personalizada carregada no painel, desenha ela centralizada
+                if (settings.logoImage) {
+                    const imgEl = document.querySelector('#hero-logo-inner img');
+                    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
+                        ctx.clip();
+                        ctx.drawImage(imgEl, size * 0.14, size * 0.14, size * 0.72, size * 0.72);
+                        ctx.restore();
+                        return canvas.toDataURL('image/png');
+                    }
+                }
+
+                // Fallback visual nítido ("GB" em destaque) para o ícone do app
+                ctx.fillStyle = '#F59E0B';
+                ctx.font = `800 ${Math.round(size * 0.28)}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('GB', size / 2, size * 0.52);
+
+                return canvas.toDataURL('image/png');
+            } catch (e) {
+                return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+            }
+        }
+
+        // Atualiza o Web App Manifest com ícones PNG garantidos para liberar "Instalar" no navegador
         function updateDynamicManifest() {
             try {
-                const iconSrc = settings.logoImage || 'garagem.png';
+                const icon192 = buildManifestIconDataUrl(192);
+                const icon512 = buildManifestIconDataUrl(512);
+
                 const appleIconEl = document.getElementById('pwa-apple-icon');
                 if (appleIconEl) {
-                    appleIconEl.href = iconSrc;
+                    appleIconEl.href = icon192;
                 }
 
                 const manifestObj = {
+                    id: './',
                     name: settings.shopName || 'Garagem do Brilho',
                     short_name: (settings.shopName || 'Garagem Brilho').slice(0, 12),
                     start_url: './',
+                    scope: './',
                     display: 'standalone',
+                    orientation: 'portrait-primary',
                     background_color: '#0B0F19',
                     theme_color: '#0B0F19',
                     icons: [
                         {
-                            src: iconSrc,
+                            src: icon192,
                             sizes: '192x192',
-                            type: iconSrc.startsWith('data:image/png') ? 'image/png' : 'image/jpeg',
-                            purpose: 'any maskable'
+                            type: 'image/png',
+                            purpose: 'any'
                         },
                         {
-                            src: iconSrc,
+                            src: icon512,
                             sizes: '512x512',
-                            type: iconSrc.startsWith('data:image/png') ? 'image/png' : 'image/jpeg',
+                            type: 'image/png',
                             purpose: 'any maskable'
                         }
                     ]
                 };
 
-                const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(blob);
+                const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
                 const manifestLink = document.getElementById('pwa-manifest-link');
                 if (manifestLink) {
-                    if (manifestLink.dataset.blobUrl) {
-                        URL.revokeObjectURL(manifestLink.dataset.blobUrl);
-                    }
-                    manifestLink.href = manifestUrl;
-                    manifestLink.dataset.blobUrl = manifestUrl;
+                    manifestLink.href = manifestDataUrl;
                 }
             } catch (error) {
                 console.warn('Não foi possível atualizar o manifesto PWA:', error);
