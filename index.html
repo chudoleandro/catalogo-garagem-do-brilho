@@ -128,28 +128,46 @@
             <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
                 <input type="hidden" id="booking-service-id">
 
+                <!-- Seleção de Pacotes / Opções Personalizadas do Serviço -->
+                <div id="booking-packages-wrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-autoGold uppercase tracking-wider mb-1.5">Escolha o Pacote / Opção *</label>
+                    <div id="booking-packages-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <!-- Opções geradas via JS -->
+                    </div>
+                </div>
+
+                <!-- Seleção do Porte do Veículo (exibida quando o serviço não usa pacotes e possui valores por categoria) -->
+                <div id="booking-vehicle-size-wrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Categoria / Porte do Veículo *</label>
+                    <div id="booking-vehicle-size-options" class="grid grid-cols-3 gap-2">
+                        <!-- Opções geradas via JS -->
+                    </div>
+                </div>
+
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome Completo *</label>
-                    <input type="text" id="booking-client-name" required placeholder="Digite seu nome completo"
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome *</label>
+                    <input type="text" id="booking-client-name" required placeholder="Digite seu nome"
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Telefone / WhatsApp *</label>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Telefone *</label>
                     <input type="tel" id="booking-client-phone" required placeholder="(19) 99999-9999"
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Endereço Completo *</label>
-                    <textarea id="booking-client-address" required rows="2" placeholder="Rua, número, bairro e cidade"
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors"></textarea>
-                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Modelo de Carro *</label>
+                        <input type="text" id="booking-client-car-model" required placeholder="Ex: Honda Civic / Onix 2022"
+                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                    </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? *</label>
-                    <input type="text" id="booking-client-car" required placeholder="Ex: Honda Civic Preto / Onix 2022"
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Cor *</label>
+                        <input type="text" id="booking-client-car-color" required placeholder="Ex: Preto / Prata"
+                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                    </div>
                 </div>
 
                 <div class="flex gap-3 pt-2">
@@ -316,7 +334,7 @@
                         <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
                     </div>
                     <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
-                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos direto do celular/PC e ajuste preços em tempo real.</p>
+                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos direto do celular/PC, crie pacotes/opcionais e ajuste preços.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
@@ -371,7 +389,7 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome do Serviço *</label>
-                                <input type="text" id="service-title" required placeholder="Ex: Vitrificação Cerâmica 9H"
+                                <input type="text" id="service-title" required placeholder="Ex: Higienização de Ar-Condicionado + Opcional Ozônio"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
@@ -384,7 +402,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Tempo Estimado *</label>
-                                    <input type="text" id="service-duration" required placeholder="Ex: 3h 30m"
+                                    <input type="text" id="service-duration" required placeholder="Ex: 1h 30m"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                 </div>
                             </div>
@@ -418,26 +436,63 @@
                                 </div>
                             </div>
 
-                            <!-- Preço e Valor Após Avaliação -->
+                            <!-- Opções / Pacotes de Valor Personalizados (Ex: Padrão R$ 120,00 vs Completo c/ Ozônio R$ 180,00) -->
+                            <div class="bg-darkBg/50 border border-autoGold/30 rounded-xl p-3.5 space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="block text-xs font-semibold text-autoGold uppercase tracking-wider">
+                                        <i class="fa-solid fa-layer-group mr-1"></i> Opções / Pacotes de Valor
+                                    </label>
+                                    <button type="button" onclick="addPackageRow()"
+                                        class="px-2.5 py-1 rounded-lg bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/40 text-autoGold text-[11px] font-bold transition-colors shrink-0">
+                                        + Adicionar Opção
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-gray-400 leading-relaxed">
+                                    Ideal para serviços com variações ou opcionais (ex: <strong class="text-gray-200">Higienização Padrão — R$ 120,00</strong> e <strong class="text-gray-200">Pacote Completo c/ Ozônio — R$ 180,00</strong>). Quando preenchido, o cliente escolhe direto o pacote.
+                                </p>
+                                <div id="service-packages-container" class="space-y-2">
+                                    <!-- Linhas de pacotes renderizadas via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Valores por Categoria de Veículo (Carro Médio, Carro SUV, Caminhonete) -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3.5 space-y-3">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                                <div class="flex items-center justify-between">
+                                    <label class="block text-xs font-semibold text-electricBlue uppercase tracking-wider">
+                                        <i class="fa-solid fa-car-side mr-1"></i> Valores por Porte de Veículo (R$)
+                                    </label>
+                                    <span class="text-[10px] text-gray-500">Opcional</span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                     <div>
-                                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Valor (R$) <span class="text-gray-500 normal-case">(opcional)</span></label>
-                                        <input type="number" id="service-price" step="0.01" min="0" placeholder="Ex: 350.00"
-                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                        <label class="block text-[11px] font-semibold text-gray-300 mb-1">Carro Médio</label>
+                                        <input type="number" id="service-price-medio" step="0.01" min="0" placeholder="Ex: 140.00"
+                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                     </div>
-                                    <div class="pt-4">
-                                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                                            <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
-                                            <span class="text-xs text-gray-300">Exibir "A partir de"</span>
-                                        </label>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-gray-300 mb-1">Carro SUV</label>
+                                        <input type="number" id="service-price-suv" step="0.01" min="0" placeholder="Ex: 180.00"
+                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-semibold text-gray-300 mb-1">Caminhonete</label>
+                                        <input type="number" id="service-price-caminhonete" step="0.01" min="0" placeholder="Ex: 220.00"
+                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                     </div>
                                 </div>
 
-                                <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1 border-t border-gray-800/80">
-                                    <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
-                                    <span class="text-xs font-semibold text-autoGold">Valor após avaliação (oculta preço no catálogo)</span>
-                                </label>
+                                <div class="pt-1 border-t border-gray-800/80 flex flex-col gap-2">
+                                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
+                                        <span class="text-xs text-gray-300">Exibir "A partir de" nos valores</span>
+                                    </label>
+
+                                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                        <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
+                                        <span class="text-xs font-semibold text-autoGold">Valor após avaliação (oculta preços no catálogo)</span>
+                                    </label>
+                                </div>
                             </div>
 
                             <!-- Imagem: Upload Direto do Celular/PC -->
@@ -466,7 +521,7 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Etapas Inclusas (separadas por vírgula)</label>
-                                <input type="text" id="service-features" placeholder="Ex: Lavagem Snow Foam, Descontaminação, Selante UV"
+                                <input type="text" id="service-features" placeholder="Ex: Substituição do filtro de cabine, Limpeza do alojamento, Higienização por nebulização"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
@@ -495,7 +550,7 @@
                         <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
                             <div>
                                 <h3 class="text-lg font-bold text-white">Serviços Cadastrados</h3>
-                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos ou preços</p>
+                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos, pacotes ou preços</p>
                             </div>
                             <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue">
                                 0 serviços
@@ -653,7 +708,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                         <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
                             <div class="font-bold text-electricBlue mb-1">services</div>
-                            <div class="text-gray-400">Documentos de serviços, preços e destaque</div>
+                            <div class="text-gray-400">Documentos de serviços, pacotes, preços e destaque</div>
                         </div>
                         <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
                             <div class="font-bold text-autoGold mb-1">categories</div>
@@ -843,17 +898,18 @@
 
                 for (const srv of safeServices) {
                     if (!srv || !srv.id) continue;
-                    await setDoc(getServiceDocRef(srv.id), {
-                        ...srv,
+                    const normalized = normalizeServicePrices(srv);
+                    await setDoc(getServiceDocRef(normalized.id), {
+                        ...normalized,
                         updatedAt: Date.now()
                     }, { merge: true });
 
-                    await setDoc(getPromotionDocRef(srv.id), {
-                        serviceId: srv.id,
-                        title: srv.title || '',
-                        promoActive: Boolean(srv.promoActive),
-                        promoPrice: (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? Number(srv.promoPrice) : null,
-                        promoBadge: srv.promoBadge || 'Oferta Especial',
+                    await setDoc(getPromotionDocRef(normalized.id), {
+                        serviceId: normalized.id,
+                        title: normalized.title || '',
+                        promoActive: Boolean(normalized.promoActive),
+                        promoPrice: (normalized.promoPrice !== null && normalized.promoPrice !== undefined && normalized.promoPrice !== '') ? Number(normalized.promoPrice) : null,
+                        promoBadge: normalized.promoBadge || 'Oferta Especial',
                         updatedAt: Date.now()
                     }, { merge: true });
                 }
@@ -917,20 +973,21 @@
                 const currentServices = Array.isArray(services) && services.length > 0 ? services : defaultServices;
                 for (const srv of currentServices) {
                     if (!srv || !srv.id) continue;
+                    const normalized = normalizeServicePrices(srv);
                     const [srvSnap, promoSnap] = await Promise.all([
-                        getDoc(getServiceDocRef(srv.id)),
-                        getDoc(getPromotionDocRef(srv.id))
+                        getDoc(getServiceDocRef(normalized.id)),
+                        getDoc(getPromotionDocRef(normalized.id))
                     ]);
                     if (!srvSnap.exists()) {
-                        await setDoc(getServiceDocRef(srv.id), { ...srv, updatedAt: Date.now() }, { merge: true });
+                        await setDoc(getServiceDocRef(normalized.id), { ...normalized, updatedAt: Date.now() }, { merge: true });
                     }
                     if (!promoSnap.exists()) {
-                        await setDoc(getPromotionDocRef(srv.id), {
-                            serviceId: srv.id,
-                            title: srv.title || '',
-                            promoActive: Boolean(srv.promoActive),
-                            promoPrice: (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? Number(srv.promoPrice) : null,
-                            promoBadge: srv.promoBadge || 'Oferta Especial',
+                        await setDoc(getPromotionDocRef(normalized.id), {
+                            serviceId: normalized.id,
+                            title: normalized.title || '',
+                            promoActive: Boolean(normalized.promoActive),
+                            promoPrice: (normalized.promoPrice !== null && normalized.promoPrice !== undefined && normalized.promoPrice !== '') ? Number(normalized.promoPrice) : null,
+                            promoBadge: normalized.promoBadge || 'Oferta Especial',
                             updatedAt: Date.now()
                         }, { merge: true });
                     }
@@ -955,10 +1012,10 @@
                     snapshot.forEach((docSnap) => {
                         const data = docSnap.data();
                         if (data && typeof data === 'object') {
-                            remoteServices.push({
+                            remoteServices.push(normalizeServicePrices({
                                 ...data,
                                 id: data.id || docSnap.id
-                            });
+                            }));
                         }
                     });
 
@@ -1134,17 +1191,18 @@
         async function syncSingleServiceToCloud(serviceObj) {
             if (!isFirebaseReady || !db || !serviceObj || !serviceObj.id) return;
             try {
+                const normalized = normalizeServicePrices(serviceObj);
                 await Promise.all([
-                    setDoc(getServiceDocRef(serviceObj.id), {
-                        ...serviceObj,
+                    setDoc(getServiceDocRef(normalized.id), {
+                        ...normalized,
                         updatedAt: Date.now()
                     }, { merge: true }),
-                    setDoc(getPromotionDocRef(serviceObj.id), {
-                        serviceId: serviceObj.id,
-                        title: serviceObj.title || '',
-                        promoActive: Boolean(serviceObj.promoActive),
-                        promoPrice: (serviceObj.promoPrice !== null && serviceObj.promoPrice !== undefined && serviceObj.promoPrice !== '') ? Number(serviceObj.promoPrice) : null,
-                        promoBadge: serviceObj.promoBadge || 'Oferta Especial',
+                    setDoc(getPromotionDocRef(normalized.id), {
+                        serviceId: normalized.id,
+                        title: normalized.title || '',
+                        promoActive: Boolean(normalized.promoActive),
+                        promoPrice: (normalized.promoPrice !== null && normalized.promoPrice !== undefined && normalized.promoPrice !== '') ? Number(normalized.promoPrice) : null,
+                        promoBadge: normalized.promoBadge || 'Oferta Especial',
                         updatedAt: Date.now()
                     }, { merge: true })
                 ]);
@@ -1244,7 +1302,7 @@
                         'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
                         async () => {
                             const oldIds = services.map((s) => s.id);
-                            services = [...defaultServices];
+                            services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
                             categories = [...DEFAULT_CATEGORIES];
                             settings = { ...defaultSettings };
                             activeCategory = 'Todos';
@@ -1258,7 +1316,7 @@
                                         await deleteServiceFromCloud(oldId);
                                     }
                                 }
-                                for (const defSrv of defaultServices) {
+                                for (const defSrv of services) {
                                     await syncSingleServiceToCloud(defSrv);
                                 }
                                 await syncShopMetaToCloud();
@@ -1299,6 +1357,12 @@
         const STORAGE_KEY_CATEGORIES = 'estetica_auto_categories_v1';
         const ADMIN_PASSWORD = '1234';
 
+        const VEHICLE_TIERS = [
+            { key: 'priceMedio', label: 'Carro Médio', shortLabel: 'Carro Médio', icon: 'fa-car-side' },
+            { key: 'priceSuv', label: 'Carro SUV', shortLabel: 'Carro SUV', icon: 'fa-truck-monster' },
+            { key: 'priceCaminhonete', label: 'Caminhonete', shortLabel: 'Caminhonete', icon: 'fa-truck-pickup' }
+        ];
+
         const DEFAULT_CATEGORIES = [
             'Lavagem Técnica',
             'Polimento & Correção',
@@ -1315,6 +1379,8 @@
         let pendingConfirmCallback = null;
         let secretLogoTapCount = 0;
         let secretLogoTapTimer = null;
+        let selectedBookingTierKey = 'priceMedio';
+        let selectedBookingPackageIndex = 0;
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.jpg', 'garagem.png', 'garagem.jpeg', 'garagem.webp'];
@@ -1343,6 +1409,10 @@
                 category: 'Lavagem Técnica',
                 duration: '2h 00m',
                 price: 140.00,
+                priceMedio: 140.00,
+                priceSuv: 170.00,
+                priceCaminhonete: 200.00,
+                packages: [],
                 startingFrom: false,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1360,6 +1430,10 @@
                 category: 'Polimento & Correção',
                 duration: '6h 00m',
                 price: 680.00,
+                priceMedio: 680.00,
+                priceSuv: 780.00,
+                priceCaminhonete: 890.00,
+                packages: [],
                 startingFrom: true,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1377,6 +1451,10 @@
                 category: 'Vitrificação',
                 duration: '8h 00m',
                 price: 1450.00,
+                priceMedio: 1450.00,
+                priceSuv: 1650.00,
+                priceCaminhonete: 1890.00,
+                packages: [],
                 startingFrom: true,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1394,6 +1472,10 @@
                 category: 'Higienização Interna',
                 duration: '4h 00m',
                 price: 290.00,
+                priceMedio: 290.00,
+                priceSuv: 340.00,
+                priceCaminhonete: 390.00,
+                packages: [],
                 startingFrom: false,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1410,6 +1492,122 @@
         let services = [];
         let settings = { ...defaultSettings };
         let deferredInstallPrompt = null;
+
+        function parseOptionalPrice(val) {
+            if (val === null || val === undefined || val === '') return null;
+            const num = Number(val);
+            return (Number.isFinite(num) && num >= 0) ? num : null;
+        }
+
+        function normalizeServicePackages(rawPackages) {
+            if (!Array.isArray(rawPackages)) return [];
+            return rawPackages
+                .map((pkg) => {
+                    if (!pkg || typeof pkg !== 'object') return null;
+                    const label = String(pkg.label || pkg.name || '').trim();
+                    const price = parseOptionalPrice(pkg.price);
+                    if (!label || price === null) return null;
+                    return { label, price };
+                })
+                .filter(Boolean);
+        }
+
+        function normalizeServicePrices(srv) {
+            if (!srv || typeof srv !== 'object') return srv;
+            const packages = normalizeServicePackages(srv.packages);
+            const legacyPrice = parseOptionalPrice(srv.price);
+            const priceMedio = parseOptionalPrice(srv.priceMedio) !== null ? parseOptionalPrice(srv.priceMedio) : legacyPrice;
+            const priceSuv = parseOptionalPrice(srv.priceSuv);
+            const priceCaminhonete = parseOptionalPrice(srv.priceCaminhonete);
+            const firstPackagePrice = packages.length > 0 ? packages[0].price : null;
+            const fallbackSingle = priceMedio !== null ? priceMedio : (priceSuv !== null ? priceSuv : (priceCaminhonete !== null ? priceCaminhonete : firstPackagePrice));
+
+            return {
+                ...srv,
+                packages,
+                priceMedio,
+                priceSuv,
+                priceCaminhonete,
+                price: fallbackSingle
+            };
+        }
+
+        function getServiceAvailableTiers(srv) {
+            const normalized = normalizeServicePrices(srv);
+            return VEHICLE_TIERS
+                .map((tier) => ({
+                    ...tier,
+                    value: parseOptionalPrice(normalized[tier.key])
+                }))
+                .filter((item) => item.value !== null);
+        }
+
+        function renderServicePackageRows(packagesList = []) {
+            const container = document.getElementById('service-packages-container');
+            if (!container) return;
+
+            const rows = Array.isArray(packagesList) && packagesList.length > 0
+                ? packagesList
+                : [];
+
+            if (rows.length === 0) {
+                container.innerHTML = `<p class="text-[11px] text-gray-500">Nenhum pacote adicional cadastrado. Clique em <strong>+ Adicionar Opção</strong> para criar variações como Padrão (R$ 120,00) e Completo c/ Ozônio (R$ 180,00).</p>`;
+                return;
+            }
+
+            container.innerHTML = rows.map((pkg, idx) => `
+                <div class="pkg-row flex items-center gap-2 bg-cardBg/90 border border-gray-700/80 rounded-xl p-2">
+                    <input type="text" value="${escapeHtml(pkg.label || '')}" placeholder="Ex: Pacote Completo c/ Ozônio"
+                        class="pkg-label-input flex-1 min-w-0 bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
+                    <input type="number" step="0.01" min="0" value="${pkg.price !== null && pkg.price !== undefined && pkg.price !== '' ? escapeHtml(pkg.price) : ''}" placeholder="180.00"
+                        class="pkg-price-input w-24 sm:w-28 bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
+                    <button type="button" onclick="removePackageRow(${idx})" title="Remover opção"
+                        class="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs transition-colors shrink-0">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function collectPackageRowsFromForm() {
+            const container = document.getElementById('service-packages-container');
+            if (!container) return { packages: [], hasInvalidRow: false };
+
+            const rowEls = Array.from(container.querySelectorAll('.pkg-row'));
+            const packages = [];
+            let hasInvalidRow = false;
+
+            for (const row of rowEls) {
+                const label = (row.querySelector('.pkg-label-input')?.value || '').trim();
+                const rawPrice = (row.querySelector('.pkg-price-input')?.value || '').trim();
+
+                if (!label && rawPrice === '') continue;
+                if (!label || rawPrice === '') {
+                    hasInvalidRow = true;
+                    continue;
+                }
+                const numPrice = parseFloat(rawPrice);
+                if (Number.isNaN(numPrice) || numPrice < 0) {
+                    hasInvalidRow = true;
+                    continue;
+                }
+                packages.push({ label, price: numPrice });
+            }
+
+            return { packages, hasInvalidRow };
+        }
+
+        function addPackageRow() {
+            const current = collectPackageRowsFromForm().packages;
+            current.push({ label: '', price: '' });
+            renderServicePackageRows(current);
+        }
+
+        function removePackageRow(indexToRemove) {
+            const current = collectPackageRowsFromForm().packages;
+            const filtered = current.filter((_, idx) => idx !== indexToRemove);
+            renderServicePackageRows(filtered);
+        }
 
         function loadDataFromStorage() {
             try {
@@ -1435,13 +1633,15 @@
                 const savedServices = localStorage.getItem(STORAGE_KEY_SERVICES);
                 if (savedServices) {
                     const parsedServices = JSON.parse(savedServices);
-                    services = Array.isArray(parsedServices) ? parsedServices : [...defaultServices];
+                    services = Array.isArray(parsedServices)
+                        ? parsedServices.map((s) => normalizeServicePrices(s))
+                        : defaultServices.map((s) => normalizeServicePrices({ ...s }));
                 } else {
-                    services = [...defaultServices];
+                    services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
                 }
             } catch (error) {
                 console.error('Erro ao ler serviços do localStorage:', error);
-                services = [...defaultServices];
+                services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
             }
 
             services.forEach((srv) => {
@@ -2095,8 +2295,22 @@
             const title = document.getElementById('service-title').value.trim();
             const category = document.getElementById('service-category').value;
             const duration = document.getElementById('service-duration').value.trim();
-            const rawPrice = document.getElementById('service-price').value.trim();
-            const parsedPrice = rawPrice === '' ? null : parseFloat(rawPrice);
+
+            const packageResult = collectPackageRowsFromForm();
+            if (packageResult.hasInvalidRow) {
+                showToast('Preencha o nome e o valor válido (R$) de cada opção/pacote adicionado.', 'error');
+                return;
+            }
+            const packages = packageResult.packages;
+
+            const rawMedio = document.getElementById('service-price-medio').value.trim();
+            const rawSuv = document.getElementById('service-price-suv').value.trim();
+            const rawCaminhonete = document.getElementById('service-price-caminhonete').value.trim();
+
+            const parsedMedio = rawMedio === '' ? null : parseFloat(rawMedio);
+            const parsedSuv = rawSuv === '' ? null : parseFloat(rawSuv);
+            const parsedCaminhonete = rawCaminhonete === '' ? null : parseFloat(rawCaminhonete);
+
             const startingFrom = document.getElementById('service-starting-from').checked;
             const afterEvaluation = document.getElementById('service-after-evaluation').checked;
             const description = document.getElementById('service-description').value.trim();
@@ -2109,10 +2323,17 @@
                 return;
             }
 
-            if (rawPrice !== '' && (Number.isNaN(parsedPrice) || parsedPrice < 0)) {
-                showToast('Informe um valor válido em reais ou deixe em branco.', 'error');
+            if (
+                (rawMedio !== '' && (Number.isNaN(parsedMedio) || parsedMedio < 0)) ||
+                (rawSuv !== '' && (Number.isNaN(parsedSuv) || parsedSuv < 0)) ||
+                (rawCaminhonete !== '' && (Number.isNaN(parsedCaminhonete) || parsedCaminhonete < 0))
+            ) {
+                showToast('Informe valores válidos em reais ou deixe em branco.', 'error');
                 return;
             }
+
+            const firstPackagePrice = packages.length > 0 ? packages[0].price : null;
+            const baseSinglePrice = parsedMedio !== null ? parsedMedio : (parsedSuv !== null ? parsedSuv : (parsedCaminhonete !== null ? parsedCaminhonete : firstPackagePrice));
 
             const features = rawFeatures
                 .split(',')
@@ -2122,12 +2343,16 @@
             if (idField) {
                 const index = services.findIndex((s) => s.id === idField);
                 if (index !== -1) {
-                    services[index] = {
+                    services[index] = normalizeServicePrices({
                         ...services[index],
                         title,
                         category,
                         duration,
-                        price: parsedPrice,
+                        price: baseSinglePrice,
+                        priceMedio: parsedMedio,
+                        priceSuv: parsedSuv,
+                        priceCaminhonete: parsedCaminhonete,
+                        packages,
                         startingFrom,
                         afterEvaluation,
                         image: currentUploadedBase64,
@@ -2135,16 +2360,20 @@
                         features,
                         featured,
                         active
-                    };
+                    });
                     showToast('Serviço atualizado com sucesso!', 'success');
                 }
             } else {
-                const newService = {
+                const newService = normalizeServicePrices({
                     id: 'srv-' + Date.now(),
                     title,
                     category,
                     duration,
-                    price: parsedPrice,
+                    price: baseSinglePrice,
+                    priceMedio: parsedMedio,
+                    priceSuv: parsedSuv,
+                    priceCaminhonete: parsedCaminhonete,
+                    packages,
                     startingFrom,
                     afterEvaluation,
                     image: currentUploadedBase64,
@@ -2152,7 +2381,7 @@
                     features,
                     featured,
                     active
-                };
+                });
                 services.unshift(newService);
                 showToast('Novo serviço adicionado ao catálogo!', 'success');
             }
@@ -2199,7 +2428,7 @@
             if (!listContainer || !countBadge) return;
 
             const activePromoCount = services.filter((s) => Boolean(s.promoActive)).length;
-            countBadge.textContent = `${activePromoCount} ${activePromoCount === 1 ? 'em promoção' : 'em promoção'}`;
+            countBadge.textContent = `${activePromoCount} em promoção`;
 
             if (services.length === 0) {
                 listContainer.innerHTML = `
@@ -2211,8 +2440,15 @@
             }
 
             listContainer.innerHTML = services.map((srv) => {
-                const hasBasePrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-                const basePriceLabel = hasBasePrice ? formatCurrency(srv.price) : (srv.afterEvaluation ? 'Valor após avaliação' : 'Sem valor fixo');
+                const packages = normalizeServicePackages(srv.packages);
+                const tiers = getServiceAvailableTiers(srv);
+                const basePriceLabel = srv.afterEvaluation
+                    ? 'Valor após avaliação'
+                    : (packages.length > 0
+                        ? packages.map((p) => `${p.label}: ${formatCurrency(p.price)}`).join(' • ')
+                        : (tiers.length > 0
+                            ? tiers.map((t) => `${t.shortLabel}: ${formatCurrency(t.value)}`).join(' • ')
+                            : 'Sem valor fixo'));
                 const promoPriceVal = (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? srv.promoPrice : '';
                 const badgeVal = srv.promoBadge || 'Oferta Especial';
 
@@ -2230,7 +2466,7 @@
                                         ${srv.promoActive ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/20 border border-autoGold/50 text-autoGold text-[11px] font-bold">Em Promoção</span>` : ''}
                                     </div>
                                     <p class="text-xs text-gray-400">
-                                        ${escapeHtml(srv.category)} • Valor atual: <strong class="text-gray-200">${basePriceLabel}</strong>
+                                        ${escapeHtml(srv.category)} • <strong class="text-gray-200">${basePriceLabel}</strong>
                                     </p>
                                 </div>
                             </div>
@@ -2268,15 +2504,22 @@
         }
 
         function editService(serviceId) {
-            const service = services.find((s) => s.id === serviceId);
-            if (!service) return;
+            const rawService = services.find((s) => s.id === serviceId);
+            if (!rawService) return;
+            const service = normalizeServicePrices(rawService);
 
             document.getElementById('service-id').value = service.id;
             document.getElementById('service-title').value = service.title;
             renderCategorySelectOptions(service.category);
             syncEditCategoryNameInput();
             document.getElementById('service-duration').value = service.duration;
-            document.getElementById('service-price').value = (service.price !== null && service.price !== undefined && service.price !== '') ? service.price : '';
+
+            renderServicePackageRows(service.packages || []);
+
+            document.getElementById('service-price-medio').value = service.priceMedio !== null ? service.priceMedio : '';
+            document.getElementById('service-price-suv').value = service.priceSuv !== null ? service.priceSuv : '';
+            document.getElementById('service-price-caminhonete').value = service.priceCaminhonete !== null ? service.priceCaminhonete : '';
+
             document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
             document.getElementById('service-after-evaluation').checked = Boolean(service.afterEvaluation);
             document.getElementById('service-description').value = service.description;
@@ -2302,7 +2545,10 @@
         function resetServiceForm() {
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
-            document.getElementById('service-price').value = '';
+            renderServicePackageRows([]);
+            document.getElementById('service-price-medio').value = '';
+            document.getElementById('service-price-suv').value = '';
+            document.getElementById('service-price-caminhonete').value = '';
             document.getElementById('service-after-evaluation').checked = false;
             document.getElementById('service-active').checked = true;
             clearImage();
@@ -2361,7 +2607,7 @@
                 'Restaurar Padrões Iniciais',
                 'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
                 () => {
-                    services = [...defaultServices];
+                    services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
                     categories = [...DEFAULT_CATEGORIES];
                     settings = { ...defaultSettings };
                     activeCategory = 'Todos';
@@ -2735,32 +2981,120 @@
 
             emptyState.classList.add('hidden');
 
-            grid.innerHTML = filtered.map((srv) => {
-                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-                const formattedPrice = hasValidPrice ? formatCurrency(srv.price) : '';
-                const pricePrefix = (hasValidPrice && srv.startingFrom) ? '<span class="block text-[11px] font-medium text-gray-400">A partir de</span>' : '';
-
+            grid.innerHTML = filtered.map((rawSrv) => {
+                const srv = normalizeServicePrices(rawSrv);
+                const packages = normalizeServicePackages(srv.packages);
+                const availableTiers = getServiceAvailableTiers(srv);
                 const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
                 const formattedPromoPrice = hasPromoPrice ? formatCurrency(srv.promoPrice) : '';
 
-                let priceDisplayHtml = '<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>';
+                let priceBlockHtml = '';
                 if (srv.afterEvaluation) {
-                    priceDisplayHtml = `<span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>`;
-                } else if (srv.promoActive && hasPromoPrice) {
-                    priceDisplayHtml = `
-                        ${hasValidPrice ? `<span class="block text-xs text-gray-400 line-through">${formattedPrice}</span>` : ''}
-                        <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formattedPromoPrice}</span>
+                    priceBlockHtml = `
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>
+                            <button type="button" onclick="openBookingModal('${srv.id}')"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
+                                <i class="fa-solid fa-calendar-check text-sm"></i>
+                                <span>Agendar</span>
+                            </button>
+                        </div>
                     `;
-                } else if (hasValidPrice) {
-                    priceDisplayHtml = `
-                        ${pricePrefix}
-                        <span class="text-lg sm:text-xl font-extrabold text-white">${formattedPrice}</span>
+                } else if (packages.length > 0) {
+                    const pkgCols = packages.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
+                    priceBlockHtml = `
+                        <div class="space-y-3">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold">Opções / Pacotes:</span>
+                            <div class="grid ${pkgCols} gap-2">
+                                ${packages.map((pkg, pIdx) => `
+                                    <button type="button" onclick="openBookingModal('${srv.id}', '', ${pIdx})"
+                                        title="Agendar ${escapeHtml(pkg.label)}"
+                                        class="bg-darkBg/90 hover:bg-darkBg border border-gray-800 hover:border-autoGold/70 rounded-xl px-3 py-2 text-left transition-all group/pkg flex items-center justify-between gap-2">
+                                        <span class="text-[11px] font-semibold text-gray-200 group-hover/pkg:text-autoGold leading-snug">${escapeHtml(pkg.label)}</span>
+                                        <span class="text-xs sm:text-sm font-extrabold text-white shrink-0">${formatCurrency(pkg.price)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            ${srv.promoActive && hasPromoPrice ? `
+                                <div class="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-1.5">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Condição Promocional</span>
+                                    <span class="text-sm font-extrabold text-autoGold">${formattedPromoPrice}</span>
+                                </div>
+                            ` : ''}
+                            <button type="button" onclick="openBookingModal('${srv.id}', '', 0)"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20">
+                                <i class="fa-solid fa-calendar-check text-sm"></i>
+                                <span>Agendar Serviço</span>
+                            </button>
+                        </div>
+                    `;
+                } else if (srv.promoActive && hasPromoPrice) {
+                    priceBlockHtml = `
+                        <div class="space-y-3">
+                            ${availableTiers.length > 0 ? `
+                                <div class="grid grid-cols-3 gap-1.5">
+                                    ${availableTiers.map((tier) => `
+                                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl px-2 py-1.5 text-center">
+                                            <span class="block text-[10px] font-semibold text-gray-400 truncate">${escapeHtml(tier.shortLabel)}</span>
+                                            <span class="block text-xs font-bold text-gray-400 line-through">${formatCurrency(tier.value)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Valor Promocional</span>
+                                    <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formattedPromoPrice}</span>
+                                </div>
+                                <button type="button" onclick="openBookingModal('${srv.id}')"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
+                                    <i class="fa-solid fa-calendar-check text-sm"></i>
+                                    <span>Agendar</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (availableTiers.length > 0) {
+                    const colsClass = availableTiers.length === 1
+                        ? 'grid-cols-1'
+                        : (availableTiers.length === 2 ? 'grid-cols-2' : 'grid-cols-3');
+
+                    priceBlockHtml = `
+                        <div class="space-y-3">
+                            ${srv.startingFrom ? '<span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Valores a partir de:</span>' : ''}
+                            <div class="grid ${colsClass} gap-1.5">
+                                ${availableTiers.map((tier) => `
+                                    <button type="button" onclick="openBookingModal('${srv.id}', '${tier.key}')"
+                                        title="Agendar para ${escapeHtml(tier.label)}"
+                                        class="bg-darkBg/90 hover:bg-darkBg border border-gray-800 hover:border-electricBlue/60 rounded-xl px-2 py-2 text-center transition-all group/tier">
+                                        <span class="block text-[10px] font-semibold text-gray-400 group-hover/tier:text-electricBlue truncate">${escapeHtml(tier.shortLabel)}</span>
+                                        <span class="block text-xs sm:text-sm font-extrabold text-white mt-0.5">${formatCurrency(tier.value)}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <button type="button" onclick="openBookingModal('${srv.id}')"
+                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20">
+                                <i class="fa-solid fa-calendar-check text-sm"></i>
+                                <span>Agendar Serviço</span>
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    priceBlockHtml = `
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>
+                            <button type="button" onclick="openBookingModal('${srv.id}')"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
+                                <i class="fa-solid fa-calendar-check text-sm"></i>
+                                <span>Agendar</span>
+                            </button>
+                        </div>
                     `;
                 }
 
                 const featuresHtml = (srv.features && srv.features.length > 0)
                     ? `<ul class="space-y-1.5 mb-5 border-t border-gray-800/80 pt-3.5">
-                        ${srv.features.slice(0, 3).map((feat) => `
+                        ${srv.features.slice(0, 4).map((feat) => `
                             <li class="flex items-center gap-2 text-xs text-gray-300">
                                 <i class="fa-solid fa-check text-electricBlue text-[11px] shrink-0"></i>
                                 <span>${escapeHtml(feat)}</span>
@@ -2817,37 +3151,140 @@
                             </div>
                         </div>
 
-                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
-                            <div>
-                                ${priceDisplayHtml}
-                            </div>
-
-                            <button type="button" onclick="openBookingModal('${srv.id}')"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
-                                <i class="fa-solid fa-calendar-check text-sm"></i>
-                                <span>Agendar</span>
-                            </button>
+                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3.5 border-t border-gray-800/80">
+                            ${priceBlockHtml}
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
-        function openBookingModal(serviceId) {
-            const srv = services.find((s) => s.id === serviceId);
-            if (!srv) return;
+        function updateBookingModalSubtitle(srv) {
+            const packages = normalizeServicePackages(srv.packages);
+            const availableTiers = getServiceAvailableTiers(srv);
+            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+            const selectedPkg = packages[selectedBookingPackageIndex] || packages[0] || null;
+            const selectedTier = availableTiers.find((t) => t.key === selectedBookingTierKey) || availableTiers[0] || null;
+
+            let priceText = 'Sob consulta';
+            if (srv.afterEvaluation) {
+                priceText = 'Valor após avaliação';
+            } else if (selectedPkg) {
+                priceText = `${selectedPkg.label} • ${formatCurrency(selectedPkg.price)}`;
+            } else if (srv.promoActive && hasPromoPrice) {
+                priceText = `${selectedTier ? `${selectedTier.label} • ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`;
+            } else if (selectedTier) {
+                priceText = `${selectedTier.label} • ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(selectedTier.value)}`;
+            }
+
+            document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
+        }
+
+        function selectBookingPackage(serviceId, pkgIndex) {
+            const rawSrv = services.find((s) => s.id === serviceId);
+            if (!rawSrv) return;
+            const srv = normalizeServicePrices(rawSrv);
+            selectedBookingPackageIndex = pkgIndex;
+            renderBookingPackageSelector(srv);
+            updateBookingModalSubtitle(srv);
+        }
+
+        function renderBookingPackageSelector(srv) {
+            const wrapper = document.getElementById('booking-packages-wrapper');
+            const optionsContainer = document.getElementById('booking-packages-options');
+            if (!wrapper || !optionsContainer) return;
+
+            const packages = normalizeServicePackages(srv.packages);
+            if (srv.afterEvaluation || packages.length === 0) {
+                wrapper.classList.add('hidden');
+                optionsContainer.innerHTML = '';
+                return;
+            }
+
+            if (selectedBookingPackageIndex < 0 || selectedBookingPackageIndex >= packages.length) {
+                selectedBookingPackageIndex = 0;
+            }
+
+            wrapper.classList.remove('hidden');
+            optionsContainer.innerHTML = packages.map((pkg, idx) => {
+                const isSelected = idx === selectedBookingPackageIndex;
+                const activeCls = 'bg-autoGold/15 border-autoGold text-white shadow-md shadow-autoGold/10';
+                const inactiveCls = 'bg-darkBg border-gray-700 text-gray-300 hover:border-gray-500';
+                return `
+                    <button type="button" onclick="selectBookingPackage('${srv.id}', ${idx})"
+                        class="p-2.5 rounded-xl border text-left transition-all ${isSelected ? activeCls : inactiveCls}">
+                        <span class="block text-[11px] font-bold ${isSelected ? 'text-autoGold' : 'text-gray-200'} leading-snug">${escapeHtml(pkg.label)}</span>
+                        <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(pkg.price)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectBookingVehicleTier(serviceId, tierKey) {
+            const rawSrv = services.find((s) => s.id === serviceId);
+            if (!rawSrv) return;
+            const srv = normalizeServicePrices(rawSrv);
+            selectedBookingTierKey = tierKey;
+            renderBookingTierSelector(srv);
+            updateBookingModalSubtitle(srv);
+        }
+
+        function renderBookingTierSelector(srv) {
+            const wrapper = document.getElementById('booking-vehicle-size-wrapper');
+            const optionsContainer = document.getElementById('booking-vehicle-size-options');
+            if (!wrapper || !optionsContainer) return;
+
+            const packages = normalizeServicePackages(srv.packages);
+            const availableTiers = getServiceAvailableTiers(srv);
+            if (srv.afterEvaluation || packages.length > 0 || availableTiers.length === 0) {
+                wrapper.classList.add('hidden');
+                optionsContainer.innerHTML = '';
+                return;
+            }
+
+            if (!availableTiers.some((t) => t.key === selectedBookingTierKey)) {
+                selectedBookingTierKey = availableTiers[0].key;
+            }
+
+            wrapper.classList.remove('hidden');
+            optionsContainer.innerHTML = availableTiers.map((tier) => {
+                const isSelected = tier.key === selectedBookingTierKey;
+                const activeCls = 'bg-electricBlue/15 border-electricBlue text-white shadow-md shadow-electricBlue/10';
+                const inactiveCls = 'bg-darkBg border-gray-700 text-gray-300 hover:border-gray-500';
+                return `
+                    <button type="button" onclick="selectBookingVehicleTier('${srv.id}', '${tier.key}')"
+                        class="p-2.5 rounded-xl border text-center transition-all ${isSelected ? activeCls : inactiveCls}">
+                        <span class="block text-[11px] font-bold ${isSelected ? 'text-electricBlue' : 'text-gray-300'}">${escapeHtml(tier.shortLabel)}</span>
+                        <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(tier.value)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openBookingModal(serviceId, preferredTierKey = '', preferredPackageIndex = 0) {
+            const rawSrv = services.find((s) => s.id === serviceId);
+            if (!rawSrv) return;
+            const srv = normalizeServicePrices(rawSrv);
 
             document.getElementById('booking-service-id').value = srv.id;
 
-            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
-            const priceText = srv.afterEvaluation
-                ? 'Valor após avaliação'
-                : ((srv.promoActive && hasPromoPrice)
-                    ? formatCurrency(srv.promoPrice)
-                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
+            const packages = normalizeServicePackages(srv.packages);
+            selectedBookingPackageIndex = (typeof preferredPackageIndex === 'number' && preferredPackageIndex >= 0 && preferredPackageIndex < packages.length)
+                ? preferredPackageIndex
+                : 0;
 
-            document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
+            const availableTiers = getServiceAvailableTiers(srv);
+            if (preferredTierKey && availableTiers.some((t) => t.key === preferredTierKey)) {
+                selectedBookingTierKey = preferredTierKey;
+            } else if (availableTiers.length > 0) {
+                selectedBookingTierKey = availableTiers[0].key;
+            } else {
+                selectedBookingTierKey = 'priceMedio';
+            }
+
+            renderBookingPackageSelector(srv);
+            renderBookingTierSelector(srv);
+            updateBookingModalSubtitle(srv);
 
             const modal = document.getElementById('booking-modal');
             modal.classList.remove('hidden');
@@ -2867,42 +3304,50 @@
             event.preventDefault();
 
             const serviceId = document.getElementById('booking-service-id').value;
-            const srv = services.find((s) => s.id === serviceId);
-            if (!srv) {
+            const rawSrv = services.find((s) => s.id === serviceId);
+            if (!rawSrv) {
                 showToast('Serviço não encontrado.', 'error');
                 return;
             }
+            const srv = normalizeServicePrices(rawSrv);
 
             const clientName = document.getElementById('booking-client-name').value.trim();
             const clientPhone = document.getElementById('booking-client-phone').value.trim();
-            const clientAddress = document.getElementById('booking-client-address').value.trim();
-            const clientCar = document.getElementById('booking-client-car').value.trim();
+            const carModel = document.getElementById('booking-client-car-model').value.trim();
+            const carColor = document.getElementById('booking-client-car-color').value.trim();
 
-            if (!clientName || !clientPhone || !clientAddress || !clientCar) {
-                showToast('Preencha todos os campos obrigatórios para agendar.', 'error');
+            if (!clientName || !clientPhone || !carModel || !carColor) {
+                showToast('Preencha Nome, Telefone, Modelo de Carro e Cor para agendar.', 'error');
                 return;
             }
 
-            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+            const packages = normalizeServicePackages(srv.packages);
+            const selectedPkg = packages[selectedBookingPackageIndex] || packages[0] || null;
+            const availableTiers = getServiceAvailableTiers(srv);
+            const selectedTier = availableTiers.find((t) => t.key === selectedBookingTierKey) || availableTiers[0] || null;
             const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+
             const priceSummary = srv.afterEvaluation
                 ? 'Valor após avaliação'
-                : ((srv.promoActive && hasPromoPrice)
-                    ? `Promocional ${formatCurrency(srv.promoPrice)}`
-                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
+                : (selectedPkg
+                    ? `${selectedPkg.label} (${formatCurrency(selectedPkg.price)})`
+                    : ((srv.promoActive && hasPromoPrice)
+                        ? `Promocional ${formatCurrency(srv.promoPrice)}`
+                        : (selectedTier ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(selectedTier.value)}` : 'Sob consulta')));
 
             const cleanShopPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
             const msgLines = [
                 `Olá! Gostaria de confirmar um agendamento na *${settings.shopName}*:`,
                 ``,
                 `*Serviço:* ${srv.title}`,
+                ...(selectedPkg && !srv.afterEvaluation ? [`*Opção / Pacote:* ${selectedPkg.label}`] : (!selectedPkg && selectedTier && !srv.afterEvaluation ? [`*Porte do Veículo:* ${selectedTier.label}`] : [])),
                 `*Valor:* ${priceSummary}`,
-                `*Veículo:* ${clientCar}`,
+                `*Modelo de Carro:* ${carModel}`,
+                `*Cor:* ${carColor}`,
                 ``,
                 `*Dados do Cliente:*`,
                 `*Nome:* ${clientName}`,
-                `*Telefone:* ${clientPhone}`,
-                `*Endereço:* ${clientAddress}`
+                `*Telefone:* ${clientPhone}`
             ];
 
             const waUrl = `https://wa.me/${cleanShopPhone}?text=${encodeURIComponent(msgLines.join('\n'))}`;
@@ -2929,11 +3374,27 @@
                 return;
             }
 
-            listContainer.innerHTML = services.map((srv) => {
-                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-                const priceAdminText = hasValidPrice
-                    ? `${srv.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(srv.price)}</strong>${srv.afterEvaluation ? ' • <span class="text-autoGold">Valor após avaliação</span>' : ''}`
-                    : (srv.afterEvaluation ? '<span class="text-autoGold font-semibold">Valor após avaliação</span>' : '<span class="text-gray-400">Valor não informado</span>');
+            listContainer.innerHTML = services.map((rawSrv) => {
+                const srv = normalizeServicePrices(rawSrv);
+                const packages = normalizeServicePackages(srv.packages);
+                const availableTiers = getServiceAvailableTiers(srv);
+
+                let priceAdminText = '';
+                if (srv.afterEvaluation) {
+                    priceAdminText = '<span class="text-autoGold font-semibold">Valor após avaliação</span>';
+                } else if (packages.length > 0) {
+                    const pkgSummary = packages
+                        .map((p) => `${escapeHtml(p.label)}: <strong class="text-autoGold">${formatCurrency(p.price)}</strong>`)
+                        .join(' • ');
+                    priceAdminText = `Pacotes: ${pkgSummary}`;
+                } else if (availableTiers.length > 0) {
+                    const tierSummary = availableTiers
+                        .map((t) => `${t.shortLabel}: <strong class="text-gray-200">${formatCurrency(t.value)}</strong>`)
+                        .join(' • ');
+                    priceAdminText = `${srv.startingFrom ? 'A partir de: ' : ''}${tierSummary}`;
+                } else {
+                    priceAdminText = '<span class="text-gray-400">Valor não informado</span>';
+                }
 
                 const statusBadge = srv.active
                     ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">Visível</span>`
@@ -2955,10 +3416,11 @@
                                     ${statusBadge}
                                     ${starBadge}
                                     <span class="text-[11px] text-electricBlue font-medium">${escapeHtml(srv.category)}</span>
+                                    <span class="text-[11px] text-gray-500">• ${escapeHtml(srv.duration)}</span>
                                 </div>
                                 <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(srv.title)}</h4>
-                                <p class="text-xs text-gray-400">
-                                    ${priceAdminText} • ${escapeHtml(srv.duration)}
+                                <p class="text-xs text-gray-400 mt-0.5 leading-relaxed">
+                                    ${priceAdminText}
                                 </p>
                             </div>
                         </div>
@@ -3002,6 +3464,7 @@
             renderCategorySelectOptions();
             renderCategoryFilters();
             renderAdminCategoriesList();
+            renderServicePackageRows([]);
             renderClientCatalog();
             renderAdminServicesList();
             renderAdminPromotionsList();
