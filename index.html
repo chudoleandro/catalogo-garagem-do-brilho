@@ -48,6 +48,25 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+
+        /* Estilo de arrastar e soltar (drag-and-drop) na lista do Painel ADM */
+        .draggable-service-card {
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+        }
+        .draggable-service-card.is-dragging {
+            opacity: 0.55;
+            transform: scale(0.99);
+            border-color: #00D4FF;
+            box-shadow: 0 10px 25px -5px rgba(0, 212, 255, 0.25);
+        }
+        .draggable-service-card.drag-over-top {
+            border-top: 3px solid #00D4FF;
+            box-shadow: 0 -6px 20px -4px rgba(0, 212, 255, 0.35);
+        }
+        .draggable-service-card.drag-over-bottom {
+            border-bottom: 3px solid #00D4FF;
+            box-shadow: 0 6px 20px -4px rgba(0, 212, 255, 0.35);
+        }
     </style>
 </head>
 <body class="bg-darkBg text-gray-100 font-sans antialiased selection:bg-electricBlue selection:text-darkBg min-h-screen flex flex-col">
@@ -334,7 +353,7 @@
                         <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
                     </div>
                     <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
-                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos direto do celular/PC, crie pacotes/opcionais e ajuste preços.</p>
+                    <p class="text-sm text-gray-400">Adicione novos serviços, clique e arraste para reordenar na hora, atualize fotos, crie pacotes e ajuste preços.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
@@ -436,7 +455,7 @@
                                 </div>
                             </div>
 
-                            <!-- Opções / Pacotes de Valor Personalizados (Ex: Padrão R$ 120,00 vs Completo c/ Ozônio R$ 180,00) -->
+                            <!-- Opções / Pacotes de Valor Personalizados -->
                             <div class="bg-darkBg/50 border border-autoGold/30 rounded-xl p-3.5 space-y-3">
                                 <div class="flex items-center justify-between gap-2">
                                     <label class="block text-xs font-semibold text-autoGold uppercase tracking-wider">
@@ -514,8 +533,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional *</label>
-                                <textarea id="service-description" required rows="3" placeholder="Descreva os benefícios, produtos utilizados e o resultado esperado..."
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional * <span class="text-[10px] text-gray-400 normal-case">(1 item por linha ou ponto final)</span></label>
+                                <textarea id="service-description" required rows="3" placeholder="Ex: Espuma ativa pH neutro. Pincelamento de frisos. Selante hidrofóbico..."
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors"></textarea>
                             </div>
 
@@ -544,15 +563,17 @@
                     </div>
                 </div>
 
-                <!-- Coluna Direita: Lista de Serviços Cadastrados -->
+                <!-- Coluna Direita: Lista de Serviços Cadastrados + Arrastar e Soltar -->
                 <div class="lg:col-span-7">
                     <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-800">
                             <div>
-                                <h3 class="text-lg font-bold text-white">Serviços Cadastrados</h3>
-                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos, pacotes ou preços</p>
+                                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-grip-lines text-autoGold"></i> Serviços &amp; Ordem no Catálogo
+                                </h3>
+                                <p class="text-xs text-gray-400">Clique e arraste o card pela alça <i class="fa-solid fa-grip-vertical text-electricBlue mx-0.5"></i> para trocar de lugar na hora</p>
                             </div>
-                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue">
+                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue self-start sm:self-center">
                                 0 serviços
                             </span>
                         </div>
@@ -789,6 +810,7 @@
         let isFirebaseReady = false;
         let hasSeededInitialData = false;
         let hasNotifiedAuthConfig = false;
+        let isSavingRemoteOrder = false;
         const unsubscribeListeners = [];
 
         function getServicesCollectionRef() {
@@ -896,9 +918,10 @@
                     updatedAt: Date.now()
                 }, { merge: true });
 
-                for (const srv of safeServices) {
+                for (let i = 0; i < safeServices.length; i++) {
+                    const srv = safeServices[i];
                     if (!srv || !srv.id) continue;
-                    const normalized = normalizeServicePrices(srv);
+                    const normalized = normalizeServicePrices({ ...srv, position: i });
                     await setDoc(getServiceDocRef(normalized.id), {
                         ...normalized,
                         updatedAt: Date.now()
@@ -971,9 +994,10 @@
                 }
 
                 const currentServices = Array.isArray(services) && services.length > 0 ? services : defaultServices;
-                for (const srv of currentServices) {
+                for (let i = 0; i < currentServices.length; i++) {
+                    const srv = currentServices[i];
                     if (!srv || !srv.id) continue;
-                    const normalized = normalizeServicePrices(srv);
+                    const normalized = normalizeServicePrices({ ...srv, position: typeof srv.position === 'number' ? srv.position : i });
                     const [srvSnap, promoSnap] = await Promise.all([
                         getDoc(getServiceDocRef(normalized.id)),
                         getDoc(getPromotionDocRef(normalized.id))
@@ -1008,6 +1032,11 @@
             const unsubServices = onSnapshot(
                 getServicesCollectionRef(),
                 (snapshot) => {
+                    // Ignora re-renderizações enquanto o usuário arrasta ou salva ordem recém-alterada
+                    if (window.draggedServiceId || isSavingRemoteOrder) {
+                        return;
+                    }
+
                     const remoteServices = [];
                     snapshot.forEach((docSnap) => {
                         const data = docSnap.data();
@@ -1020,6 +1049,12 @@
                     });
 
                     remoteServices.sort((a, b) => {
+                        const posA = typeof a.position === 'number' && Number.isFinite(a.position) ? a.position : null;
+                        const posB = typeof b.position === 'number' && Number.isFinite(b.position) ? b.position : null;
+                        if (posA !== null && posB !== null && posA !== posB) return posA - posB;
+                        if (posA !== null && posB === null) return -1;
+                        if (posA === null && posB !== null) return 1;
+
                         const numA = Number(String(a.id || '').replace(/\D+/g, '')) || 0;
                         const numB = Number(String(b.id || '').replace(/\D+/g, '')) || 0;
                         if (String(a.id || '').startsWith('srv-') && String(b.id || '').startsWith('srv-')) {
@@ -1029,7 +1064,7 @@
                     });
 
                     if (remoteServices.length > 0) {
-                        services = remoteServices;
+                        services = remoteServices.map((srv, idx) => ({ ...srv, position: idx }));
                         try {
                             localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
                         } catch (_) {}
@@ -1131,7 +1166,7 @@
             const unsubPromotions = onSnapshot(
                 getPromotionsCollectionRef(),
                 (snapshot) => {
-                    if (snapshot.empty) return;
+                    if (snapshot.empty || window.draggedServiceId || isSavingRemoteOrder) return;
                     const promoMap = new Map();
                     snapshot.forEach((docSnap) => {
                         const pData = docSnap.data() || {};
@@ -1211,6 +1246,27 @@
             }
         }
 
+        async function syncAllServicesOrderToCloud() {
+            if (!isFirebaseReady || !db || !Array.isArray(services)) return;
+            isSavingRemoteOrder = true;
+            try {
+                for (let i = 0; i < services.length; i++) {
+                    const srv = services[i];
+                    if (!srv || !srv.id) continue;
+                    await setDoc(getServiceDocRef(srv.id), {
+                        position: i,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+            } catch (err) {
+                console.error('Erro ao sincronizar posições dos serviços no Firestore:', err);
+            } finally {
+                setTimeout(() => {
+                    isSavingRemoteOrder = false;
+                }, 400);
+            }
+        }
+
         async function deleteServiceFromCloud(serviceId) {
             if (!isFirebaseReady || !db || !serviceId) return;
             try {
@@ -1255,6 +1311,21 @@
                 };
             }
 
+            window.persistReorderedServices = function () {
+                syncAllServicesOrderToCloud();
+            };
+
+            const origReorderByDrag = window.reorderServiceByDrag;
+            if (typeof origReorderByDrag === 'function') {
+                window.reorderServiceByDrag = function (draggedId, targetId, insertAfter, persistNow = true) {
+                    const changed = origReorderByDrag(draggedId, targetId, insertAfter, false);
+                    if (changed && persistNow) {
+                        syncAllServicesOrderToCloud();
+                    }
+                    return changed;
+                };
+            }
+
             const origSavePromo = window.saveServicePromotion;
             if (typeof origSavePromo === 'function') {
                 window.saveServicePromotion = function (serviceId) {
@@ -1282,9 +1353,10 @@
                         'Excluir Serviço',
                         `Deseja realmente remover "${name}" do catálogo?`,
                         () => {
-                            services = services.filter((s) => s.id !== serviceId);
+                            services = services.filter((s) => s.id !== serviceId).map((s, idx) => ({ ...s, position: idx }));
                             saveServicesToStorage();
                             deleteServiceFromCloud(serviceId);
+                            syncAllServicesOrderToCloud();
                             renderAdminServicesList();
                             renderAdminPromotionsList();
                             renderClientCatalog();
@@ -1302,7 +1374,7 @@
                         'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
                         async () => {
                             const oldIds = services.map((s) => s.id);
-                            services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
+                            services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
                             categories = [...DEFAULT_CATEGORIES];
                             settings = { ...defaultSettings };
                             activeCategory = 'Todos';
@@ -1381,6 +1453,9 @@
         let secretLogoTapTimer = null;
         let selectedBookingTierKey = 'priceMedio';
         let selectedBookingPackageIndex = 0;
+        window.draggedServiceId = null;
+        let hasLiveReorderedDuringDrag = false;
+        let lastLiveTargetKey = '';
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.jpg', 'garagem.png', 'garagem.jpeg', 'garagem.webp'];
@@ -1405,6 +1480,7 @@
         const defaultServices = [
             {
                 id: 'srv-1',
+                position: 0,
                 title: 'Lavagem Técnica Detalhada',
                 category: 'Lavagem Técnica',
                 duration: '2h 00m',
@@ -1421,11 +1497,12 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=900&q=80',
-                description: 'Lavagem minuciosa com espuma ativa de pH neutro, pincelamento de emblemas e frisos, descontaminação leve e selante rápido hidrofóbico.',
+                description: 'Espuma ativa pH neutro. Pincelamento de frisos. Descontaminação leve. Selante hidrofóbico.',
                 features: ['Snow Foam pH neutro', 'Limpeza de caixas de roda', 'Pretinho acetinado sem brilho artificial']
             },
             {
                 id: 'srv-2',
+                position: 1,
                 title: 'Polimento Técnico & Correção de Pintura',
                 category: 'Polimento & Correção',
                 duration: '6h 00m',
@@ -1442,11 +1519,12 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80',
-                description: 'Remoção de riscos superficiais, marcas de lavagem incorreta (swirls) e oxidação leve em múltiplas etapas com boinas e compostos importados.',
+                description: 'Remoção de riscos leves. Correção de swirls. Corte e refino de verniz. Brilho espelhado.',
                 features: ['Inspeção com luz de detalhe', 'Corte e refino de verniz', 'Acabamento espelhado de alta profundidade']
             },
             {
                 id: 'srv-3',
+                position: 2,
                 title: 'Vitrificação Cerâmica 9H (3 Anos)',
                 category: 'Vitrificação',
                 duration: '8h 00m',
@@ -1463,11 +1541,12 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80',
-                description: 'Escudo cerâmico de alta dureza que protege a pintura contra raios UV, dejetos de aves, maresia e facilita drasticamente a lavagem do dia a dia.',
+                description: 'Escudo cerâmico 9H. Proteção contra raios UV. Repelência à água e sujeira. Até 3 anos.',
                 features: ['Proteção de até 3 anos', 'Altíssimo repelente à água e sujeira', 'Brilho vítreo intenso']
             },
             {
                 id: 'srv-4',
+                position: 3,
                 title: 'Higienização Interna & Hidratação de Couro',
                 category: 'Higienização Interna',
                 duration: '4h 00m',
@@ -1484,7 +1563,7 @@
                 featured: false,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
-                description: 'Limpeza profunda de bancos, teto, carpetes e dutos com extratora e vapor, eliminando odores e ácaros, finalizando com condicionador matte para couro.',
+                description: 'Extração em bancos e carpetes. Sanitização bactericida. Hidratação do couro. Acabamento fosco.',
                 features: ['Extração e sanitização bactericida', 'Hidratação de bancos em couro', 'Acabamento fosco original no painel']
             }
         ];
@@ -1492,6 +1571,59 @@
         let services = [];
         let settings = { ...defaultSettings };
         let deferredInstallPrompt = null;
+
+        function buildDescriptionChecklistItems(rawDescription) {
+            const text = String(rawDescription || '').trim();
+            if (!text) return [];
+
+            const rawLines = text.split(/\r?\n+/);
+            const items = [];
+
+            for (const line of rawLines) {
+                const cleanLine = line.trim().replace(/^[-•✓✔*]+\s*/, '');
+                if (!cleanLine) continue;
+
+                const parts = cleanLine
+                    .split(/\.(?=\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9(]|$)|;+/g)
+                    .map((p) => p.trim().replace(/\.+$/, '').replace(/^[-•✓✔*]+\s*/, ''))
+                    .filter(Boolean);
+
+                if (parts.length > 1) {
+                    items.push(...parts);
+                } else {
+                    items.push(cleanLine.replace(/\.+$/, ''));
+                }
+            }
+
+            return items.slice(0, 16);
+        }
+
+        function renderTwoColumnCheckList(itemsList, iconColorClass = 'text-emerald-400', extraClasses = '') {
+            if (!Array.isArray(itemsList) || itemsList.length === 0) return '';
+
+            const col1 = itemsList.slice(0, 8);
+            const col2 = itemsList.slice(8, 16);
+
+            const renderCol = (colItems) => `
+                <ul class="space-y-1.5 min-w-0">
+                    ${colItems.map((txt) => `
+                        <li class="flex items-start gap-2 text-xs text-gray-300 leading-snug">
+                            <i class="fa-solid fa-check ${iconColorClass} text-[11px] mt-0.5 shrink-0"></i>
+                            <span class="break-words">${escapeHtml(txt)}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+
+            const gridColsClass = col2.length > 0 ? 'grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5' : 'grid-cols-1';
+
+            return `
+                <div class="grid ${gridColsClass} ${extraClasses}">
+                    ${renderCol(col1)}
+                    ${col2.length > 0 ? renderCol(col2) : ''}
+                </div>
+            `;
+        }
 
         function parseOptionalPrice(val) {
             if (val === null || val === undefined || val === '') return null;
@@ -1524,12 +1656,184 @@
 
             return {
                 ...srv,
+                position: typeof srv.position === 'number' && Number.isFinite(srv.position) ? srv.position : 0,
                 packages,
                 priceMedio,
                 priceSuv,
                 priceCaminhonete,
                 price: fallbackSingle
             };
+        }
+
+        function sortServicesByPosition() {
+            services = services
+                .map((srv, idx) => ({
+                    ...srv,
+                    position: typeof srv.position === 'number' && Number.isFinite(srv.position) ? srv.position : idx
+                }))
+                .sort((a, b) => a.position - b.position)
+                .map((srv, idx) => ({
+                    ...srv,
+                    position: idx
+                }));
+        }
+
+        function reorderServiceByDrag(draggedId, targetId, insertAfter = false, persistNow = true) {
+            if (!draggedId || !targetId || draggedId === targetId) return false;
+
+            sortServicesByPosition();
+            const fromIndex = services.findIndex((s) => s.id === draggedId);
+            if (fromIndex === -1) return false;
+
+            const [movedItem] = services.splice(fromIndex, 1);
+            let insertIndex = services.findIndex((s) => s.id === targetId);
+            if (insertIndex === -1) {
+                services.splice(fromIndex, 0, movedItem);
+                return false;
+            }
+            if (insertAfter) insertIndex += 1;
+
+            if (insertIndex === fromIndex) {
+                services.splice(fromIndex, 0, movedItem);
+                return false;
+            }
+
+            services.splice(insertIndex, 0, movedItem);
+            services = services.map((srv, idx) => ({ ...srv, position: idx }));
+
+            saveServicesToStorage();
+            renderAdminServicesList();
+            renderClientCatalog();
+
+            if (persistNow && typeof window.persistReorderedServices === 'function') {
+                window.persistReorderedServices();
+            }
+
+            return true;
+        }
+
+        function clearDragIndicators() {
+            document.querySelectorAll('.draggable-service-card').forEach((card) => {
+                card.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
+            });
+        }
+
+        function handleServiceDragStart(event, serviceId) {
+            window.draggedServiceId = serviceId;
+            hasLiveReorderedDuringDrag = false;
+            lastLiveTargetKey = '';
+
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'move';
+                try {
+                    event.dataTransfer.setData('text/plain', serviceId);
+                } catch (_) {}
+            }
+
+            const cardEl = event.currentTarget;
+            if (cardEl) {
+                setTimeout(() => {
+                    if (window.draggedServiceId === serviceId) {
+                        cardEl.classList.add('is-dragging');
+                    }
+                }, 0);
+            }
+        }
+
+        function handleServiceDragOver(event, targetId) {
+            event.preventDefault();
+            if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = 'move';
+            }
+
+            const activeDraggedId = window.draggedServiceId;
+            const cardEl = event.currentTarget;
+            if (!cardEl || !activeDraggedId || activeDraggedId === targetId) return;
+
+            const rect = cardEl.getBoundingClientRect();
+            const isBelowHalf = event.clientY > rect.top + rect.height / 2;
+            const targetKey = `${targetId}:${isBelowHalf ? 'after' : 'before'}`;
+
+            if (targetKey === lastLiveTargetKey) return;
+            lastLiveTargetKey = targetKey;
+
+            const moved = reorderServiceByDrag(activeDraggedId, targetId, isBelowHalf, false);
+            if (moved) {
+                hasLiveReorderedDuringDrag = true;
+                const activeCard = document.querySelector(`.draggable-service-card[data-service-id="${activeDraggedId}"]`);
+                if (activeCard) {
+                    activeCard.classList.add('is-dragging');
+                }
+            }
+        }
+
+        function handleServiceDragLeave(event) {
+            const cardEl = event.currentTarget;
+            if (!cardEl) return;
+            if (!cardEl.contains(event.relatedTarget)) {
+                cardEl.classList.remove('drag-over-top', 'drag-over-bottom');
+            }
+        }
+
+        function handleServiceDrop(event, targetId) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const activeDraggedId = window.draggedServiceId;
+            const cardEl = event.currentTarget;
+            let insertAfter = false;
+            if (cardEl) {
+                const rect = cardEl.getBoundingClientRect();
+                insertAfter = event.clientY > rect.top + rect.height / 2;
+            }
+
+            let sourceId = activeDraggedId;
+            if (!sourceId && event.dataTransfer) {
+                try {
+                    sourceId = event.dataTransfer.getData('text/plain');
+                } catch (_) {}
+            }
+
+            let reordered = hasLiveReorderedDuringDrag;
+            if (!reordered && sourceId && sourceId !== targetId) {
+                reordered = reorderServiceByDrag(sourceId, targetId, insertAfter, false);
+            }
+
+            clearDragIndicators();
+            window.draggedServiceId = null;
+            hasLiveReorderedDuringDrag = false;
+            lastLiveTargetKey = '';
+
+            if (reordered) {
+                const movedSrv = services.find((s) => s.id === sourceId);
+                const newPos = services.findIndex((s) => s.id === sourceId);
+                if (typeof window.persistReorderedServices === 'function') {
+                    window.persistReorderedServices();
+                }
+                showToast(`"${movedSrv ? movedSrv.title : 'Serviço'}" movido para #${newPos + 1}.`, 'success');
+            }
+        }
+
+        function handleServiceDragEnd() {
+            const wasLive = hasLiveReorderedDuringDrag;
+            const draggedId = window.draggedServiceId;
+
+            clearDragIndicators();
+            window.draggedServiceId = null;
+            hasLiveReorderedDuringDrag = false;
+            lastLiveTargetKey = '';
+
+            if (wasLive) {
+                saveServicesToStorage();
+                renderAdminServicesList();
+                renderClientCatalog();
+                if (typeof window.persistReorderedServices === 'function') {
+                    window.persistReorderedServices();
+                }
+                const movedSrv = services.find((s) => s.id === draggedId);
+                const newPos = services.findIndex((s) => s.id === draggedId);
+                showToast(`"${movedSrv ? movedSrv.title : 'Serviço'}" movido para #${newPos + 1}.`, 'success');
+            }
         }
 
         function getServiceAvailableTiers(srv) {
@@ -1634,15 +1938,20 @@
                 if (savedServices) {
                     const parsedServices = JSON.parse(savedServices);
                     services = Array.isArray(parsedServices)
-                        ? parsedServices.map((s) => normalizeServicePrices(s))
-                        : defaultServices.map((s) => normalizeServicePrices({ ...s }));
+                        ? parsedServices.map((s, idx) => normalizeServicePrices({
+                            ...s,
+                            position: typeof s.position === 'number' && Number.isFinite(s.position) ? s.position : idx
+                        }))
+                        : defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
                 } else {
-                    services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
+                    services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
                 }
             } catch (error) {
                 console.error('Erro ao ler serviços do localStorage:', error);
-                services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
+                services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
             }
+
+            sortServicesByPosition();
 
             services.forEach((srv) => {
                 if (srv && srv.category && !categories.some((c) => c.toLowerCase() === String(srv.category).trim().toLowerCase())) {
@@ -2336,8 +2645,8 @@
             const baseSinglePrice = parsedMedio !== null ? parsedMedio : (parsedSuv !== null ? parsedSuv : (parsedCaminhonete !== null ? parsedCaminhonete : firstPackagePrice));
 
             const features = rawFeatures
-                .split(',')
-                .map((item) => item.trim())
+                .split(/[,\n]+/)
+                .map((item) => item.trim().replace(/^[-•✓✔*]+\s*/, ''))
                 .filter(Boolean);
 
             if (idField) {
@@ -2366,6 +2675,7 @@
             } else {
                 const newService = normalizeServicePrices({
                     id: 'srv-' + Date.now(),
+                    position: 0,
                     title,
                     category,
                     duration,
@@ -2383,6 +2693,7 @@
                     active
                 });
                 services.unshift(newService);
+                services = services.map((srv, idx) => ({ ...srv, position: idx }));
                 showToast('Novo serviço adicionado ao catálogo!', 'success');
             }
 
@@ -2576,7 +2887,7 @@
                 'Excluir Serviço',
                 `Deseja realmente remover "${name}" do catálogo?`,
                 () => {
-                    services = services.filter((s) => s.id !== serviceId);
+                    services = services.filter((s) => s.id !== serviceId).map((s, idx) => ({ ...s, position: idx }));
                     saveServicesToStorage();
                     renderAdminServicesList();
                     renderClientCatalog();
@@ -2607,7 +2918,7 @@
                 'Restaurar Padrões Iniciais',
                 'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
                 () => {
-                    services = defaultServices.map((s) => normalizeServicePrices({ ...s }));
+                    services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
                     categories = [...DEFAULT_CATEGORIES];
                     settings = { ...defaultSettings };
                     activeCategory = 'Todos';
@@ -2959,6 +3270,8 @@
         }
 
         function renderClientCatalog() {
+            sortServicesByPosition();
+
             const grid = document.getElementById('services-grid');
             const emptyState = document.getElementById('empty-catalog-state');
             const searchQuery = (document.getElementById('search-service-input')?.value || '').trim().toLowerCase();
@@ -3092,15 +3405,14 @@
                     `;
                 }
 
-                const featuresHtml = (srv.features && srv.features.length > 0)
-                    ? `<ul class="space-y-1.5 mb-5 border-t border-gray-800/80 pt-3.5">
-                        ${srv.features.slice(0, 4).map((feat) => `
-                            <li class="flex items-center gap-2 text-xs text-gray-300">
-                                <i class="fa-solid fa-check text-electricBlue text-[11px] shrink-0"></i>
-                                <span>${escapeHtml(feat)}</span>
-                            </li>
-                        `).join('')}
-                       </ul>`
+                const descriptionItems = buildDescriptionChecklistItems(srv.description);
+                const descriptionListHtml = renderTwoColumnCheckList(descriptionItems, 'text-emerald-400', 'mb-4');
+
+                const featuresList = Array.isArray(srv.features) ? srv.features.slice(0, 16) : [];
+                const featuresHtml = featuresList.length > 0
+                    ? `<div class="mb-5 border-t border-gray-800/80 pt-3">
+                        ${renderTwoColumnCheckList(featuresList, 'text-electricBlue', '')}
+                       </div>`
                     : '';
 
                 const promoBadgeLabel = escapeHtml(srv.promoBadge || 'Promoção');
@@ -3141,12 +3453,10 @@
                             </div>
 
                             <div class="p-5 sm:p-6">
-                                <h3 class="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-electricBlue transition-colors">
+                                <h3 class="text-lg sm:text-xl font-bold text-white mb-3 group-hover:text-electricBlue transition-colors">
                                     ${escapeHtml(srv.title)}
                                 </h3>
-                                <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-4">
-                                    ${escapeHtml(srv.description)}
-                                </p>
+                                ${descriptionListHtml}
                                 ${featuresHtml}
                             </div>
                         </div>
@@ -3359,6 +3669,8 @@
         }
 
         function renderAdminServicesList() {
+            sortServicesByPosition();
+
             const listContainer = document.getElementById('admin-services-list');
             const countBadge = document.getElementById('admin-services-count');
             if (!listContainer || !countBadge) return;
@@ -3374,7 +3686,7 @@
                 return;
             }
 
-            listContainer.innerHTML = services.map((rawSrv) => {
+            listContainer.innerHTML = services.map((rawSrv, idx) => {
                 const srv = normalizeServicePrices(rawSrv);
                 const packages = normalizeServicePackages(srv.packages);
                 const availableTiers = getServiceAvailableTiers(srv);
@@ -3405,12 +3717,27 @@
                     : '';
 
                 return `
-                    <div class="bg-darkBg/70 hover:bg-darkBg border border-gray-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
-                        <div class="flex items-center gap-4 min-w-0">
+                    <div draggable="true"
+                        data-service-id="${srv.id}"
+                        ondragstart="handleServiceDragStart(event, '${srv.id}')"
+                        ondragover="handleServiceDragOver(event, '${srv.id}')"
+                        ondragleave="handleServiceDragLeave(event)"
+                        ondrop="handleServiceDrop(event, '${srv.id}')"
+                        ondragend="handleServiceDragEnd()"
+                        class="draggable-service-card bg-darkBg/70 hover:bg-darkBg border border-gray-800 hover:border-electricBlue/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-grab active:cursor-grabbing select-none">
+                        <div class="flex items-center gap-3.5 min-w-0 w-full sm:w-auto">
+                            <!-- Alça de Clicar e Arrastar -->
+                            <div title="Clique e arraste para reordenar"
+                                class="flex flex-col items-center justify-center gap-0.5 bg-cardBg/90 border border-gray-700/80 rounded-xl px-2 py-2.5 text-electricBlue shrink-0">
+                                <i class="fa-solid fa-grip-vertical text-base"></i>
+                                <span class="text-[10px] font-extrabold text-autoGold">#${idx + 1}</span>
+                            </div>
+
                             <img src="${srv.image}"
                                 onerror="this.src='https://placehold.co/160x120/131B2E/00D4FF?text=Foto'"
                                 alt="${escapeHtml(srv.title)}"
-                                class="w-20 h-16 rounded-xl object-cover border border-gray-700 shrink-0 bg-cardBg">
+                                draggable="false"
+                                class="w-20 h-16 rounded-xl object-cover border border-gray-700 shrink-0 bg-cardBg pointer-events-none">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     ${statusBadge}
