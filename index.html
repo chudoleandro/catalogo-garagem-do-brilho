@@ -411,26 +411,37 @@
                                 </div>
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional *</label>
-                                <textarea id="service-description" required rows="3" placeholder="Descreva os benefícios, produtos utilizados e o resultado esperado..."
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors"></textarea>
+                            <!-- Descrição (multi-linha com lista de check) -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2">
+                                <label for="service-description" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                                    <i class="fa-solid fa-align-left text-electricBlue mr-1"></i> Descrição *
+                                </label>
+                                <textarea id="service-description" required rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Espuma ativa de pH neutro&#10;Ex: Limpeza detalhada de frisos e rodas"
+                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors resize-y"></textarea>
+                                <p class="text-[11px] text-gray-400">Aperte <strong>Enter</strong> para avançar para a linha de baixo. Cada linha vira um item com check.</p>
+                                <div id="service-description-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
                             </div>
 
+                            <!-- Observação (multi-linha com lista de check) -->
                             <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2">
                                 <label for="service-observations" class="block text-xs font-semibold text-autoGold uppercase tracking-wider">
-                                    <i class="fa-solid fa-list-check mr-1"></i> Observação (Lista com Check, um abaixo do outro)
+                                    <i class="fa-solid fa-list-check mr-1"></i> Observação
                                 </label>
-                                <textarea id="service-observations" rows="4" oninput="updateObservationFormPreview()" placeholder="Digite cada observação em uma linha:&#10;Ex: SUV e caminhonete têm acréscimo&#10;Ex: Agendamento com antecedência&#10;Ex: Não inclui remoção de riscos profundos"
-                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors"></textarea>
-                                <p class="text-[11px] text-gray-400">Cada linha digitada vira um item embaixo do outro com ícone de check.</p>
+                                <textarea id="service-observations" rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: SUV e caminhonete têm acréscimo&#10;Ex: Agendamento com antecedência"
+                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors resize-y"></textarea>
+                                <p class="text-[11px] text-gray-400">Aperte <strong>Enter</strong> para avançar para a linha de baixo. Cada linha vira um item com check.</p>
                                 <div id="service-observations-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
                             </div>
 
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Etapas Inclusas (separadas por vírgula)</label>
-                                <input type="text" id="service-features" placeholder="Ex: Lavagem Snow Foam, Descontaminação, Selante UV"
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                            <!-- Etapas Inclusas (multi-linha com lista de check) -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2">
+                                <label for="service-features" class="block text-xs font-semibold text-emerald-400 uppercase tracking-wider">
+                                    <i class="fa-solid fa-check-double mr-1"></i> Etapas Inclusas
+                                </label>
+                                <textarea id="service-features" rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Lavagem Snow Foam&#10;Ex: Descontaminação da pintura&#10;Ex: Aplicação de selante UV"
+                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400 transition-colors resize-y"></textarea>
+                                <p class="text-[11px] text-gray-400">Aperte <strong>Enter</strong> para avançar para a linha de baixo. Cada etapa aparece com check.</p>
+                                <div id="service-features-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
                             </div>
 
                             <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -644,7 +655,11 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=900&q=80',
-                description: 'Lavagem minuciosa com espuma ativa de pH neutro, pincelamento de emblemas e frisos, descontaminação leve e selante rápido hidrofóbico.',
+                description: [
+                    'Lavagem minuciosa com espuma ativa de pH neutro',
+                    'Pincelamento de emblemas, frisos e descontaminação leve',
+                    'Finalização com selante rápido hidrofóbico'
+                ],
                 observations: ['Atendimento mediante agendamento', 'Veículos de grande porte sujeitos a consulta'],
                 features: ['Snow Foam pH neutro', 'Limpeza de caixas de roda', 'Acabamento acetinado']
             },
@@ -662,7 +677,10 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80',
-                description: 'Remoção de riscos superficiais, marcas de lavagem incorreta e oxidação leve em múltiplas etapas com boinas e compostos técnicos.',
+                description: [
+                    'Remoção de riscos superficiais e marcas de lavagem incorreta',
+                    'Correção de oxidação leve em múltiplas etapas com compostos técnicos'
+                ],
                 observations: ['Avaliação prévia da espessura do verniz', 'Riscos profundos que atingiram o primer exigem repintura'],
                 features: ['Inspeção com luz de detalhe', 'Corte e refino de verniz', 'Acabamento espelhado']
             },
@@ -680,7 +698,10 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80',
-                description: 'Revestimento cerâmico de alta resistência que protege a pintura contra raios UV, intempéries e facilita a limpeza do dia a dia.',
+                description: [
+                    'Revestimento cerâmico de alta resistência contra raios UV e intempéries',
+                    'Facilita a limpeza do dia a dia com alto brilho'
+                ],
                 observations: ['Inclui preparação técnica da pintura', 'Evitar lavagens nos primeiros 7 dias após aplicação'],
                 features: ['Proteção cerâmica prolongada', 'Repelência à água e sujeira', 'Brilho intenso']
             },
@@ -698,7 +719,10 @@
                 featured: false,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
-                description: 'Limpeza profunda de bancos, teto, carpetes e dutos com extratora, eliminando odores e finalizando com condicionador matte.',
+                description: [
+                    'Limpeza profunda de bancos, teto, carpetes e dutos com extratora',
+                    'Eliminação de odores com condicionador matte'
+                ],
                 observations: ['Tempo de secagem pode variar conforme o clima', 'Manchas antigas passam por avaliação prévia'],
                 features: ['Extração e sanitização interna', 'Hidratação de bancos em couro', 'Acabamento fosco original']
             }
@@ -708,18 +732,21 @@
         let settings = { ...defaultSettings };
         let deferredInstallPrompt = null;
 
-        function parseObservationLines(rawInput) {
+        function parseMultilineItems(rawInput, allowCommaSplit = false) {
             if (Array.isArray(rawInput)) {
                 return rawInput
-                    .flatMap((entry) => parseObservationLines(entry))
+                    .flatMap((entry) => parseMultilineItems(entry, allowCommaSplit))
                     .filter(Boolean);
             }
 
             const text = String(rawInput || '').trim();
             if (!text) return [];
 
-            return text
-                .split(/\r?\n|;+/g)
+            const parts = allowCommaSplit
+                ? text.split(/\r?\n|,+/g)
+                : text.split(/\r?\n/g);
+
+            return parts
                 .map((line) => line.trim().replace(/^[-•✓✔*]+\s*/, '').trim())
                 .filter(Boolean);
         }
@@ -739,12 +766,12 @@
             `;
         }
 
-        function updateObservationFormPreview() {
-            const textarea = document.getElementById('service-observations');
-            const previewBox = document.getElementById('service-observations-preview');
+        function updateSingleChecklistPreview(textareaId, previewId, labelText, iconColorClass, allowCommaSplit = false) {
+            const textarea = document.getElementById(textareaId);
+            const previewBox = document.getElementById(previewId);
             if (!textarea || !previewBox) return;
 
-            const lines = parseObservationLines(textarea.value);
+            const lines = parseMultilineItems(textarea.value, allowCommaSplit);
             if (lines.length === 0) {
                 previewBox.innerHTML = '';
                 previewBox.classList.add('hidden');
@@ -753,9 +780,15 @@
 
             previewBox.classList.remove('hidden');
             previewBox.innerHTML = `
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Prévia da lista:</span>
-                ${renderCheckListVertical(lines, 'text-emerald-400')}
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">${escapeHtml(labelText)}</span>
+                ${renderCheckListVertical(lines, iconColorClass)}
             `;
+        }
+
+        function updateAllChecklistPreviews() {
+            updateSingleChecklistPreview('service-description', 'service-description-preview', 'Prévia da Descrição (com check)', 'text-electricBlue', false);
+            updateSingleChecklistPreview('service-observations', 'service-observations-preview', 'Prévia das Observações (com check)', 'text-autoGold', false);
+            updateSingleChecklistPreview('service-features', 'service-features-preview', 'Prévia das Etapas Inclusas (com check)', 'text-emerald-400', true);
         }
 
         function loadDataFromStorage() {
@@ -785,7 +818,9 @@
                     services = Array.isArray(parsedServices)
                         ? parsedServices.map((srv) => ({
                             ...srv,
-                            observations: parseObservationLines(srv.observations)
+                            description: parseMultilineItems(srv.description, false),
+                            observations: parseMultilineItems(srv.observations, false),
+                            features: parseMultilineItems(srv.features, true)
                         }))
                         : [...defaultServices];
                 } else {
@@ -1431,9 +1466,9 @@
             const parsedPrice = rawPrice === '' ? null : parseFloat(rawPrice);
             const startingFrom = document.getElementById('service-starting-from').checked;
             const afterEvaluation = document.getElementById('service-after-evaluation').checked;
-            const description = document.getElementById('service-description').value.trim();
-            const observations = parseObservationLines(document.getElementById('service-observations').value);
-            const rawFeatures = document.getElementById('service-features').value;
+            const description = parseMultilineItems(document.getElementById('service-description').value, false);
+            const observations = parseMultilineItems(document.getElementById('service-observations').value, false);
+            const features = parseMultilineItems(document.getElementById('service-features').value, true);
             const featured = document.getElementById('service-featured').checked;
             const active = document.getElementById('service-active').checked;
 
@@ -1442,15 +1477,15 @@
                 return;
             }
 
+            if (description.length === 0) {
+                showToast('Informe pelo menos uma linha na descrição do serviço.', 'error');
+                return;
+            }
+
             if (rawPrice !== '' && (Number.isNaN(parsedPrice) || parsedPrice < 0)) {
                 showToast('Informe um valor válido em reais ou deixe em branco.', 'error');
                 return;
             }
-
-            const features = rawFeatures
-                .split(',')
-                .map((item) => item.trim())
-                .filter(Boolean);
 
             if (idField) {
                 const index = services.findIndex((s) => s.id === idField);
@@ -1614,13 +1649,18 @@
             document.getElementById('service-price').value = (service.price !== null && service.price !== undefined && service.price !== '') ? service.price : '';
             document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
             document.getElementById('service-after-evaluation').checked = Boolean(service.afterEvaluation);
-            document.getElementById('service-description').value = service.description;
 
-            const obsList = parseObservationLines(service.observations);
+            const descList = parseMultilineItems(service.description, false);
+            document.getElementById('service-description').value = descList.join('\n');
+
+            const obsList = parseMultilineItems(service.observations, false);
             document.getElementById('service-observations').value = obsList.join('\n');
-            updateObservationFormPreview();
 
-            document.getElementById('service-features').value = (service.features || []).join(', ');
+            const featList = parseMultilineItems(service.features, true);
+            document.getElementById('service-features').value = featList.join('\n');
+
+            updateAllChecklistPreviews();
+
             document.getElementById('service-featured').checked = Boolean(service.featured);
             document.getElementById('service-active').checked = Boolean(service.active);
 
@@ -1643,8 +1683,10 @@
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
             document.getElementById('service-price').value = '';
+            document.getElementById('service-description').value = '';
             document.getElementById('service-observations').value = '';
-            updateObservationFormPreview();
+            document.getElementById('service-features').value = '';
+            updateAllChecklistPreviews();
             document.getElementById('service-after-evaluation').checked = false;
             document.getElementById('service-active').checked = true;
             clearImage();
@@ -2020,10 +2062,11 @@
 
             const filtered = services.filter((srv) => {
                 if (!srv.active) return false;
+                const descItems = parseMultilineItems(srv.description, false);
                 const matchesCategory = activeCategory === 'Todos' || srv.category === activeCategory;
                 const matchesSearch = !searchQuery
                     || srv.title.toLowerCase().includes(searchQuery)
-                    || srv.description.toLowerCase().includes(searchQuery)
+                    || descItems.join(' ').toLowerCase().includes(searchQuery)
                     || srv.category.toLowerCase().includes(searchQuery);
                 return matchesCategory && matchesSearch;
             });
@@ -2059,23 +2102,28 @@
                     `;
                 }
 
-                const observationsList = parseObservationLines(srv.observations);
-                const observationsHtml = observationsList.length > 0
-                    ? `<div class="mb-4 bg-darkBg/60 border border-gray-800/90 rounded-xl p-3">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold mb-1.5">Observações</span>
-                        ${renderCheckListVertical(observationsList, 'text-emerald-400')}
+                const descriptionList = parseMultilineItems(srv.description, false);
+                const descriptionHtml = descriptionList.length > 0
+                    ? `<div class="mb-4">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue mb-1.5">Descrição</span>
+                        ${renderCheckListVertical(descriptionList, 'text-electricBlue')}
                        </div>`
                     : '';
 
-                const featuresHtml = (srv.features && srv.features.length > 0)
-                    ? `<ul class="space-y-1.5 mb-5 border-t border-gray-800/80 pt-3.5">
-                        ${srv.features.slice(0, 3).map((feat) => `
-                            <li class="flex items-center gap-2 text-xs text-gray-300">
-                                <i class="fa-solid fa-check text-electricBlue text-[11px] shrink-0"></i>
-                                <span>${escapeHtml(feat)}</span>
-                            </li>
-                        `).join('')}
-                       </ul>`
+                const observationsList = parseMultilineItems(srv.observations, false);
+                const observationsHtml = observationsList.length > 0
+                    ? `<div class="mb-4 bg-darkBg/60 border border-gray-800/90 rounded-xl p-3">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold mb-1.5">Observações</span>
+                        ${renderCheckListVertical(observationsList, 'text-autoGold')}
+                       </div>`
+                    : '';
+
+                const featuresList = parseMultilineItems(srv.features, true);
+                const featuresHtml = featuresList.length > 0
+                    ? `<div class="mb-5 border-t border-gray-800/80 pt-3.5">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">Etapas Inclusas</span>
+                        ${renderCheckListVertical(featuresList, 'text-emerald-400')}
+                       </div>`
                     : '';
 
                 const promoBadgeLabel = escapeHtml(srv.promoBadge || 'Promoção');
@@ -2116,12 +2164,10 @@
                             </div>
 
                             <div class="p-5 sm:p-6">
-                                <h3 class="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-electricBlue transition-colors">
+                                <h3 class="text-lg sm:text-xl font-bold text-white mb-3 group-hover:text-electricBlue transition-colors">
                                     ${escapeHtml(srv.title)}
                                 </h3>
-                                <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-4">
-                                    ${escapeHtml(srv.description)}
-                                </p>
+                                ${descriptionHtml}
                                 ${observationsHtml}
                                 ${featuresHtml}
                             </div>
@@ -2248,10 +2294,27 @@
                     ? `${srv.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(srv.price)}</strong>${srv.afterEvaluation ? ' • <span class="text-autoGold">Valor após avaliação</span>' : ''}`
                     : (srv.afterEvaluation ? '<span class="text-autoGold font-semibold">Valor após avaliação</span>' : '<span class="text-gray-400">Valor não informado</span>');
 
-                const observationsList = parseObservationLines(srv.observations);
+                const descriptionList = parseMultilineItems(srv.description, false);
+                const adminDescHtml = descriptionList.length > 0
+                    ? `<div class="mt-2 pt-2 border-t border-gray-800/80">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue mb-1">Descrição</span>
+                        ${renderCheckListVertical(descriptionList, 'text-electricBlue')}
+                       </div>`
+                    : '';
+
+                const observationsList = parseMultilineItems(srv.observations, false);
                 const adminObsHtml = observationsList.length > 0
                     ? `<div class="mt-2 pt-2 border-t border-gray-800/80">
-                        ${renderCheckListVertical(observationsList, 'text-emerald-400')}
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold mb-1">Observações</span>
+                        ${renderCheckListVertical(observationsList, 'text-autoGold')}
+                       </div>`
+                    : '';
+
+                const featuresList = parseMultilineItems(srv.features, true);
+                const adminFeatHtml = featuresList.length > 0
+                    ? `<div class="mt-2 pt-2 border-t border-gray-800/80">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Etapas Inclusas</span>
+                        ${renderCheckListVertical(featuresList, 'text-emerald-400')}
                        </div>`
                     : '';
 
@@ -2265,12 +2328,12 @@
 
                 return `
                     <div class="bg-darkBg/70 hover:bg-darkBg border border-gray-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
-                        <div class="flex items-start sm:items-center gap-4 min-w-0">
+                        <div class="flex items-start gap-4 min-w-0 flex-1">
                             <img src="${srv.image}"
                                 onerror="this.src='https://placehold.co/160x120/131B2E/00D4FF?text=Foto'"
                                 alt="${escapeHtml(srv.title)}"
                                 class="w-20 h-16 rounded-xl object-cover border border-gray-700 shrink-0 bg-cardBg">
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     ${statusBadge}
                                     ${starBadge}
@@ -2280,7 +2343,9 @@
                                 <p class="text-xs text-gray-400">
                                     ${priceAdminText} • ${escapeHtml(srv.duration)}
                                 </p>
+                                ${adminDescHtml}
                                 ${adminObsHtml}
+                                ${adminFeatHtml}
                             </div>
                         </div>
 
@@ -2323,7 +2388,7 @@
             renderCategorySelectOptions();
             renderCategoryFilters();
             renderAdminCategoriesList();
-            updateObservationFormPreview();
+            updateAllChecklistPreviews();
             renderClientCatalog();
             renderAdminServicesList();
             renderAdminPromotionsList();
