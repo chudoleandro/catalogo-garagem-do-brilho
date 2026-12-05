@@ -125,6 +125,7 @@
 
             <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
                 <input type="hidden" id="booking-service-id">
+                <input type="hidden" id="booking-selected-size" value="small">
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome Completo *</label>
@@ -139,14 +140,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Local / Observação *</label>
-                    <textarea id="booking-client-address" required rows="2" placeholder="Informe o local ou preferência de atendimento"
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors"></textarea>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? *</label>
-                    <input type="text" id="booking-client-car" required placeholder="Ex: Honda Civic Preto / Onix 2022"
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? (Porte e Modelo) *</label>
+                    <input type="text" id="booking-client-car" required placeholder="Ex: Carro Pequeno - Onix 2022"
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
@@ -236,9 +231,29 @@
                     ESTÉTICA AUTOMOTIVA
                 </h2>
 
-                <p id="hero-center-description" class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow">
+                <p id="hero-center-description" class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow mb-6">
                     Cuidado técnico em cada detalhe do seu veículo. Correção de pintura, higienização interna e proteção de alto rendimento.
                 </p>
+
+                <!-- Endereço, Telefone e Instagram no Início do Catálogo -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+                    <div id="hero-address-badge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardBg/90 backdrop-blur-md border border-gray-700/80 text-gray-200 shadow-md">
+                        <i class="fa-solid fa-location-dot text-electricBlue"></i>
+                        <span id="hero-address-text">Rua Exemplo, 123 - Centro, Limeira - SP</span>
+                    </div>
+
+                    <a id="hero-phone-link" href="#"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardBg/90 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 text-gray-200 hover:text-white transition-colors shadow-md">
+                        <i class="fa-solid fa-phone text-autoGold"></i>
+                        <span id="hero-phone-text">(19) 99999-9999</span>
+                    </a>
+
+                    <a id="hero-instagram-link" href="#" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardBg/90 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 text-gray-200 hover:text-electricBlue transition-colors shadow-md">
+                        <i class="fa-brands fa-instagram text-pink-400"></i>
+                        <span id="hero-instagram-text">@esteticaautomotiva</span>
+                    </a>
+                </div>
             </div>
         </section>
 
@@ -281,7 +296,7 @@
                         <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
                     </div>
                     <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
-                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos e ajuste preços localmente no navegador.</p>
+                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos e ajuste preços por porte localmente no navegador.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
@@ -373,25 +388,45 @@
                                 <div id="admin-categories-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
                             </div>
 
+                            <!-- Valores por Porte: Carro Pequeno, SUV e Caminhonete -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3.5 space-y-3">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Valor (R$) <span class="text-gray-500 normal-case">(opcional)</span></label>
-                                        <input type="number" id="service-price" step="0.01" min="0" placeholder="Ex: 350.00"
-                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="block text-xs font-semibold text-electricBlue uppercase tracking-wider">
+                                        <i class="fa-solid fa-car-side mr-1"></i> Preços por Porte (R$)
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" id="service-after-evaluation" onchange="toggleAfterEvaluationFields()"
+                                            class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
+                                        <span class="text-xs font-semibold text-autoGold">Valor após avaliação</span>
+                                    </label>
+                                </div>
+
+                                <div id="size-prices-fields-container" class="space-y-3 pt-1">
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                        <div>
+                                            <label for="service-price-small" class="block text-[11px] font-semibold text-gray-300 mb-1">Carro Pequeno</label>
+                                            <input type="number" id="service-price-small" step="0.01" min="0" placeholder="Ex: 140.00"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                        </div>
+                                        <div>
+                                            <label for="service-price-suv" class="block text-[11px] font-semibold text-gray-300 mb-1">SUV</label>
+                                            <input type="number" id="service-price-suv" step="0.01" min="0" placeholder="Ex: 170.00"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                        </div>
+                                        <div>
+                                            <label for="service-price-truck" class="block text-[11px] font-semibold text-gray-300 mb-1">Caminhonete</label>
+                                            <input type="number" id="service-price-truck" step="0.01" min="0" placeholder="Ex: 200.00"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                        </div>
                                     </div>
-                                    <div class="pt-4">
+
+                                    <div class="flex items-center justify-between pt-2 border-t border-gray-800/80">
                                         <label class="flex items-center gap-2 cursor-pointer select-none">
                                             <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
                                             <span class="text-xs text-gray-300">Exibir "A partir de"</span>
                                         </label>
                                     </div>
                                 </div>
-
-                                <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1 border-t border-gray-800/80">
-                                    <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
-                                    <span class="text-xs font-semibold text-autoGold">Valor após avaliação (oculta preço no catálogo)</span>
-                                </label>
                             </div>
 
                             <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-4 space-y-3">
@@ -468,7 +503,7 @@
                         <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
                             <div>
                                 <h3 class="text-lg font-bold text-white">Serviços Cadastrados</h3>
-                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos, observações ou preços</p>
+                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos, observações ou preços por porte</p>
                             </div>
                             <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue">
                                 0 serviços
@@ -554,10 +589,22 @@
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold"></textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDI e DDD)</label>
-                            <input type="tel" id="setting-whatsapp" placeholder="Ex: 5511999999999"
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Endereço</label>
+                            <input type="text" id="setting-address" placeholder="Ex: Rua Exemplo, 123 - Centro, Limeira - SP"
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (deixe vazio se não quiser link direto)</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Telefone / WhatsApp</label>
+                                <input type="tel" id="setting-whatsapp" placeholder="Ex: 5519999999999"
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                                <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD</p>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Instagram</label>
+                                <input type="text" id="setting-instagram" placeholder="Ex: @esteticaautomotiva"
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            </div>
                         </div>
                         <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
                             Salvar Identidade &amp; Configurações
@@ -615,6 +662,12 @@
             'Higienização Interna'
         ];
 
+        const SIZE_LABELS = {
+            small: 'Carro Pequeno',
+            suv: 'SUV',
+            truck: 'Caminhonete'
+        };
+
         let isAdminAuthenticated = false;
         let currentMode = 'client';
         let currentAdminSubmenu = 'services';
@@ -624,17 +677,23 @@
         let pendingConfirmCallback = null;
         let secretLogoTapCount = 0;
         let secretLogoTapTimer = null;
+        let selectedSizeByService = {};
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'];
         const DEFAULT_COVER_OPACITY = 45;
         const DEFAULT_CENTER_DESCRIPTION = 'Cuidado técnico em cada detalhe do seu veículo. Correção de pintura, higienização interna e proteção de alto rendimento.';
+        const DEFAULT_ADDRESS = 'Rua Exemplo, 123 - Centro, Limeira - SP';
+        const DEFAULT_PHONE_DISPLAY = '(19) 99999-9999';
+        const DEFAULT_INSTAGRAM = '@esteticaautomotiva';
 
         const defaultSettings = {
             shopName: 'ESTÉTICA AUTOMOTIVA',
             shopSlogan: 'Detalhamento & Proteção Automotiva',
             centerDescription: DEFAULT_CENTER_DESCRIPTION,
+            address: DEFAULT_ADDRESS,
             whatsapp: '',
+            instagram: DEFAULT_INSTAGRAM,
             logoImage: '',
             coverImage: DEFAULT_COVER_URL,
             coverOpacity: DEFAULT_COVER_OPACITY
@@ -646,7 +705,9 @@
                 title: 'Lavagem Técnica Detalhada',
                 category: 'Lavagem Técnica',
                 duration: '2h 00m',
-                price: 140.00,
+                priceSmall: 140.00,
+                priceSuv: 170.00,
+                priceTruck: 200.00,
                 startingFrom: false,
                 afterEvaluation: false,
                 promoActive: false,
@@ -660,7 +721,7 @@
                     'Pincelamento de emblemas, frisos e descontaminação leve',
                     'Finalização com selante rápido hidrofóbico'
                 ],
-                observations: ['Atendimento mediante agendamento', 'Veículos de grande porte sujeitos a consulta'],
+                observations: ['Atendimento mediante agendamento', 'Toque no porte para agendar direto'],
                 features: ['Snow Foam pH neutro', 'Limpeza de caixas de roda', 'Acabamento acetinado']
             },
             {
@@ -668,7 +729,9 @@
                 title: 'Polimento Técnico & Correção de Pintura',
                 category: 'Polimento & Correção',
                 duration: '6h 00m',
-                price: 680.00,
+                priceSmall: 680.00,
+                priceSuv: 820.00,
+                priceTruck: 980.00,
                 startingFrom: true,
                 afterEvaluation: false,
                 promoActive: false,
@@ -689,7 +752,9 @@
                 title: 'Vitrificação Cerâmica 9H',
                 category: 'Vitrificação',
                 duration: '8h 00m',
-                price: 1450.00,
+                priceSmall: 1450.00,
+                priceSuv: 1750.00,
+                priceTruck: 2100.00,
                 startingFrom: true,
                 afterEvaluation: false,
                 promoActive: false,
@@ -710,7 +775,9 @@
                 title: 'Higienização Interna & Hidratação de Couro',
                 category: 'Higienização Interna',
                 duration: '4h 00m',
-                price: 290.00,
+                priceSmall: 290.00,
+                priceSuv: 340.00,
+                priceTruck: 390.00,
                 startingFrom: false,
                 afterEvaluation: false,
                 promoActive: false,
@@ -731,6 +798,101 @@
         let services = [];
         let settings = { ...defaultSettings };
         let deferredInstallPrompt = null;
+
+        function toggleAfterEvaluationFields() {
+            const afterEvalCheckbox = document.getElementById('service-after-evaluation');
+            const sizeFieldsContainer = document.getElementById('size-prices-fields-container');
+            if (!afterEvalCheckbox || !sizeFieldsContainer) return;
+
+            const isAfterEval = Boolean(afterEvalCheckbox.checked);
+            sizeFieldsContainer.classList.toggle('hidden', isAfterEval);
+
+            if (isAfterEval) {
+                const smallInput = document.getElementById('service-price-small');
+                const suvInput = document.getElementById('service-price-suv');
+                const truckInput = document.getElementById('service-price-truck');
+                const startingFromCheckbox = document.getElementById('service-starting-from');
+
+                if (smallInput) smallInput.value = '';
+                if (suvInput) suvInput.value = '';
+                if (truckInput) truckInput.value = '';
+                if (startingFromCheckbox) startingFromCheckbox.checked = false;
+            }
+        }
+
+        function parseOptionalPrice(val) {
+            if (val === null || val === undefined) return null;
+            const str = String(val).trim();
+            if (str === '') return null;
+            const num = parseFloat(str);
+            return Number.isNaN(num) || num < 0 ? null : num;
+        }
+
+        function hasValidNumber(val) {
+            return val !== null && val !== undefined && val !== '' && !Number.isNaN(Number(val));
+        }
+
+        function getServiceSizePrices(srv) {
+            if (srv && srv.afterEvaluation) {
+                return { small: null, suv: null, truck: null };
+            }
+            const fallbackSingle = hasValidNumber(srv.price) ? Number(srv.price) : null;
+            return {
+                small: hasValidNumber(srv.priceSmall) ? Number(srv.priceSmall) : fallbackSingle,
+                suv: hasValidNumber(srv.priceSuv) ? Number(srv.priceSuv) : null,
+                truck: hasValidNumber(srv.priceTruck) ? Number(srv.priceTruck) : null
+            };
+        }
+
+        function getAvailableSizeOptions(srv) {
+            const sizes = getServiceSizePrices(srv);
+            return [
+                { key: 'small', label: SIZE_LABELS.small, price: sizes.small },
+                { key: 'suv', label: SIZE_LABELS.suv, price: sizes.suv },
+                { key: 'truck', label: SIZE_LABELS.truck, price: sizes.truck }
+            ].filter((item) => item.price !== null);
+        }
+
+        function getActiveSizeOption(srv) {
+            const available = getAvailableSizeOptions(srv);
+            if (available.length === 0) return null;
+            const chosenKey = selectedSizeByService[srv.id];
+            return available.find((opt) => opt.key === chosenKey) || available[0];
+        }
+
+        function selectSizeAndOpenBooking(serviceId, sizeKey) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) return;
+            const available = getAvailableSizeOptions(srv);
+            if (available.some((opt) => opt.key === sizeKey)) {
+                selectedSizeByService[serviceId] = sizeKey;
+                renderClientCatalog();
+            }
+            openBookingModal(serviceId);
+        }
+
+        function formatPhoneForDisplay(rawPhone) {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return DEFAULT_PHONE_DISPLAY;
+            const local = digits.startsWith('55') && digits.length >= 12 ? digits.slice(2) : digits;
+            if (local.length === 11) {
+                return `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}`;
+            }
+            if (local.length === 10) {
+                return `(${local.slice(0, 2)}) ${local.slice(2, 6)}-${local.slice(6)}`;
+            }
+            return rawPhone;
+        }
+
+        function normalizeInstagramHandle(rawInsta) {
+            const cleaned = String(rawInsta || '')
+                .trim()
+                .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+                .replace(/^@+/, '')
+                .split('/')[0]
+                .trim();
+            return cleaned || 'esteticaautomotiva';
+        }
 
         function parseMultilineItems(rawInput, allowCommaSplit = false) {
             if (Array.isArray(rawInput)) {
@@ -818,6 +980,9 @@
                     services = Array.isArray(parsedServices)
                         ? parsedServices.map((srv) => ({
                             ...srv,
+                            priceSmall: hasValidNumber(srv.priceSmall) ? Number(srv.priceSmall) : (hasValidNumber(srv.price) ? Number(srv.price) : null),
+                            priceSuv: hasValidNumber(srv.priceSuv) ? Number(srv.priceSuv) : null,
+                            priceTruck: hasValidNumber(srv.priceTruck) ? Number(srv.priceTruck) : null,
                             description: parseMultilineItems(srv.description, false),
                             observations: parseMultilineItems(srv.observations, false),
                             features: parseMultilineItems(srv.features, true)
@@ -852,6 +1017,8 @@
                         centerDescription: (typeof parsedSettings.centerDescription === 'string' && parsedSettings.centerDescription.trim())
                             ? parsedSettings.centerDescription
                             : DEFAULT_CENTER_DESCRIPTION,
+                        address: typeof parsedSettings.address === 'string' ? parsedSettings.address : DEFAULT_ADDRESS,
+                        instagram: typeof parsedSettings.instagram === 'string' ? parsedSettings.instagram : DEFAULT_INSTAGRAM,
                         coverOpacity: Number.isFinite(parsedOpacity) ? Math.min(100, Math.max(10, parsedOpacity)) : DEFAULT_COVER_OPACITY
                     };
                 } else {
@@ -1280,6 +1447,7 @@
                 renderAdminServicesList();
                 renderAdminPromotionsList();
                 applyShopSettingsToUI();
+                toggleAfterEvaluationFields();
             } else {
                 adminView.classList.add('hidden');
                 clientView.classList.remove('hidden');
@@ -1462,10 +1630,22 @@
             const title = document.getElementById('service-title').value.trim();
             const category = document.getElementById('service-category').value;
             const duration = document.getElementById('service-duration').value.trim();
-            const rawPrice = document.getElementById('service-price').value.trim();
-            const parsedPrice = rawPrice === '' ? null : parseFloat(rawPrice);
-            const startingFrom = document.getElementById('service-starting-from').checked;
             const afterEvaluation = document.getElementById('service-after-evaluation').checked;
+
+            const rawSmall = afterEvaluation ? '' : document.getElementById('service-price-small').value.trim();
+            const rawSuv = afterEvaluation ? '' : document.getElementById('service-price-suv').value.trim();
+            const rawTruck = afterEvaluation ? '' : document.getElementById('service-price-truck').value.trim();
+
+            const priceSmall = afterEvaluation ? null : parseOptionalPrice(rawSmall);
+            const priceSuv = afterEvaluation ? null : parseOptionalPrice(rawSuv);
+            const priceTruck = afterEvaluation ? null : parseOptionalPrice(rawTruck);
+
+            if (!afterEvaluation && ((rawSmall !== '' && priceSmall === null) || (rawSuv !== '' && priceSuv === null) || (rawTruck !== '' && priceTruck === null))) {
+                showToast('Informe valores válidos em reais (0 ou maior) nos portes.', 'error');
+                return;
+            }
+
+            const startingFrom = afterEvaluation ? false : document.getElementById('service-starting-from').checked;
             const description = parseMultilineItems(document.getElementById('service-description').value, false);
             const observations = parseMultilineItems(document.getElementById('service-observations').value, false);
             const features = parseMultilineItems(document.getElementById('service-features').value, true);
@@ -1482,10 +1662,7 @@
                 return;
             }
 
-            if (rawPrice !== '' && (Number.isNaN(parsedPrice) || parsedPrice < 0)) {
-                showToast('Informe um valor válido em reais ou deixe em branco.', 'error');
-                return;
-            }
+            const primaryPrice = afterEvaluation ? null : (priceSmall !== null ? priceSmall : (priceSuv !== null ? priceSuv : priceTruck));
 
             if (idField) {
                 const index = services.findIndex((s) => s.id === idField);
@@ -1495,7 +1672,10 @@
                         title,
                         category,
                         duration,
-                        price: parsedPrice,
+                        price: primaryPrice,
+                        priceSmall,
+                        priceSuv,
+                        priceTruck,
                         startingFrom,
                         afterEvaluation,
                         image: currentUploadedBase64,
@@ -1513,9 +1693,15 @@
                     title,
                     category,
                     duration,
-                    price: parsedPrice,
+                    price: primaryPrice,
+                    priceSmall,
+                    priceSuv,
+                    priceTruck,
                     startingFrom,
                     afterEvaluation,
+                    promoActive: false,
+                    promoPrice: null,
+                    promoBadge: 'Oferta Especial',
                     image: currentUploadedBase64,
                     description,
                     observations,
@@ -1581,8 +1767,13 @@
             }
 
             listContainer.innerHTML = services.map((srv) => {
-                const hasBasePrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-                const basePriceLabel = hasBasePrice ? formatCurrency(srv.price) : (srv.afterEvaluation ? 'Valor após avaliação' : 'Sem valor fixo');
+                const sizes = getServiceSizePrices(srv);
+                const priceParts = [];
+                if (sizes.small !== null) priceParts.push(`Peq: ${formatCurrency(sizes.small)}`);
+                if (sizes.suv !== null) priceParts.push(`SUV: ${formatCurrency(sizes.suv)}`);
+                if (sizes.truck !== null) priceParts.push(`Cam: ${formatCurrency(sizes.truck)}`);
+                const basePriceLabel = priceParts.length > 0 ? priceParts.join(' • ') : (srv.afterEvaluation ? 'Valor após avaliação' : 'Sem valor fixo');
+
                 const promoPriceVal = (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? srv.promoPrice : '';
                 const badgeVal = srv.promoBadge || 'Oferta Especial';
 
@@ -1600,7 +1791,7 @@
                                         ${srv.promoActive ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/20 border border-autoGold/50 text-autoGold text-[11px] font-bold">Em Promoção</span>` : ''}
                                     </div>
                                     <p class="text-xs text-gray-400">
-                                        ${escapeHtml(srv.category)} • Valor atual: <strong class="text-gray-200">${basePriceLabel}</strong>
+                                        ${escapeHtml(srv.category)} • <strong class="text-gray-200">${basePriceLabel}</strong>
                                     </p>
                                 </div>
                             </div>
@@ -1641,14 +1832,23 @@
             const service = services.find((s) => s.id === serviceId);
             if (!service) return;
 
+            const isAfterEval = Boolean(service.afterEvaluation);
+            const sizes = getServiceSizePrices(service);
+
             document.getElementById('service-id').value = service.id;
             document.getElementById('service-title').value = service.title;
             renderCategorySelectOptions(service.category);
             syncEditCategoryNameInput();
             document.getElementById('service-duration').value = service.duration;
-            document.getElementById('service-price').value = (service.price !== null && service.price !== undefined && service.price !== '') ? service.price : '';
-            document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
-            document.getElementById('service-after-evaluation').checked = Boolean(service.afterEvaluation);
+            document.getElementById('service-after-evaluation').checked = isAfterEval;
+            toggleAfterEvaluationFields();
+
+            if (!isAfterEval) {
+                document.getElementById('service-price-small').value = sizes.small !== null ? sizes.small : '';
+                document.getElementById('service-price-suv').value = sizes.suv !== null ? sizes.suv : '';
+                document.getElementById('service-price-truck').value = sizes.truck !== null ? sizes.truck : '';
+                document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
+            }
 
             const descList = parseMultilineItems(service.description, false);
             document.getElementById('service-description').value = descList.join('\n');
@@ -1682,12 +1882,15 @@
         function resetServiceForm() {
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
-            document.getElementById('service-price').value = '';
+            document.getElementById('service-price-small').value = '';
+            document.getElementById('service-price-suv').value = '';
+            document.getElementById('service-price-truck').value = '';
             document.getElementById('service-description').value = '';
             document.getElementById('service-observations').value = '';
             document.getElementById('service-features').value = '';
             updateAllChecklistPreviews();
             document.getElementById('service-after-evaluation').checked = false;
+            toggleAfterEvaluationFields();
             document.getElementById('service-active').checked = true;
             clearImage();
 
@@ -1715,6 +1918,7 @@
                 `Deseja realmente remover "${name}" do catálogo?`,
                 () => {
                     services = services.filter((s) => s.id !== serviceId);
+                    delete selectedSizeByService[serviceId];
                     saveServicesToStorage();
                     renderAdminServicesList();
                     renderClientCatalog();
@@ -1728,7 +1932,9 @@
             settings.shopName = document.getElementById('setting-shop-name').value.trim() || defaultSettings.shopName;
             settings.shopSlogan = document.getElementById('setting-shop-slogan').value.trim() || defaultSettings.shopSlogan;
             settings.centerDescription = document.getElementById('setting-center-description').value.trim() || DEFAULT_CENTER_DESCRIPTION;
+            settings.address = document.getElementById('setting-address').value.trim();
             settings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || '';
+            settings.instagram = document.getElementById('setting-instagram').value.trim();
             settings.coverOpacity = Math.min(100, Math.max(10, Number(document.getElementById('setting-cover-opacity').value) || DEFAULT_COVER_OPACITY));
 
             saveSettingsToStorage();
@@ -1745,6 +1951,7 @@
                     services = [...defaultServices];
                     categories = [...DEFAULT_CATEGORIES];
                     settings = { ...defaultSettings };
+                    selectedSizeByService = {};
                     activeCategory = 'Todos';
                     saveServicesToStorage();
                     saveCategoriesToStorage();
@@ -1778,6 +1985,46 @@
             setTextIfExists('hero-center-description', settings.centerDescription || DEFAULT_CENTER_DESCRIPTION);
             setTextIfExists('footer-shop-name', settings.shopName);
             document.title = `${settings.shopName} | Catálogo Digital`;
+
+            const addrText = (settings.address || '').trim();
+            const addrBadge = document.getElementById('hero-address-badge');
+            if (addrBadge) {
+                addrBadge.classList.toggle('hidden', !addrText);
+                addrBadge.classList.toggle('inline-flex', Boolean(addrText));
+            }
+            setTextIfExists('hero-address-text', addrText);
+
+            const cleanPhone = (settings.whatsapp || '').replace(/\D/g, '');
+            const phoneLink = document.getElementById('hero-phone-link');
+            if (phoneLink) {
+                if (cleanPhone) {
+                    phoneLink.classList.remove('hidden');
+                    phoneLink.classList.add('inline-flex');
+                    const phoneMsg = encodeURIComponent(`Olá! Vi o catálogo da *${settings.shopName}* e gostaria de falar com vocês.`);
+                    phoneLink.href = `https://wa.me/${cleanPhone}?text=${phoneMsg}`;
+                    setTextIfExists('hero-phone-text', formatPhoneForDisplay(settings.whatsapp));
+                } else {
+                    phoneLink.classList.add('hidden');
+                    phoneLink.classList.remove('inline-flex');
+                    phoneLink.href = '#';
+                }
+            }
+
+            const instaRaw = (settings.instagram || '').trim();
+            const instaLink = document.getElementById('hero-instagram-link');
+            if (instaLink) {
+                if (instaRaw) {
+                    const handle = normalizeInstagramHandle(instaRaw);
+                    instaLink.classList.remove('hidden');
+                    instaLink.classList.add('inline-flex');
+                    instaLink.href = `https://instagram.com/${encodeURIComponent(handle)}`;
+                    setTextIfExists('hero-instagram-text', `@${handle}`);
+                } else {
+                    instaLink.classList.add('hidden');
+                    instaLink.classList.remove('inline-flex');
+                    instaLink.href = '#';
+                }
+            }
 
             const activeCover = settings.coverImage || DEFAULT_COVER_URL;
             const heroCoverEl = document.getElementById('hero-cover-image');
@@ -1817,11 +2064,12 @@
             setValueIfExists('setting-shop-name', settings.shopName);
             setValueIfExists('setting-shop-slogan', settings.shopSlogan);
             setValueIfExists('setting-center-description', settings.centerDescription || DEFAULT_CENTER_DESCRIPTION);
+            setValueIfExists('setting-address', settings.address || '');
             setValueIfExists('setting-whatsapp', settings.whatsapp || '');
+            setValueIfExists('setting-instagram', settings.instagram || '');
 
             const headerWaBtn = document.getElementById('header-whatsapp-btn');
             if (headerWaBtn) {
-                const cleanPhone = (settings.whatsapp || '').replace(/\D/g, '');
                 if (cleanPhone) {
                     headerWaBtn.classList.remove('hidden');
                     headerWaBtn.classList.add('flex');
@@ -2080,26 +2328,53 @@
             emptyState.classList.add('hidden');
 
             grid.innerHTML = filtered.map((srv) => {
-                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-                const formattedPrice = hasValidPrice ? formatCurrency(srv.price) : '';
-                const pricePrefix = (hasValidPrice && srv.startingFrom) ? '<span class="block text-[11px] font-medium text-gray-400">A partir de</span>' : '';
+                const sizeOptions = srv.afterEvaluation ? [] : getAvailableSizeOptions(srv);
+                const activeSize = srv.afterEvaluation ? null : getActiveSizeOption(srv);
+                const hasPromoPrice = Boolean(srv.promoActive) && hasValidNumber(srv.promoPrice);
+                const prefixLabel = srv.startingFrom ? 'A partir de ' : '';
 
-                const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
-                const formattedPromoPrice = hasPromoPrice ? formatCurrency(srv.promoPrice) : '';
+                const footerSizeSelectorHtml = sizeOptions.length > 0
+                    ? `<div class="mb-3.5">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Toque no porte para agendar</span>
+                        <div class="grid grid-cols-${Math.min(3, sizeOptions.length)} gap-1.5">
+                            ${sizeOptions.map((opt) => {
+                                const isChosen = activeSize && activeSize.key === opt.key;
+                                const btnClass = isChosen
+                                    ? 'bg-electricBlue/20 border-electricBlue text-white shadow-sm'
+                                    : 'bg-darkBg/85 hover:bg-darkBg border-gray-700/80 text-gray-300';
+                                return `
+                                    <button type="button" onclick="selectSizeAndOpenBooking('${srv.id}', '${opt.key}')"
+                                        class="px-2 py-2 rounded-xl border text-left transition-all cursor-pointer ${btnClass}">
+                                        <span class="block text-[10px] font-bold ${isChosen ? 'text-electricBlue' : 'text-gray-400'} truncate">${escapeHtml(opt.label)}</span>
+                                        <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(opt.price)}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                       </div>`
+                    : '';
 
-                let priceDisplayHtml = '<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>';
+                let priceDisplayHtml = '';
+
                 if (srv.afterEvaluation) {
-                    priceDisplayHtml = `<span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>`;
+                    priceDisplayHtml = `<span class="text-sm font-bold text-autoGold">Valor após avaliação</span>`;
                 } else if (srv.promoActive && hasPromoPrice) {
                     priceDisplayHtml = `
-                        ${hasValidPrice ? `<span class="block text-xs text-gray-400 line-through">${formattedPrice}</span>` : ''}
-                        <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formattedPromoPrice}</span>
+                        <div class="space-y-0.5">
+                            ${activeSize ? `<span class="block text-[11px] text-gray-400 line-through">${prefixLabel}${formatCurrency(activeSize.price)}</span>` : ''}
+                            <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formatCurrency(srv.promoPrice)}</span>
+                        </div>
                     `;
-                } else if (hasValidPrice) {
+                } else if (activeSize) {
                     priceDisplayHtml = `
-                        ${pricePrefix}
-                        <span class="text-lg sm:text-xl font-extrabold text-white">${formattedPrice}</span>
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue">${escapeHtml(activeSize.label)}</span>
+                            ${prefixLabel ? `<span class="block text-[11px] font-medium text-gray-400">${prefixLabel}</span>` : ''}
+                            <span class="text-lg sm:text-xl font-extrabold text-white">${formatCurrency(activeSize.price)}</span>
+                        </div>
                     `;
+                } else {
+                    priceDisplayHtml = `<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>`;
                 }
 
                 const descriptionList = parseMultilineItems(srv.description, false);
@@ -2120,7 +2395,7 @@
 
                 const featuresList = parseMultilineItems(srv.features, true);
                 const featuresHtml = featuresList.length > 0
-                    ? `<div class="mb-5 border-t border-gray-800/80 pt-3.5">
+                    ? `<div class="mb-4 border-t border-gray-800/80 pt-3.5">
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1.5">Etapas Inclusas</span>
                         ${renderCheckListVertical(featuresList, 'text-emerald-400')}
                        </div>`
@@ -2173,16 +2448,19 @@
                             </div>
                         </div>
 
-                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
-                            <div>
-                                ${priceDisplayHtml}
-                            </div>
+                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-gray-800/80">
+                            ${footerSizeSelectorHtml}
+                            <div class="flex items-end justify-between gap-3">
+                                <div class="flex-1 min-w-0">
+                                    ${priceDisplayHtml}
+                                </div>
 
-                            <button type="button" onclick="openBookingModal('${srv.id}')"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
-                                <i class="fa-solid fa-calendar-check text-sm"></i>
-                                <span>Agendar</span>
-                            </button>
+                                <button type="button" onclick="openBookingModal('${srv.id}')"
+                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
+                                    <i class="fa-solid fa-calendar-check text-sm"></i>
+                                    <span>Agendar</span>
+                                </button>
+                            </div>
                         </div>
                     </article>
                 `;
@@ -2195,15 +2473,26 @@
 
             document.getElementById('booking-service-id').value = srv.id;
 
-            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+            const activeSize = srv.afterEvaluation ? null : getActiveSizeOption(srv);
+            const hasPromoPrice = Boolean(srv.promoActive) && hasValidNumber(srv.promoPrice);
+
             const priceText = srv.afterEvaluation
                 ? 'Valor após avaliação'
                 : ((srv.promoActive && hasPromoPrice)
-                    ? formatCurrency(srv.promoPrice)
-                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
+                    ? `${activeSize ? `${activeSize.label} • ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`
+                    : (activeSize
+                        ? `${activeSize.label} • ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(activeSize.price)}`
+                        : 'Sob consulta'));
 
             document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
+            document.getElementById('booking-selected-size').value = activeSize ? activeSize.key : '';
+
+            const carInput = document.getElementById('booking-client-car');
+            if (carInput) {
+                carInput.placeholder = activeSize
+                    ? `Ex: ${activeSize.label} - Modelo / Ano`
+                    : 'Ex: Modelo / Ano do veículo';
+            }
 
             const modal = document.getElementById('booking-modal');
             modal.classList.remove('hidden');
@@ -2231,34 +2520,38 @@
 
             const clientName = document.getElementById('booking-client-name').value.trim();
             const clientPhone = document.getElementById('booking-client-phone').value.trim();
-            const clientAddress = document.getElementById('booking-client-address').value.trim();
             const clientCar = document.getElementById('booking-client-car').value.trim();
 
-            if (!clientName || !clientPhone || !clientAddress || !clientCar) {
+            if (!clientName || !clientPhone || !clientCar) {
                 showToast('Preencha todos os campos obrigatórios para agendar.', 'error');
                 return;
             }
 
-            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+            const chosenKey = document.getElementById('booking-selected-size').value;
+            const available = srv.afterEvaluation ? [] : getAvailableSizeOptions(srv);
+            const chosenSize = srv.afterEvaluation ? null : (available.find((opt) => opt.key === chosenKey) || getActiveSizeOption(srv));
+            const hasPromoPrice = Boolean(srv.promoActive) && hasValidNumber(srv.promoPrice);
+
             const priceSummary = srv.afterEvaluation
                 ? 'Valor após avaliação'
                 : ((srv.promoActive && hasPromoPrice)
-                    ? `Promocional ${formatCurrency(srv.promoPrice)}`
-                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
+                    ? `${chosenSize ? `${chosenSize.label} - ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`
+                    : (chosenSize
+                        ? `${chosenSize.label}: ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(chosenSize.price)}`
+                        : 'Sob consulta'));
 
             const cleanShopPhone = (settings.whatsapp || '').replace(/\D/g, '');
             const msgLines = [
                 `Olá! Gostaria de solicitar um agendamento para *${settings.shopName}*:`,
                 ``,
                 `*Serviço:* ${srv.title}`,
+                ...(chosenSize ? [`*Porte Selecionado:* ${chosenSize.label}`] : []),
                 `*Valor:* ${priceSummary}`,
                 `*Veículo:* ${clientCar}`,
                 ``,
                 `*Dados do Cliente:*`,
                 `*Nome:* ${clientName}`,
-                `*Telefone:* ${clientPhone}`,
-                `*Local/Observação:* ${clientAddress}`
+                `*Telefone:* ${clientPhone}`
             ];
 
             const encodedMsg = encodeURIComponent(msgLines.join('\n'));
@@ -2289,10 +2582,21 @@
             }
 
             listContainer.innerHTML = services.map((srv) => {
-                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
-                const priceAdminText = hasValidPrice
-                    ? `${srv.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(srv.price)}</strong>${srv.afterEvaluation ? ' • <span class="text-autoGold">Valor após avaliação</span>' : ''}`
-                    : (srv.afterEvaluation ? '<span class="text-autoGold font-semibold">Valor após avaliação</span>' : '<span class="text-gray-400">Valor não informado</span>');
+                const sizes = getServiceSizePrices(srv);
+                const sizeLabels = [
+                    sizes.small !== null ? `Peq: <strong class="text-gray-200">${formatCurrency(sizes.small)}</strong>` : '',
+                    sizes.suv !== null ? `SUV: <strong class="text-gray-200">${formatCurrency(sizes.suv)}</strong>` : '',
+                    sizes.truck !== null ? `Cam: <strong class="text-gray-200">${formatCurrency(sizes.truck)}</strong>` : ''
+                ].filter(Boolean);
+
+                let priceAdminText = '';
+                if (srv.afterEvaluation) {
+                    priceAdminText = '<span class="text-autoGold font-semibold">Valor após avaliação</span>';
+                } else if (sizeLabels.length > 0) {
+                    priceAdminText = `${srv.startingFrom ? 'A partir de ' : ''}${sizeLabels.join(' • ')}`;
+                } else {
+                    priceAdminText = '<span class="text-gray-400">Valor não informado</span>';
+                }
 
                 const descriptionList = parseMultilineItems(srv.description, false);
                 const adminDescHtml = descriptionList.length > 0
@@ -2389,6 +2693,7 @@
             renderCategoryFilters();
             renderAdminCategoriesList();
             updateAllChecklistPreviews();
+            toggleAfterEvaluationFields();
             renderClientCatalog();
             renderAdminServicesList();
             renderAdminPromotionsList();
