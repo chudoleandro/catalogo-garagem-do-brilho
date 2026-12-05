@@ -135,7 +135,9 @@
 
             <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
                 <input type="hidden" id="booking-service-id">
-                <input type="hidden" id="booking-selected-size" value="small">
+                <input type="hidden" id="booking-selected-size" value="">
+                <input type="hidden" id="booking-selected-package" value="standard">
+                <input type="hidden" id="booking-include-optional" value="0">
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome Completo *</label>
@@ -150,8 +152,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? (Porte e Modelo) *</label>
-                    <input type="text" id="booking-client-car" required placeholder="Ex: Carro Pequeno - Onix 2022"
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? (Modelo / Ano) *</label>
+                    <input type="text" id="booking-client-car" required placeholder="Ex: Onix 2022"
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
@@ -306,7 +308,7 @@
                         <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
                     </div>
                     <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
-                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos e ajuste preços por porte localmente no navegador.</p>
+                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos e ajuste preços por porte ou pacotes localmente no navegador.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
@@ -355,7 +357,7 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome do Serviço *</label>
-                                <input type="text" id="service-title" required placeholder="Ex: Vitrificação Cerâmica 9H"
+                                <input type="text" id="service-title" required placeholder="Ex: Higienização do Ar-Condicionado"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
@@ -368,7 +370,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Tempo Estimado *</label>
-                                    <input type="text" id="service-duration" required placeholder="Ex: 3h 30m"
+                                    <input type="text" id="service-duration" required placeholder="Ex: 1h 30m"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                 </div>
                             </div>
@@ -388,7 +390,7 @@
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
                                 <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Gerenciar Categorias</label>
                                 <div class="flex gap-2">
-                                    <input type="text" id="new-category-input" placeholder="Ex: Coating de Rodas"
+                                    <input type="text" id="new-category-input" placeholder="Ex: Climatização & Ozônio"
                                         class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricBlue">
                                     <button type="button" onclick="handleAddCategory()"
                                         class="px-3.5 py-2 rounded-xl bg-electricBlue/15 hover:bg-electricBlue/25 border border-electricBlue/40 text-electricBlue text-xs font-bold transition-colors shrink-0">
@@ -398,19 +400,34 @@
                                 <div id="admin-categories-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
                             </div>
 
-                            <!-- Valores por Porte: Carro Pequeno, SUV e Caminhonete -->
+                            <!-- Tipo de Precificação: Preços por Porte | Pacotes (Padrão, Opcional e Completo) | Valor após avaliação -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3.5 space-y-3">
-                                <div class="flex items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
                                     <label class="block text-xs font-semibold text-electricBlue uppercase tracking-wider">
-                                        <i class="fa-solid fa-car-side mr-1"></i> Preços por Porte (R$)
+                                        <i class="fa-solid fa-layer-group mr-1"></i> Precificação / Opcionais
                                     </label>
                                     <label class="flex items-center gap-2 cursor-pointer select-none">
-                                        <input type="checkbox" id="service-after-evaluation" onchange="toggleAfterEvaluationFields()"
+                                        <input type="checkbox" id="service-after-evaluation" onchange="handlePricingModeToggle('evaluation')"
                                             class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
                                         <span class="text-xs font-semibold text-autoGold">Valor após avaliação</span>
                                     </label>
                                 </div>
 
+                                <!-- Abas / Seletor de Modo: Preços por Porte vs Pacotes (Padrão, Opcional e Completo) -->
+                                <div id="pricing-mode-tabs" class="grid grid-cols-2 gap-2 pt-0.5">
+                                    <button type="button" id="pricing-mode-btn-sizes" onclick="setPricingMode('sizes')"
+                                        class="py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-electricBlue/15 border-electricBlue text-electricBlue">
+                                        <i class="fa-solid fa-car-side"></i>
+                                        <span>Preços por Porte</span>
+                                    </button>
+                                    <button type="button" id="pricing-mode-btn-packages" onclick="setPricingMode('packages')"
+                                        class="py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-cardBg border-gray-700 text-gray-300 hover:text-white">
+                                        <i class="fa-solid fa-boxes-stacked"></i>
+                                        <span>Pacotes + Opcional</span>
+                                    </button>
+                                </div>
+
+                                <!-- Modo 1: Preços por Porte -->
                                 <div id="size-prices-fields-container" class="space-y-3 pt-1">
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                         <div>
@@ -437,6 +454,110 @@
                                         </label>
                                     </div>
                                 </div>
+
+                                <!-- Modo 2: Pacote Padrão, Opcional (ex: Ozônio) e Pacote Completo -->
+                                <div id="packages-fields-container" class="hidden space-y-3 pt-1">
+                                    <!-- 1. Pacote Padrão -->
+                                    <div class="bg-cardBg/90 border border-electricBlue/35 rounded-xl p-3 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold text-electricBlue uppercase tracking-wider">
+                                                <i class="fa-solid fa-box mr-1"></i> Pacote Padrão
+                                            </span>
+                                            <span class="text-[10px] text-gray-400">Base</span>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-standard-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">Descrição / O que está incluso no Pacote Padrão</label>
+                                            <textarea id="pkg-standard-desc" rows="2" placeholder="Ex: Substituição do filtro de cabine&#10;Limpeza do alojamento do filtro&#10;Aplicação de produto higienizador específico&#10;Higienização por nebulização"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors resize-y"></textarea>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-standard-single" class="block text-[10px] font-bold text-electricBlue uppercase mb-1">Valor Único (R$) <span class="text-gray-400 font-normal normal-case">(opcional — se usar valor único, não precisa preencher os portes)</span></label>
+                                            <input type="number" id="pkg-standard-single" step="0.01" min="0" placeholder="Ex: 120.00"
+                                                class="w-full bg-darkBg border border-electricBlue/40 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-electricBlue">
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            <div>
+                                                <label for="pkg-standard-small" class="block text-[10px] font-semibold text-gray-300 mb-1">Carro Pequeno (R$)</label>
+                                                <input type="number" id="pkg-standard-small" step="0.01" min="0" placeholder="Ex: 120.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-electricBlue">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-standard-suv" class="block text-[10px] font-semibold text-gray-300 mb-1">SUV (R$)</label>
+                                                <input type="number" id="pkg-standard-suv" step="0.01" min="0" placeholder="Ex: 140.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-electricBlue">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-standard-truck" class="block text-[10px] font-semibold text-gray-300 mb-1">Caminhonete (R$)</label>
+                                                <input type="number" id="pkg-standard-truck" step="0.01" min="0" placeholder="Ex: 160.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-electricBlue">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 2. Opcional / Adicional (ex: Tratamento Complementar com Ozônio) -->
+                                    <div class="bg-cardBg/90 border border-emerald-500/40 rounded-xl p-3 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
+                                                <i class="fa-solid fa-circle-plus mr-1"></i> Opcional / Adicional
+                                            </span>
+                                            <span class="text-[10px] text-emerald-300/80 font-semibold">Ex: Ozônio</span>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            <div class="sm:col-span-2">
+                                                <label for="pkg-optional-title" class="block text-[10px] font-semibold text-gray-300 mb-1">Nome do Opcional</label>
+                                                <input type="text" id="pkg-optional-title" placeholder="Ex: Tratamento Complementar com Ozônio"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-optional-price" class="block text-[10px] font-semibold text-gray-300 mb-1">Valor Opcional (R$)</label>
+                                                <input type="number" id="pkg-optional-price" step="0.01" min="0" placeholder="Ex: 60.00"
+                                                    class="w-full bg-darkBg border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-optional-desc" class="block text-[10px] font-semibold text-gray-300 mb-1">Descrição / Benefícios do Opcional (1 por linha)</label>
+                                            <textarea id="pkg-optional-desc" rows="3" placeholder="Ex: Auxilia na redução de odores desagradáveis&#10;Contribui para a higienização do ambiente interno&#10;Auxilia na redução de microrganismos&#10;Proporciona um ambiente mais agradável no interior do veículo"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400 transition-colors resize-y"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- 3. Pacote Completo -->
+                                    <div class="bg-cardBg/90 border border-autoGold/45 rounded-xl p-3 space-y-2.5">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-xs font-extrabold text-autoGold uppercase tracking-wider">
+                                                <i class="fa-solid fa-crown mr-1"></i> Pacote Completo
+                                            </span>
+                                            <span class="text-[10px] text-autoGold/80 font-semibold">Completo</span>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-complete-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">Descrição do Pacote Completo</label>
+                                            <textarea id="pkg-complete-desc" rows="2" placeholder="Ex: Higienização completa do ar-condicionado + aplicação de ozônio"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors resize-y"></textarea>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-complete-single" class="block text-[10px] font-bold text-autoGold uppercase mb-1">Valor Único (R$) <span class="text-gray-400 font-normal normal-case">(opcional — se usar valor único, não precisa preencher os portes)</span></label>
+                                            <input type="number" id="pkg-complete-single" step="0.01" min="0" placeholder="Ex: 180.00"
+                                                class="w-full bg-darkBg border border-autoGold/40 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-autoGold">
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                            <div>
+                                                <label for="pkg-complete-small" class="block text-[10px] font-semibold text-gray-300 mb-1">Carro Pequeno (R$)</label>
+                                                <input type="number" id="pkg-complete-small" step="0.01" min="0" placeholder="Ex: 180.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-complete-suv" class="block text-[10px] font-semibold text-gray-300 mb-1">SUV (R$)</label>
+                                                <input type="number" id="pkg-complete-suv" step="0.01" min="0" placeholder="Ex: 210.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-complete-truck" class="block text-[10px] font-semibold text-gray-300 mb-1">Caminhonete (R$)</label>
+                                                <input type="number" id="pkg-complete-truck" step="0.01" min="0" placeholder="Ex: 240.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-4 space-y-3">
@@ -461,7 +582,7 @@
                                 <label for="service-description" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">
                                     <i class="fa-solid fa-align-left text-electricBlue mr-1"></i> Descrição *
                                 </label>
-                                <textarea id="service-description" required rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Espuma ativa de pH neutro&#10;Ex: Limpeza detalhada de frisos e rodas"
+                                <textarea id="service-description" required rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Mais conforto e qualidade para o ar que você respira!&#10;Ex: Um cuidado especial para manter o sistema de ventilação higienizado"
                                     class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors resize-y"></textarea>
                                 <p class="text-[11px] text-gray-400">Aperte <strong>Enter</strong> para avançar para a linha de baixo. Cada linha vira um item com check.</p>
                                 <div id="service-description-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
@@ -472,7 +593,7 @@
                                 <label for="service-observations" class="block text-xs font-semibold text-autoGold uppercase tracking-wider">
                                     <i class="fa-solid fa-list-check mr-1"></i> Observação
                                 </label>
-                                <textarea id="service-observations" rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: SUV e caminhonete têm acréscimo&#10;Ex: Agendamento com antecedência"
+                                <textarea id="service-observations" rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Atendimento mediante agendamento&#10;Ex: Troca de filtro avaliada conforme o modelo"
                                     class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors resize-y"></textarea>
                                 <p class="text-[11px] text-gray-400">Aperte <strong>Enter</strong> para avançar para a linha de baixo. Cada linha vira um item com check.</p>
                                 <div id="service-observations-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
@@ -481,9 +602,9 @@
                             <!-- Etapas Inclusas (multi-linha com lista de check) -->
                             <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2">
                                 <label for="service-features" class="block text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-                                    <i class="fa-solid fa-check-double mr-1"></i> Etapas Inclusas
+                                    <i class="fa-solid fa-check-double mr-1"></i> Etapas Inclusas / O Que Está Incluso
                                 </label>
-                                <textarea id="service-features" rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Lavagem Snow Foam&#10;Ex: Descontaminação da pintura&#10;Ex: Aplicação de selante UV"
+                                <textarea id="service-features" rows="3" oninput="updateAllChecklistPreviews()" placeholder="Pressione Enter para ir para a linha de baixo...&#10;Ex: Substituição do filtro de cabine&#10;Ex: Limpeza do alojamento do filtro&#10;Ex: Aplicação de produto higienizador específico&#10;Ex: Higienização por nebulização"
                                     class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400 transition-colors resize-y"></textarea>
                                 <p class="text-[11px] text-gray-400">Aperte <strong>Enter</strong> para avançar para a linha de baixo. Cada etapa aparece com check.</p>
                                 <div id="service-features-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
@@ -678,6 +799,11 @@
             truck: 'Caminhonete'
         };
 
+        const PACKAGE_LABELS = {
+            standard: 'Pacote Padrão',
+            complete: 'Pacote Completo'
+        };
+
         let isAdminAuthenticated = false;
         let currentMode = 'client';
         let currentAdminSubmenu = 'services';
@@ -688,7 +814,10 @@
         let secretLogoTapCount = 0;
         let secretLogoTapTimer = null;
         let selectedSizeByService = {};
+        let selectedPackageByService = {};
+        let includeOptionalByService = {};
         let draggedServiceId = null;
+        let currentFormPricingMode = 'sizes'; // 'sizes' | 'packages'
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'];
@@ -712,15 +841,78 @@
 
         const defaultServices = [
             {
+                id: 'srv-ar-condicionado',
+                title: 'Higienização do Ar-Condicionado',
+                category: 'Higienização Interna',
+                duration: '1h 30m',
+                pricingType: 'packages',
+                priceSmall: null,
+                priceSuv: null,
+                priceTruck: null,
+                startingFrom: false,
+                afterEvaluation: false,
+                packages: {
+                    standard: {
+                        description: [
+                            'Substituição do filtro de cabine',
+                            'Limpeza do alojamento do filtro',
+                            'Aplicação de produto higienizador específico',
+                            'Higienização por nebulização'
+                        ],
+                        singlePrice: 120.00,
+                        priceSmall: null,
+                        priceSuv: null,
+                        priceTruck: null
+                    },
+                    optional: {
+                        title: 'Tratamento Complementar com Ozônio',
+                        price: 60.00,
+                        description: [
+                            'Auxilia na redução de odores desagradáveis',
+                            'Contribui para a higienização do ambiente interno',
+                            'Auxilia na redução de microrganismos',
+                            'Proporciona um ambiente mais agradável no interior do veículo'
+                        ]
+                    },
+                    complete: {
+                        description: [
+                            'Higienização completa do ar-condicionado + aplicação de ozônio'
+                        ],
+                        singlePrice: 180.00,
+                        priceSmall: null,
+                        priceSuv: null,
+                        priceTruck: null
+                    }
+                },
+                promoActive: false,
+                promoPrice: null,
+                promoBadge: 'Oferta Especial',
+                featured: true,
+                active: true,
+                image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
+                description: [
+                    'Mais conforto e qualidade para o ar que você respira!',
+                    'Um cuidado especial para manter o sistema de ventilação higienizado e o ambiente interno mais agradável.'
+                ],
+                observations: ['Atendimento mediante agendamento'],
+                features: []
+            },
+            {
                 id: 'srv-1',
                 title: 'Lavagem Técnica Detalhada',
                 category: 'Lavagem Técnica',
                 duration: '2h 00m',
+                pricingType: 'sizes',
                 priceSmall: 140.00,
                 priceSuv: 170.00,
                 priceTruck: 200.00,
                 startingFrom: false,
                 afterEvaluation: false,
+                packages: {
+                    standard: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null },
+                    optional: { title: '', price: null, description: [] },
+                    complete: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null }
+                },
                 promoActive: false,
                 promoPrice: null,
                 promoBadge: 'Oferta Especial',
@@ -740,11 +932,17 @@
                 title: 'Polimento Técnico & Correção de Pintura',
                 category: 'Polimento & Correção',
                 duration: '6h 00m',
+                pricingType: 'sizes',
                 priceSmall: 680.00,
                 priceSuv: 820.00,
                 priceTruck: 980.00,
                 startingFrom: true,
                 afterEvaluation: false,
+                packages: {
+                    standard: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null },
+                    optional: { title: '', price: null, description: [] },
+                    complete: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null }
+                },
                 promoActive: false,
                 promoPrice: null,
                 promoBadge: 'Promoção do Mês',
@@ -763,11 +961,17 @@
                 title: 'Vitrificação Cerâmica 9H',
                 category: 'Vitrificação',
                 duration: '8h 00m',
+                pricingType: 'sizes',
                 priceSmall: 1450.00,
                 priceSuv: 1750.00,
                 priceTruck: 2100.00,
                 startingFrom: true,
                 afterEvaluation: false,
+                packages: {
+                    standard: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null },
+                    optional: { title: '', price: null, description: [] },
+                    complete: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null }
+                },
                 promoActive: false,
                 promoPrice: null,
                 promoBadge: 'Condição Especial',
@@ -780,29 +984,6 @@
                 ],
                 observations: ['Inclui preparação técnica da pintura', 'Evitar lavagens nos primeiros 7 dias após aplicação'],
                 features: ['Proteção cerâmica prolongada', 'Repelência à água e sujeira', 'Brilho intenso']
-            },
-            {
-                id: 'srv-4',
-                title: 'Higienização Interna & Hidratação de Couro',
-                category: 'Higienização Interna',
-                duration: '4h 00m',
-                priceSmall: 290.00,
-                priceSuv: 340.00,
-                priceTruck: 390.00,
-                startingFrom: false,
-                afterEvaluation: false,
-                promoActive: false,
-                promoPrice: null,
-                promoBadge: 'Oferta Especial',
-                featured: false,
-                active: true,
-                image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
-                description: [
-                    'Limpeza profunda de bancos, teto, carpetes e dutos com extratora',
-                    'Eliminação de odores com condicionador matte'
-                ],
-                observations: ['Tempo de secagem pode variar conforme o clima', 'Manchas antigas passam por avaliação prévia'],
-                features: ['Extração e sanitização interna', 'Hidratação de bancos em couro', 'Acabamento fosco original']
             }
         ];
 
@@ -892,25 +1073,66 @@
             });
         }
 
-        function toggleAfterEvaluationFields() {
+        function updatePricingModeVisuals() {
             const afterEvalCheckbox = document.getElementById('service-after-evaluation');
             const sizeFieldsContainer = document.getElementById('size-prices-fields-container');
-            if (!afterEvalCheckbox || !sizeFieldsContainer) return;
+            const packagesFieldsContainer = document.getElementById('packages-fields-container');
+            const modeTabsContainer = document.getElementById('pricing-mode-tabs');
+            const btnSizes = document.getElementById('pricing-mode-btn-sizes');
+            const btnPackages = document.getElementById('pricing-mode-btn-packages');
 
-            const isAfterEval = Boolean(afterEvalCheckbox.checked);
-            sizeFieldsContainer.classList.toggle('hidden', isAfterEval);
+            const isAfterEval = Boolean(afterEvalCheckbox && afterEvalCheckbox.checked);
 
-            if (isAfterEval) {
-                const smallInput = document.getElementById('service-price-small');
-                const suvInput = document.getElementById('service-price-suv');
-                const truckInput = document.getElementById('service-price-truck');
-                const startingFromCheckbox = document.getElementById('service-starting-from');
-
-                if (smallInput) smallInput.value = '';
-                if (suvInput) suvInput.value = '';
-                if (truckInput) truckInput.value = '';
-                if (startingFromCheckbox) startingFromCheckbox.checked = false;
+            if (modeTabsContainer) {
+                modeTabsContainer.classList.toggle('opacity-40', isAfterEval);
+                modeTabsContainer.classList.toggle('pointer-events-none', isAfterEval);
             }
+
+            if (btnSizes) {
+                btnSizes.className = currentFormPricingMode === 'sizes'
+                    ? 'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-electricBlue/15 border-electricBlue text-electricBlue'
+                    : 'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-cardBg border-gray-700 text-gray-300 hover:text-white';
+            }
+
+            if (btnPackages) {
+                btnPackages.className = currentFormPricingMode === 'packages'
+                    ? 'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-autoGold/15 border-autoGold text-autoGold'
+                    : 'py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-cardBg border-gray-700 text-gray-300 hover:text-white';
+            }
+
+            if (sizeFieldsContainer) {
+                sizeFieldsContainer.classList.toggle('hidden', isAfterEval || currentFormPricingMode !== 'sizes');
+            }
+            if (packagesFieldsContainer) {
+                packagesFieldsContainer.classList.toggle('hidden', isAfterEval || currentFormPricingMode !== 'packages');
+            }
+        }
+
+        function setPricingMode(mode) {
+            currentFormPricingMode = mode === 'packages' ? 'packages' : 'sizes';
+            const afterEvalCheckbox = document.getElementById('service-after-evaluation');
+            if (afterEvalCheckbox && afterEvalCheckbox.checked) {
+                afterEvalCheckbox.checked = false;
+            }
+            updatePricingModeVisuals();
+        }
+
+        function handlePricingModeToggle(source) {
+            if (source === 'evaluation') {
+                const afterEvalCheckbox = document.getElementById('service-after-evaluation');
+                if (afterEvalCheckbox && afterEvalCheckbox.checked) {
+                    const smallInput = document.getElementById('service-price-small');
+                    const suvInput = document.getElementById('service-price-suv');
+                    const truckInput = document.getElementById('service-price-truck');
+                    const startingFromCheckbox = document.getElementById('service-starting-from');
+
+                    if (smallInput) smallInput.value = '';
+                    if (suvInput) suvInput.value = '';
+                    if (truckInput) truckInput.value = '';
+                    if (startingFromCheckbox) startingFromCheckbox.checked = false;
+                }
+            }
+            updatePricingModeVisuals();
         }
 
         function parseOptionalPrice(val) {
@@ -925,8 +1147,133 @@
             return val !== null && val !== undefined && val !== '' && !Number.isNaN(Number(val));
         }
 
+        function isPackageService(srv) {
+            return !srv.afterEvaluation && srv.pricingType === 'packages';
+        }
+
+        function getServicePackages(srv) {
+            const rawPkgs = (srv && srv.packages && typeof srv.packages === 'object') ? srv.packages : {};
+            const std = rawPkgs.standard || {};
+            const cmp = rawPkgs.complete || {};
+            const opt = rawPkgs.optional || {};
+
+            return {
+                standard: {
+                    key: 'standard',
+                    label: PACKAGE_LABELS.standard,
+                    description: parseMultilineItems(std.description, false),
+                    singlePrice: hasValidNumber(std.singlePrice) ? Number(std.singlePrice) : null,
+                    priceSmall: hasValidNumber(std.priceSmall) ? Number(std.priceSmall) : null,
+                    priceSuv: hasValidNumber(std.priceSuv) ? Number(std.priceSuv) : null,
+                    priceTruck: hasValidNumber(std.priceTruck) ? Number(std.priceTruck) : null
+                },
+                optional: {
+                    title: String(opt.title || '').trim(),
+                    price: hasValidNumber(opt.price) ? Number(opt.price) : null,
+                    description: parseMultilineItems(opt.description, false)
+                },
+                complete: {
+                    key: 'complete',
+                    label: PACKAGE_LABELS.complete,
+                    description: parseMultilineItems(cmp.description, false),
+                    singlePrice: hasValidNumber(cmp.singlePrice) ? Number(cmp.singlePrice) : null,
+                    priceSmall: hasValidNumber(cmp.priceSmall) ? Number(cmp.priceSmall) : null,
+                    priceSuv: hasValidNumber(cmp.priceSuv) ? Number(cmp.priceSuv) : null,
+                    priceTruck: hasValidNumber(cmp.priceTruck) ? Number(cmp.priceTruck) : null
+                }
+            };
+        }
+
+        function getPackageSizeOptions(pkgObj) {
+            if (!pkgObj) return [];
+            return [
+                { key: 'small', label: SIZE_LABELS.small, price: pkgObj.priceSmall },
+                { key: 'suv', label: SIZE_LABELS.suv, price: pkgObj.priceSuv },
+                { key: 'truck', label: SIZE_LABELS.truck, price: pkgObj.priceTruck }
+            ].filter((item) => item.price !== null);
+        }
+
+        function getActivePackageOption(srv) {
+            const pkgs = getServicePackages(srv);
+            const chosenKey = selectedPackageByService[srv.id];
+            if (chosenKey === 'complete') return pkgs.complete;
+            return pkgs.standard;
+        }
+
+        function getActivePackageSizeOption(srv, pkgObj) {
+            const options = getPackageSizeOptions(pkgObj);
+            if (options.length === 0) return null;
+            const chosenSizeKey = selectedSizeByService[srv.id];
+            return options.find((opt) => opt.key === chosenSizeKey) || options[0];
+        }
+
+        function hasOptionalAddon(pkgs) {
+            if (!pkgs || !pkgs.optional) return false;
+            return Boolean(
+                pkgs.optional.title ||
+                pkgs.optional.price !== null ||
+                (Array.isArray(pkgs.optional.description) && pkgs.optional.description.length > 0)
+            );
+        }
+
+        function getPackageCalculatedPrice(srv, pkgObj, optionalAddonObj, includeOptional) {
+            if (!pkgObj) return { amount: null, sizeLabel: '', isSingle: false };
+
+            const activeSize = getActivePackageSizeOption(srv, pkgObj);
+            let baseAmount = null;
+            let sizeLabel = '';
+            let isSingle = false;
+
+            if (activeSize) {
+                baseAmount = activeSize.price;
+                sizeLabel = activeSize.label;
+            } else if (pkgObj.singlePrice !== null) {
+                baseAmount = pkgObj.singlePrice;
+                isSingle = true;
+            }
+
+            if (baseAmount === null) {
+                return { amount: null, sizeLabel: '', isSingle: false };
+            }
+
+            const addonPrice = (includeOptional && optionalAddonObj && optionalAddonObj.price !== null)
+                ? optionalAddonObj.price
+                : 0;
+
+            return {
+                amount: baseAmount + addonPrice,
+                sizeLabel,
+                isSingle
+            };
+        }
+
+        function selectPackageOption(serviceId, pkgKey) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) return;
+            selectedPackageByService[serviceId] = pkgKey === 'complete' ? 'complete' : 'standard';
+            renderClientCatalog();
+        }
+
+        function toggleOptionalAddon(serviceId) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) return;
+            includeOptionalByService[serviceId] = !Boolean(includeOptionalByService[serviceId]);
+            renderClientCatalog();
+        }
+
+        function selectPackageAndOpenBooking(serviceId, pkgKey, sizeKey) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) return;
+            selectedPackageByService[serviceId] = pkgKey === 'complete' ? 'complete' : 'standard';
+            if (sizeKey) {
+                selectedSizeByService[serviceId] = sizeKey;
+            }
+            renderClientCatalog();
+            openBookingModal(serviceId);
+        }
+
         function getServiceSizePrices(srv) {
-            if (srv && srv.afterEvaluation) {
+            if (srv && (srv.afterEvaluation || srv.pricingType === 'packages')) {
                 return { small: null, suv: null, truck: null };
             }
             const fallbackSingle = hasValidNumber(srv.price) ? Number(srv.price) : null;
@@ -1071,15 +1418,49 @@
                 if (savedServices) {
                     const parsedServices = JSON.parse(savedServices);
                     services = Array.isArray(parsedServices)
-                        ? parsedServices.map((srv) => ({
-                            ...srv,
-                            priceSmall: hasValidNumber(srv.priceSmall) ? Number(srv.priceSmall) : (hasValidNumber(srv.price) ? Number(srv.price) : null),
-                            priceSuv: hasValidNumber(srv.priceSuv) ? Number(srv.priceSuv) : null,
-                            priceTruck: hasValidNumber(srv.priceTruck) ? Number(srv.priceTruck) : null,
-                            description: parseMultilineItems(srv.description, false),
-                            observations: parseMultilineItems(srv.observations, false),
-                            features: parseMultilineItems(srv.features, true)
-                        }))
+                        ? parsedServices.map((srv) => {
+                            const isAfterEval = Boolean(srv.afterEvaluation);
+                            const pricingType = isAfterEval
+                                ? 'evaluation'
+                                : (srv.pricingType === 'packages' ? 'packages' : 'sizes');
+                            const rawPkgs = (srv.packages && typeof srv.packages === 'object') ? srv.packages : {};
+                            const std = rawPkgs.standard || {};
+                            const cmp = rawPkgs.complete || {};
+                            const opt = rawPkgs.optional || {};
+
+                            return {
+                                ...srv,
+                                pricingType,
+                                afterEvaluation: isAfterEval,
+                                priceSmall: (isAfterEval || pricingType === 'packages') ? null : (hasValidNumber(srv.priceSmall) ? Number(srv.priceSmall) : (hasValidNumber(srv.price) ? Number(srv.price) : null)),
+                                priceSuv: (isAfterEval || pricingType === 'packages') ? null : (hasValidNumber(srv.priceSuv) ? Number(srv.priceSuv) : null),
+                                priceTruck: (isAfterEval || pricingType === 'packages') ? null : (hasValidNumber(srv.priceTruck) ? Number(srv.priceTruck) : null),
+                                packages: {
+                                    standard: {
+                                        description: parseMultilineItems(std.description, false),
+                                        singlePrice: hasValidNumber(std.singlePrice) ? Number(std.singlePrice) : null,
+                                        priceSmall: hasValidNumber(std.priceSmall) ? Number(std.priceSmall) : null,
+                                        priceSuv: hasValidNumber(std.priceSuv) ? Number(std.priceSuv) : null,
+                                        priceTruck: hasValidNumber(std.priceTruck) ? Number(std.priceTruck) : null
+                                    },
+                                    optional: {
+                                        title: String(opt.title || '').trim(),
+                                        price: hasValidNumber(opt.price) ? Number(opt.price) : null,
+                                        description: parseMultilineItems(opt.description, false)
+                                    },
+                                    complete: {
+                                        description: parseMultilineItems(cmp.description, false),
+                                        singlePrice: hasValidNumber(cmp.singlePrice) ? Number(cmp.singlePrice) : null,
+                                        priceSmall: hasValidNumber(cmp.priceSmall) ? Number(cmp.priceSmall) : null,
+                                        priceSuv: hasValidNumber(cmp.priceSuv) ? Number(cmp.priceSuv) : null,
+                                        priceTruck: hasValidNumber(cmp.priceTruck) ? Number(cmp.priceTruck) : null
+                                    }
+                                },
+                                description: parseMultilineItems(srv.description, false),
+                                observations: parseMultilineItems(srv.observations, false),
+                                features: parseMultilineItems(srv.features, true)
+                            };
+                        })
                         : [...defaultServices];
                 } else {
                     services = [...defaultServices];
@@ -1540,7 +1921,7 @@
                 renderAdminServicesList();
                 renderAdminPromotionsList();
                 applyShopSettingsToUI();
-                toggleAfterEvaluationFields();
+                updatePricingModeVisuals();
             } else {
                 adminView.classList.add('hidden');
                 clientView.classList.remove('hidden');
@@ -1724,21 +2105,105 @@
             const category = document.getElementById('service-category').value;
             const duration = document.getElementById('service-duration').value.trim();
             const afterEvaluation = document.getElementById('service-after-evaluation').checked;
+            const pricingType = afterEvaluation ? 'evaluation' : currentFormPricingMode;
 
-            const rawSmall = afterEvaluation ? '' : document.getElementById('service-price-small').value.trim();
-            const rawSuv = afterEvaluation ? '' : document.getElementById('service-price-suv').value.trim();
-            const rawTruck = afterEvaluation ? '' : document.getElementById('service-price-truck').value.trim();
+            let priceSmall = null;
+            let priceSuv = null;
+            let priceTruck = null;
+            let startingFrom = false;
 
-            const priceSmall = afterEvaluation ? null : parseOptionalPrice(rawSmall);
-            const priceSuv = afterEvaluation ? null : parseOptionalPrice(rawSuv);
-            const priceTruck = afterEvaluation ? null : parseOptionalPrice(rawTruck);
+            let packagesData = {
+                standard: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null },
+                optional: { title: '', price: null, description: [] },
+                complete: { description: [], singlePrice: null, priceSmall: null, priceSuv: null, priceTruck: null }
+            };
 
-            if (!afterEvaluation && ((rawSmall !== '' && priceSmall === null) || (rawSuv !== '' && priceSuv === null) || (rawTruck !== '' && priceTruck === null))) {
-                showToast('Informe valores válidos em reais (0 ou maior) nos portes.', 'error');
-                return;
+            if (pricingType === 'sizes') {
+                const rawSmall = document.getElementById('service-price-small').value.trim();
+                const rawSuv = document.getElementById('service-price-suv').value.trim();
+                const rawTruck = document.getElementById('service-price-truck').value.trim();
+
+                priceSmall = parseOptionalPrice(rawSmall);
+                priceSuv = parseOptionalPrice(rawSuv);
+                priceTruck = parseOptionalPrice(rawTruck);
+
+                if ((rawSmall !== '' && priceSmall === null) || (rawSuv !== '' && priceSuv === null) || (rawTruck !== '' && priceTruck === null)) {
+                    showToast('Informe valores válidos em reais (0 ou maior) nos portes.', 'error');
+                    return;
+                }
+
+                startingFrom = document.getElementById('service-starting-from').checked;
+            } else if (pricingType === 'packages') {
+                const stdDescLines = parseMultilineItems(document.getElementById('pkg-standard-desc').value, false);
+                const rawStdSingle = document.getElementById('pkg-standard-single').value.trim();
+                const rawStdSmall = document.getElementById('pkg-standard-small').value.trim();
+                const rawStdSuv = document.getElementById('pkg-standard-suv').value.trim();
+                const rawStdTruck = document.getElementById('pkg-standard-truck').value.trim();
+
+                const optTitle = document.getElementById('pkg-optional-title').value.trim();
+                const rawOptPrice = document.getElementById('pkg-optional-price').value.trim();
+                const optDescLines = parseMultilineItems(document.getElementById('pkg-optional-desc').value, false);
+
+                const cmpDescLines = parseMultilineItems(document.getElementById('pkg-complete-desc').value, false);
+                const rawCmpSingle = document.getElementById('pkg-complete-single').value.trim();
+                const rawCmpSmall = document.getElementById('pkg-complete-small').value.trim();
+                const rawCmpSuv = document.getElementById('pkg-complete-suv').value.trim();
+                const rawCmpTruck = document.getElementById('pkg-complete-truck').value.trim();
+
+                const stdSingle = parseOptionalPrice(rawStdSingle);
+                const stdSmall = parseOptionalPrice(rawStdSmall);
+                const stdSuv = parseOptionalPrice(rawStdSuv);
+                const stdTruck = parseOptionalPrice(rawStdTruck);
+
+                const optPrice = parseOptionalPrice(rawOptPrice);
+
+                const cmpSingle = parseOptionalPrice(rawCmpSingle);
+                const cmpSmall = parseOptionalPrice(rawCmpSmall);
+                const cmpSuv = parseOptionalPrice(rawCmpSuv);
+                const cmpTruck = parseOptionalPrice(rawCmpTruck);
+
+                if (
+                    (rawStdSingle !== '' && stdSingle === null) ||
+                    (rawStdSmall !== '' && stdSmall === null) || (rawStdSuv !== '' && stdSuv === null) || (rawStdTruck !== '' && stdTruck === null) ||
+                    (rawOptPrice !== '' && optPrice === null) ||
+                    (rawCmpSingle !== '' && cmpSingle === null) ||
+                    (rawCmpSmall !== '' && cmpSmall === null) || (rawCmpSuv !== '' && cmpSuv === null) || (rawCmpTruck !== '' && cmpTruck === null)
+                ) {
+                    showToast('Informe valores válidos em reais (0 ou maior) nos pacotes e opcionais.', 'error');
+                    return;
+                }
+
+                const hasAnyStdPrice = stdSingle !== null || stdSmall !== null || stdSuv !== null || stdTruck !== null;
+                const hasAnyCmpPrice = cmpSingle !== null || cmpSmall !== null || cmpSuv !== null || cmpTruck !== null;
+
+                if (!hasAnyStdPrice && !hasAnyCmpPrice) {
+                    showToast('Informe o valor único ou por porte no Pacote Padrão ou Pacote Completo.', 'error');
+                    return;
+                }
+
+                packagesData = {
+                    standard: {
+                        description: stdDescLines,
+                        singlePrice: stdSingle,
+                        priceSmall: stdSmall,
+                        priceSuv: stdSuv,
+                        priceTruck: stdTruck
+                    },
+                    optional: {
+                        title: optTitle,
+                        price: optPrice,
+                        description: optDescLines
+                    },
+                    complete: {
+                        description: cmpDescLines,
+                        singlePrice: cmpSingle,
+                        priceSmall: cmpSmall,
+                        priceSuv: cmpSuv,
+                        priceTruck: cmpTruck
+                    }
+                };
             }
 
-            const startingFrom = afterEvaluation ? false : document.getElementById('service-starting-from').checked;
             const description = parseMultilineItems(document.getElementById('service-description').value, false);
             const observations = parseMultilineItems(document.getElementById('service-observations').value, false);
             const features = parseMultilineItems(document.getElementById('service-features').value, true);
@@ -1755,7 +2220,9 @@
                 return;
             }
 
-            const primaryPrice = afterEvaluation ? null : (priceSmall !== null ? priceSmall : (priceSuv !== null ? priceSuv : priceTruck));
+            const primaryPrice = pricingType === 'sizes'
+                ? (priceSmall !== null ? priceSmall : (priceSuv !== null ? priceSuv : priceTruck))
+                : null;
 
             if (idField) {
                 const index = services.findIndex((s) => s.id === idField);
@@ -1765,12 +2232,14 @@
                         title,
                         category,
                         duration,
+                        pricingType,
                         price: primaryPrice,
                         priceSmall,
                         priceSuv,
                         priceTruck,
                         startingFrom,
-                        afterEvaluation,
+                        afterEvaluation: pricingType === 'evaluation',
+                        packages: packagesData,
                         image: currentUploadedBase64,
                         description,
                         observations,
@@ -1786,12 +2255,14 @@
                     title,
                     category,
                     duration,
+                    pricingType,
                     price: primaryPrice,
                     priceSmall,
                     priceSuv,
                     priceTruck,
                     startingFrom,
-                    afterEvaluation,
+                    afterEvaluation: pricingType === 'evaluation',
+                    packages: packagesData,
                     promoActive: false,
                     promoPrice: null,
                     promoBadge: 'Oferta Especial',
@@ -1860,12 +2331,36 @@
             }
 
             listContainer.innerHTML = services.map((srv) => {
-                const sizes = getServiceSizePrices(srv);
-                const priceParts = [];
-                if (sizes.small !== null) priceParts.push(`Peq: ${formatCurrency(sizes.small)}`);
-                if (sizes.suv !== null) priceParts.push(`SUV: ${formatCurrency(sizes.suv)}`);
-                if (sizes.truck !== null) priceParts.push(`Cam: ${formatCurrency(sizes.truck)}`);
-                const basePriceLabel = priceParts.length > 0 ? priceParts.join(' • ') : (srv.afterEvaluation ? 'Valor após avaliação' : 'Sem valor fixo');
+                let basePriceLabel = 'Sem valor fixo';
+                if (srv.afterEvaluation) {
+                    basePriceLabel = 'Valor após avaliação';
+                } else if (isPackageService(srv)) {
+                    const pkgs = getServicePackages(srv);
+                    const parts = [];
+                    if (pkgs.standard.singlePrice !== null) {
+                        parts.push(`Padrão: ${formatCurrency(pkgs.standard.singlePrice)}`);
+                    } else {
+                        const stdOpts = getPackageSizeOptions(pkgs.standard);
+                        if (stdOpts.length > 0) parts.push(`Padrão (${stdOpts.map((o) => `${o.label.split(' ')[0]}: ${formatCurrency(o.price)}`).join(', ')})`);
+                    }
+                    if (pkgs.optional.price !== null) {
+                        parts.push(`${pkgs.optional.title || 'Opcional'}: +${formatCurrency(pkgs.optional.price)}`);
+                    }
+                    if (pkgs.complete.singlePrice !== null) {
+                        parts.push(`Completo: ${formatCurrency(pkgs.complete.singlePrice)}`);
+                    } else {
+                        const cmpOpts = getPackageSizeOptions(pkgs.complete);
+                        if (cmpOpts.length > 0) parts.push(`Completo (${cmpOpts.map((o) => `${o.label.split(' ')[0]}: ${formatCurrency(o.price)}`).join(', ')})`);
+                    }
+                    basePriceLabel = parts.length > 0 ? parts.join(' • ') : 'Pacotes Padrão / Completo';
+                } else {
+                    const sizes = getServiceSizePrices(srv);
+                    const priceParts = [];
+                    if (sizes.small !== null) priceParts.push(`Peq: ${formatCurrency(sizes.small)}`);
+                    if (sizes.suv !== null) priceParts.push(`SUV: ${formatCurrency(sizes.suv)}`);
+                    if (sizes.truck !== null) priceParts.push(`Cam: ${formatCurrency(sizes.truck)}`);
+                    basePriceLabel = priceParts.length > 0 ? priceParts.join(' • ') : 'Sem valor fixo';
+                }
 
                 const promoPriceVal = (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? srv.promoPrice : '';
                 const badgeVal = srv.promoBadge || 'Oferta Especial';
@@ -1926,7 +2421,11 @@
             if (!service) return;
 
             const isAfterEval = Boolean(service.afterEvaluation);
+            const isPkg = !isAfterEval && service.pricingType === 'packages';
+            currentFormPricingMode = isPkg ? 'packages' : 'sizes';
+
             const sizes = getServiceSizePrices(service);
+            const pkgs = getServicePackages(service);
 
             document.getElementById('service-id').value = service.id;
             document.getElementById('service-title').value = service.title;
@@ -1934,14 +2433,29 @@
             syncEditCategoryNameInput();
             document.getElementById('service-duration').value = service.duration;
             document.getElementById('service-after-evaluation').checked = isAfterEval;
-            toggleAfterEvaluationFields();
 
-            if (!isAfterEval) {
-                document.getElementById('service-price-small').value = sizes.small !== null ? sizes.small : '';
-                document.getElementById('service-price-suv').value = sizes.suv !== null ? sizes.suv : '';
-                document.getElementById('service-price-truck').value = sizes.truck !== null ? sizes.truck : '';
-                document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
-            }
+            document.getElementById('service-price-small').value = (!isAfterEval && !isPkg && sizes.small !== null) ? sizes.small : '';
+            document.getElementById('service-price-suv').value = (!isAfterEval && !isPkg && sizes.suv !== null) ? sizes.suv : '';
+            document.getElementById('service-price-truck').value = (!isAfterEval && !isPkg && sizes.truck !== null) ? sizes.truck : '';
+            document.getElementById('service-starting-from').checked = (!isAfterEval && !isPkg) ? Boolean(service.startingFrom) : false;
+
+            document.getElementById('pkg-standard-desc').value = pkgs.standard.description.join('\n');
+            document.getElementById('pkg-standard-single').value = pkgs.standard.singlePrice !== null ? pkgs.standard.singlePrice : '';
+            document.getElementById('pkg-standard-small').value = pkgs.standard.priceSmall !== null ? pkgs.standard.priceSmall : '';
+            document.getElementById('pkg-standard-suv').value = pkgs.standard.priceSuv !== null ? pkgs.standard.priceSuv : '';
+            document.getElementById('pkg-standard-truck').value = pkgs.standard.priceTruck !== null ? pkgs.standard.priceTruck : '';
+
+            document.getElementById('pkg-optional-title').value = pkgs.optional.title || '';
+            document.getElementById('pkg-optional-price').value = pkgs.optional.price !== null ? pkgs.optional.price : '';
+            document.getElementById('pkg-optional-desc').value = pkgs.optional.description.join('\n');
+
+            document.getElementById('pkg-complete-desc').value = pkgs.complete.description.join('\n');
+            document.getElementById('pkg-complete-single').value = pkgs.complete.singlePrice !== null ? pkgs.complete.singlePrice : '';
+            document.getElementById('pkg-complete-small').value = pkgs.complete.priceSmall !== null ? pkgs.complete.priceSmall : '';
+            document.getElementById('pkg-complete-suv').value = pkgs.complete.priceSuv !== null ? pkgs.complete.priceSuv : '';
+            document.getElementById('pkg-complete-truck').value = pkgs.complete.priceTruck !== null ? pkgs.complete.priceTruck : '';
+
+            updatePricingModeVisuals();
 
             const descList = parseMultilineItems(service.description, false);
             document.getElementById('service-description').value = descList.join('\n');
@@ -1978,12 +2492,26 @@
             document.getElementById('service-price-small').value = '';
             document.getElementById('service-price-suv').value = '';
             document.getElementById('service-price-truck').value = '';
+            document.getElementById('pkg-standard-desc').value = '';
+            document.getElementById('pkg-standard-single').value = '';
+            document.getElementById('pkg-standard-small').value = '';
+            document.getElementById('pkg-standard-suv').value = '';
+            document.getElementById('pkg-standard-truck').value = '';
+            document.getElementById('pkg-optional-title').value = '';
+            document.getElementById('pkg-optional-price').value = '';
+            document.getElementById('pkg-optional-desc').value = '';
+            document.getElementById('pkg-complete-desc').value = '';
+            document.getElementById('pkg-complete-single').value = '';
+            document.getElementById('pkg-complete-small').value = '';
+            document.getElementById('pkg-complete-suv').value = '';
+            document.getElementById('pkg-complete-truck').value = '';
             document.getElementById('service-description').value = '';
             document.getElementById('service-observations').value = '';
             document.getElementById('service-features').value = '';
             updateAllChecklistPreviews();
+            currentFormPricingMode = 'sizes';
             document.getElementById('service-after-evaluation').checked = false;
-            toggleAfterEvaluationFields();
+            updatePricingModeVisuals();
             document.getElementById('service-active').checked = true;
             clearImage();
 
@@ -2012,6 +2540,8 @@
                 () => {
                     services = services.filter((s) => s.id !== serviceId);
                     delete selectedSizeByService[serviceId];
+                    delete selectedPackageByService[serviceId];
+                    delete includeOptionalByService[serviceId];
                     saveServicesToStorage();
                     renderAdminServicesList();
                     renderClientCatalog();
@@ -2045,6 +2575,8 @@
                     categories = [...DEFAULT_CATEGORIES];
                     settings = { ...defaultSettings };
                     selectedSizeByService = {};
+                    selectedPackageByService = {};
+                    includeOptionalByService = {};
                     activeCategory = 'Todos';
                     saveServicesToStorage();
                     saveCategoriesToStorage();
@@ -2421,54 +2953,8 @@
             emptyState.classList.add('hidden');
 
             grid.innerHTML = filtered.map((srv) => {
-                const sizeOptions = srv.afterEvaluation ? [] : getAvailableSizeOptions(srv);
-                const activeSize = srv.afterEvaluation ? null : getActiveSizeOption(srv);
                 const hasPromoPrice = Boolean(srv.promoActive) && hasValidNumber(srv.promoPrice);
                 const prefixLabel = srv.startingFrom ? 'A partir de ' : '';
-
-                const footerSizeSelectorHtml = sizeOptions.length > 0
-                    ? `<div class="mb-3.5">
-                        <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Toque no porte para agendar</span>
-                        <div class="grid grid-cols-${Math.min(3, sizeOptions.length)} gap-1.5">
-                            ${sizeOptions.map((opt) => {
-                                const isChosen = activeSize && activeSize.key === opt.key;
-                                const btnClass = isChosen
-                                    ? 'bg-electricBlue/20 border-electricBlue text-white shadow-sm'
-                                    : 'bg-darkBg/85 hover:bg-darkBg border-gray-700/80 text-gray-300';
-                                return `
-                                    <button type="button" onclick="selectSizeAndOpenBooking('${srv.id}', '${opt.key}')"
-                                        class="px-2 py-2 rounded-xl border text-left transition-all cursor-pointer ${btnClass}">
-                                        <span class="block text-[10px] font-bold ${isChosen ? 'text-electricBlue' : 'text-gray-400'} truncate">${escapeHtml(opt.label)}</span>
-                                        <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(opt.price)}</span>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-                       </div>`
-                    : '';
-
-                let priceDisplayHtml = '';
-
-                if (srv.afterEvaluation) {
-                    priceDisplayHtml = `<span class="text-sm font-bold text-autoGold">Valor após avaliação</span>`;
-                } else if (srv.promoActive && hasPromoPrice) {
-                    priceDisplayHtml = `
-                        <div class="space-y-0.5">
-                            ${activeSize ? `<span class="block text-[11px] text-gray-400 line-through">${prefixLabel}${formatCurrency(activeSize.price)}</span>` : ''}
-                            <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formatCurrency(srv.promoPrice)}</span>
-                        </div>
-                    `;
-                } else if (activeSize) {
-                    priceDisplayHtml = `
-                        <div>
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue">${escapeHtml(activeSize.label)}</span>
-                            ${prefixLabel ? `<span class="block text-[11px] font-medium text-gray-400">${prefixLabel}</span>` : ''}
-                            <span class="text-lg sm:text-xl font-extrabold text-white">${formatCurrency(activeSize.price)}</span>
-                        </div>
-                    `;
-                } else {
-                    priceDisplayHtml = `<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>`;
-                }
 
                 const descriptionList = parseMultilineItems(srv.description, false);
                 const descriptionHtml = descriptionList.length > 0
@@ -2477,6 +2963,198 @@
                         ${renderCheckListVertical(descriptionList, 'text-electricBlue')}
                        </div>`
                     : '';
+
+                let packagesBlockHtml = '';
+                let footerSizeSelectorHtml = '';
+                let priceDisplayHtml = '';
+
+                if (srv.afterEvaluation) {
+                    priceDisplayHtml = `<span class="text-sm font-bold text-autoGold">Valor após avaliação</span>`;
+                } else if (isPackageService(srv)) {
+                    const pkgs = getServicePackages(srv);
+                    const activePkg = getActivePackageOption(srv);
+                    const pkgSizeOptions = getPackageSizeOptions(activePkg);
+                    const includeOptional = Boolean(includeOptionalByService[srv.id]);
+                    const hasOpt = hasOptionalAddon(pkgs);
+
+                    const stdSummaryPrice = pkgs.standard.singlePrice !== null
+                        ? formatCurrency(pkgs.standard.singlePrice)
+                        : (getPackageSizeOptions(pkgs.standard).length > 0
+                            ? getPackageSizeOptions(pkgs.standard).map((o) => `${o.label.split(' ')[0]} ${formatCurrency(o.price)}`).join(' • ')
+                            : 'Sob consulta');
+
+                    const cmpSummaryPrice = pkgs.complete.singlePrice !== null
+                        ? formatCurrency(pkgs.complete.singlePrice)
+                        : (getPackageSizeOptions(pkgs.complete).length > 0
+                            ? getPackageSizeOptions(pkgs.complete).map((o) => `${o.label.split(' ')[0]} ${formatCurrency(o.price)}`).join(' • ')
+                            : 'Sob consulta');
+
+                    const stdIsActive = activePkg.key === 'standard';
+                    const cmpIsActive = activePkg.key === 'complete';
+
+                    const stdBtnClass = stdIsActive
+                        ? 'bg-electricBlue/20 border-electricBlue text-white shadow-sm'
+                        : 'bg-darkBg/80 hover:bg-darkBg border-gray-700/80 text-gray-300';
+                    const cmpBtnClass = cmpIsActive
+                        ? 'bg-autoGold/20 border-autoGold text-white shadow-sm'
+                        : 'bg-darkBg/80 hover:bg-darkBg border-gray-700/80 text-gray-300';
+
+                    const pkgDescHtml = activePkg.description.length > 0
+                        ? `<div class="mt-2.5 pt-2.5 border-t border-gray-800/80">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider ${cmpIsActive ? 'text-autoGold' : 'text-electricBlue'} mb-1">
+                                O que está incluso (${escapeHtml(activePkg.label)})
+                            </span>
+                            ${renderCheckListVertical(activePkg.description, cmpIsActive ? 'text-autoGold' : 'text-electricBlue')}
+                           </div>`
+                        : '';
+
+                    const optionalBoxHtml = hasOpt
+                        ? `<div class="mt-3 pt-3 border-t border-gray-800/80">
+                            <div class="flex items-start justify-between gap-2">
+                                <label class="flex items-start gap-2.5 cursor-pointer select-none flex-1">
+                                    <input type="checkbox" ${includeOptional ? 'checked' : ''} onchange="toggleOptionalAddon('${srv.id}')"
+                                        class="mt-0.5 w-4 h-4 rounded accent-emerald-400 bg-darkBg border-gray-600 shrink-0">
+                                    <span class="text-xs font-extrabold text-emerald-400 leading-snug">
+                                        Opcional: ${escapeHtml(pkgs.optional.title || 'Adicional')}
+                                    </span>
+                                </label>
+                                ${pkgs.optional.price !== null
+                                    ? `<span class="text-xs font-extrabold text-emerald-300 shrink-0">+ ${formatCurrency(pkgs.optional.price)}</span>`
+                                    : ''}
+                            </div>
+                            ${pkgs.optional.description.length > 0
+                                ? `<div class="mt-2 pl-6">
+                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">Benefícios</span>
+                                    ${renderCheckListVertical(pkgs.optional.description, 'text-emerald-400')}
+                                   </div>`
+                                : ''}
+                           </div>`
+                        : '';
+
+                    packagesBlockHtml = `
+                        <div class="mb-4 bg-darkBg/65 border border-gray-800 rounded-xl p-3">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold mb-2">
+                                <i class="fa-solid fa-boxes-stacked mr-1"></i> Escolha o Pacote
+                            </span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="selectPackageOption('${srv.id}', 'standard')"
+                                    class="p-2.5 rounded-xl border text-left transition-all cursor-pointer ${stdBtnClass}">
+                                    <span class="block text-xs font-extrabold ${stdIsActive ? 'text-electricBlue' : 'text-white'}">Pacote Padrão</span>
+                                    <span class="block text-[11px] text-gray-300 mt-0.5 truncate">${escapeHtml(stdSummaryPrice)}</span>
+                                </button>
+                                <button type="button" onclick="selectPackageOption('${srv.id}', 'complete')"
+                                    class="p-2.5 rounded-xl border text-left transition-all cursor-pointer ${cmpBtnClass}">
+                                    <span class="block text-xs font-extrabold ${cmpIsActive ? 'text-autoGold' : 'text-white'}">Pacote Completo</span>
+                                    <span class="block text-[11px] text-gray-300 mt-0.5 truncate">${escapeHtml(cmpSummaryPrice)}</span>
+                                </button>
+                            </div>
+                            ${pkgDescHtml}
+                            ${optionalBoxHtml}
+                        </div>
+                    `;
+
+                    const calc = getPackageCalculatedPrice(srv, activePkg, pkgs.optional, includeOptional);
+
+                    if (pkgSizeOptions.length > 0) {
+                        const activePkgSize = getActivePackageSizeOption(srv, activePkg);
+                        footerSizeSelectorHtml = `
+                            <div class="mb-3.5">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">
+                                    Toque no porte (${escapeHtml(activePkg.label)}) para agendar
+                                </span>
+                                <div class="grid grid-cols-${Math.min(3, pkgSizeOptions.length)} gap-1.5">
+                                    ${pkgSizeOptions.map((opt) => {
+                                        const isChosen = activePkgSize && activePkgSize.key === opt.key;
+                                        const shownPrice = opt.price + ((includeOptional && pkgs.optional.price !== null) ? pkgs.optional.price : 0);
+                                        const btnClass = isChosen
+                                            ? 'bg-electricBlue/20 border-electricBlue text-white shadow-sm'
+                                            : 'bg-darkBg/85 hover:bg-darkBg border-gray-700/80 text-gray-300';
+                                        return `
+                                            <button type="button" onclick="selectPackageAndOpenBooking('${srv.id}', '${activePkg.key}', '${opt.key}')"
+                                                class="px-2 py-2 rounded-xl border text-left transition-all cursor-pointer ${btnClass}">
+                                                <span class="block text-[10px] font-bold ${isChosen ? 'text-electricBlue' : 'text-gray-400'} truncate">${escapeHtml(opt.label)}</span>
+                                                <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(shownPrice)}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    const subLabelParts = [activePkg.label];
+                    if (calc.sizeLabel) subLabelParts.push(calc.sizeLabel);
+                    if (includeOptional && pkgs.optional.title) subLabelParts.push(`+ ${pkgs.optional.title}`);
+
+                    if (srv.promoActive && hasPromoPrice) {
+                        priceDisplayHtml = `
+                            <div class="space-y-0.5">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue">${escapeHtml(subLabelParts.join(' • '))}</span>
+                                ${calc.amount !== null ? `<span class="block text-[11px] text-gray-400 line-through">${formatCurrency(calc.amount)}</span>` : ''}
+                                <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formatCurrency(srv.promoPrice)}</span>
+                            </div>
+                        `;
+                    } else if (calc.amount !== null) {
+                        priceDisplayHtml = `
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider ${cmpIsActive ? 'text-autoGold' : 'text-electricBlue'}">
+                                    ${escapeHtml(subLabelParts.join(' • '))}
+                                </span>
+                                <span class="text-lg sm:text-xl font-extrabold text-white">${formatCurrency(calc.amount)}</span>
+                            </div>
+                        `;
+                    } else {
+                        priceDisplayHtml = `
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue">${escapeHtml(activePkg.label)}</span>
+                                <span class="text-xs sm:text-sm font-semibold text-gray-300">Selecione ou consulte</span>
+                            </div>
+                        `;
+                    }
+                } else {
+                    const sizeOptions = getAvailableSizeOptions(srv);
+                    const activeSize = getActiveSizeOption(srv);
+
+                    footerSizeSelectorHtml = sizeOptions.length > 0
+                        ? `<div class="mb-3.5">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Toque no porte para agendar</span>
+                            <div class="grid grid-cols-${Math.min(3, sizeOptions.length)} gap-1.5">
+                                ${sizeOptions.map((opt) => {
+                                    const isChosen = activeSize && activeSize.key === opt.key;
+                                    const btnClass = isChosen
+                                        ? 'bg-electricBlue/20 border-electricBlue text-white shadow-sm'
+                                        : 'bg-darkBg/85 hover:bg-darkBg border-gray-700/80 text-gray-300';
+                                    return `
+                                        <button type="button" onclick="selectSizeAndOpenBooking('${srv.id}', '${opt.key}')"
+                                            class="px-2 py-2 rounded-xl border text-left transition-all cursor-pointer ${btnClass}">
+                                            <span class="block text-[10px] font-bold ${isChosen ? 'text-electricBlue' : 'text-gray-400'} truncate">${escapeHtml(opt.label)}</span>
+                                            <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(opt.price)}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                           </div>`
+                        : '';
+
+                    if (srv.promoActive && hasPromoPrice) {
+                        priceDisplayHtml = `
+                            <div class="space-y-0.5">
+                                ${activeSize ? `<span class="block text-[11px] text-gray-400 line-through">${prefixLabel}${formatCurrency(activeSize.price)}</span>` : ''}
+                                <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formatCurrency(srv.promoPrice)}</span>
+                            </div>
+                        `;
+                    } else if (activeSize) {
+                        priceDisplayHtml = `
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-electricBlue">${escapeHtml(activeSize.label)}</span>
+                                ${prefixLabel ? `<span class="block text-[11px] font-medium text-gray-400">${prefixLabel}</span>` : ''}
+                                <span class="text-lg sm:text-xl font-extrabold text-white">${formatCurrency(activeSize.price)}</span>
+                            </div>
+                        `;
+                    } else {
+                        priceDisplayHtml = `<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>`;
+                    }
+                }
 
                 const observationsList = parseMultilineItems(srv.observations, false);
                 const observationsHtml = observationsList.length > 0
@@ -2536,6 +3214,7 @@
                                     ${escapeHtml(srv.title)}
                                 </h3>
                                 ${descriptionHtml}
+                                ${packagesBlockHtml}
                                 ${observationsHtml}
                                 ${featuresHtml}
                             </div>
@@ -2565,26 +3244,57 @@
             if (!srv) return;
 
             document.getElementById('booking-service-id').value = srv.id;
-
-            const activeSize = srv.afterEvaluation ? null : getActiveSizeOption(srv);
             const hasPromoPrice = Boolean(srv.promoActive) && hasValidNumber(srv.promoPrice);
 
-            const priceText = srv.afterEvaluation
-                ? 'Valor após avaliação'
-                : ((srv.promoActive && hasPromoPrice)
-                    ? `${activeSize ? `${activeSize.label} • ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`
-                    : (activeSize
-                        ? `${activeSize.label} • ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(activeSize.price)}`
-                        : 'Sob consulta'));
+            let priceText = 'Sob consulta';
+            let chosenSizeKey = '';
+            let chosenPkgKey = '';
+            let includeOptFlag = false;
+
+            if (srv.afterEvaluation) {
+                priceText = 'Valor após avaliação';
+            } else if (isPackageService(srv)) {
+                const pkgs = getServicePackages(srv);
+                const activePkg = getActivePackageOption(srv);
+                const activePkgSize = getActivePackageSizeOption(srv, activePkg);
+                includeOptFlag = Boolean(includeOptionalByService[srv.id]) && hasOptionalAddon(pkgs);
+                chosenPkgKey = activePkg.key;
+                chosenSizeKey = activePkgSize ? activePkgSize.key : '';
+
+                const calc = getPackageCalculatedPrice(srv, activePkg, pkgs.optional, includeOptFlag);
+                const parts = [activePkg.label];
+                if (calc.sizeLabel) parts.push(calc.sizeLabel);
+                if (includeOptFlag && pkgs.optional.title) parts.push(`+ ${pkgs.optional.title}`);
+
+                if (srv.promoActive && hasPromoPrice) {
+                    priceText = `${parts.join(' • ')} • Promocional ${formatCurrency(srv.promoPrice)}`;
+                } else if (calc.amount !== null) {
+                    priceText = `${parts.join(' • ')} • ${formatCurrency(calc.amount)}`;
+                } else {
+                    priceText = activePkg.label;
+                }
+            } else {
+                const activeSize = getActiveSizeOption(srv);
+                chosenSizeKey = activeSize ? activeSize.key : '';
+
+                if (srv.promoActive && hasPromoPrice) {
+                    priceText = `${activeSize ? `${activeSize.label} • ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`;
+                } else if (activeSize) {
+                    priceText = `${activeSize.label} • ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(activeSize.price)}`;
+                }
+            }
 
             document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
-            document.getElementById('booking-selected-size').value = activeSize ? activeSize.key : '';
+            document.getElementById('booking-selected-size').value = chosenSizeKey;
+            document.getElementById('booking-selected-package').value = chosenPkgKey;
+            document.getElementById('booking-include-optional').value = includeOptFlag ? '1' : '0';
 
             const carInput = document.getElementById('booking-client-car');
             if (carInput) {
-                carInput.placeholder = activeSize
-                    ? `Ex: ${activeSize.label} - Modelo / Ano`
-                    : 'Ex: Modelo / Ano do veículo';
+                const sizeLabel = chosenSizeKey && SIZE_LABELS[chosenSizeKey] ? SIZE_LABELS[chosenSizeKey] : '';
+                carInput.placeholder = sizeLabel
+                    ? `Ex: ${sizeLabel} - Modelo / Ano`
+                    : 'Ex: Onix 2022';
             }
 
             const modal = document.getElementById('booking-modal');
@@ -2621,24 +3331,64 @@
             }
 
             const chosenKey = document.getElementById('booking-selected-size').value;
-            const available = srv.afterEvaluation ? [] : getAvailableSizeOptions(srv);
-            const chosenSize = srv.afterEvaluation ? null : (available.find((opt) => opt.key === chosenKey) || getActiveSizeOption(srv));
+            const chosenPkgKey = document.getElementById('booking-selected-package').value;
+            const includeOptFlag = document.getElementById('booking-include-optional').value === '1';
             const hasPromoPrice = Boolean(srv.promoActive) && hasValidNumber(srv.promoPrice);
 
-            const priceSummary = srv.afterEvaluation
-                ? 'Valor após avaliação'
-                : ((srv.promoActive && hasPromoPrice)
-                    ? `${chosenSize ? `${chosenSize.label} - ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`
-                    : (chosenSize
-                        ? `${chosenSize.label}: ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(chosenSize.price)}`
-                        : 'Sob consulta'));
+            let packageSummary = '';
+            let optionalSummary = '';
+            let sizeSummary = '';
+            let priceSummary = 'Sob consulta';
+
+            if (srv.afterEvaluation) {
+                priceSummary = 'Valor após avaliação';
+            } else if (isPackageService(srv)) {
+                const pkgs = getServicePackages(srv);
+                const chosenPkg = chosenPkgKey === 'complete' ? pkgs.complete : pkgs.standard;
+                const pkgOpts = getPackageSizeOptions(chosenPkg);
+                const chosenSize = pkgOpts.find((opt) => opt.key === chosenKey) || getActivePackageSizeOption(srv, chosenPkg);
+
+                packageSummary = chosenPkg.label;
+                if (chosenSize) {
+                    sizeSummary = chosenSize.label;
+                }
+                if (includeOptFlag && hasOptionalAddon(pkgs)) {
+                    optionalSummary = pkgs.optional.price !== null
+                        ? `${pkgs.optional.title || 'Opcional'} (+ ${formatCurrency(pkgs.optional.price)})`
+                        : (pkgs.optional.title || 'Opcional');
+                }
+
+                const calc = getPackageCalculatedPrice(srv, chosenPkg, pkgs.optional, includeOptFlag);
+
+                if (srv.promoActive && hasPromoPrice) {
+                    priceSummary = `Promocional ${formatCurrency(srv.promoPrice)}`;
+                } else if (calc.amount !== null) {
+                    priceSummary = formatCurrency(calc.amount);
+                } else {
+                    priceSummary = `${chosenPkg.label} - Sob consulta`;
+                }
+            } else {
+                const available = getAvailableSizeOptions(srv);
+                const chosenSize = available.find((opt) => opt.key === chosenKey) || getActiveSizeOption(srv);
+                if (chosenSize) {
+                    sizeSummary = chosenSize.label;
+                }
+
+                if (srv.promoActive && hasPromoPrice) {
+                    priceSummary = `${chosenSize ? `${chosenSize.label} - ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`;
+                } else if (chosenSize) {
+                    priceSummary = `${chosenSize.label}: ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(chosenSize.price)}`;
+                }
+            }
 
             const cleanShopPhone = (settings.whatsapp || '').replace(/\D/g, '');
             const msgLines = [
                 `Olá! Gostaria de solicitar um agendamento para *${settings.shopName}*:`,
                 ``,
                 `*Serviço:* ${srv.title}`,
-                ...(chosenSize ? [`*Porte Selecionado:* ${chosenSize.label}`] : []),
+                ...(packageSummary ? [`*Pacote Selecionado:* ${packageSummary}`] : []),
+                ...(optionalSummary ? [`*Opcional Adicionado:* ${optionalSummary}`] : []),
+                ...(sizeSummary ? [`*Porte Selecionado:* ${sizeSummary}`] : []),
                 `*Valor:* ${priceSummary}`,
                 `*Veículo:* ${clientCar}`,
                 ``,
@@ -2675,20 +3425,62 @@
             }
 
             listContainer.innerHTML = services.map((srv, idx) => {
-                const sizes = getServiceSizePrices(srv);
-                const sizeLabels = [
-                    sizes.small !== null ? `Peq: <strong class="text-gray-200">${formatCurrency(sizes.small)}</strong>` : '',
-                    sizes.suv !== null ? `SUV: <strong class="text-gray-200">${formatCurrency(sizes.suv)}</strong>` : '',
-                    sizes.truck !== null ? `Cam: <strong class="text-gray-200">${formatCurrency(sizes.truck)}</strong>` : ''
-                ].filter(Boolean);
-
                 let priceAdminText = '';
+                let packagesAdminHtml = '';
+
                 if (srv.afterEvaluation) {
                     priceAdminText = '<span class="text-autoGold font-semibold">Valor após avaliação</span>';
-                } else if (sizeLabels.length > 0) {
-                    priceAdminText = `${srv.startingFrom ? 'A partir de ' : ''}${sizeLabels.join(' • ')}`;
+                } else if (isPackageService(srv)) {
+                    const pkgs = getServicePackages(srv);
+                    priceAdminText = '<span class="text-electricBlue font-semibold">Pacote Padrão, Opcional &amp; Completo</span>';
+
+                    const stdSummary = pkgs.standard.singlePrice !== null
+                        ? `Valor: <strong class="text-white">${formatCurrency(pkgs.standard.singlePrice)}</strong>`
+                        : (getPackageSizeOptions(pkgs.standard).length > 0
+                            ? getPackageSizeOptions(pkgs.standard).map((o) => `${o.label}: <strong class="text-white">${formatCurrency(o.price)}</strong>`).join(' • ')
+                            : 'Sem valores informados');
+
+                    const cmpSummary = pkgs.complete.singlePrice !== null
+                        ? `Valor: <strong class="text-white">${formatCurrency(pkgs.complete.singlePrice)}</strong>`
+                        : (getPackageSizeOptions(pkgs.complete).length > 0
+                            ? getPackageSizeOptions(pkgs.complete).map((o) => `${o.label}: <strong class="text-white">${formatCurrency(o.price)}</strong>`).join(' • ')
+                            : 'Sem valores informados');
+
+                    const optSummaryHtml = hasOptionalAddon(pkgs)
+                        ? `<div class="bg-cardBg/80 border border-emerald-500/30 rounded-xl p-2.5 sm:col-span-2">
+                            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1">
+                                Opcional: ${escapeHtml(pkgs.optional.title || 'Adicional')} ${pkgs.optional.price !== null ? `(+ ${formatCurrency(pkgs.optional.price)})` : ''}
+                            </span>
+                            ${pkgs.optional.description.length > 0 ? renderCheckListVertical(pkgs.optional.description, 'text-emerald-400') : ''}
+                           </div>`
+                        : '';
+
+                    packagesAdminHtml = `
+                        <div class="mt-2.5 pt-2.5 border-t border-gray-800/80 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div class="bg-cardBg/80 border border-electricBlue/25 rounded-xl p-2.5">
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-electricBlue mb-1">Pacote Padrão</span>
+                                <p class="text-[11px] text-gray-300 mb-1">${stdSummary}</p>
+                                ${pkgs.standard.description.length > 0 ? renderCheckListVertical(pkgs.standard.description, 'text-electricBlue') : ''}
+                            </div>
+                            <div class="bg-cardBg/80 border border-autoGold/25 rounded-xl p-2.5">
+                                <span class="block text-[10px] font-extrabold uppercase tracking-wider text-autoGold mb-1">Pacote Completo</span>
+                                <p class="text-[11px] text-gray-300 mb-1">${cmpSummary}</p>
+                                ${pkgs.complete.description.length > 0 ? renderCheckListVertical(pkgs.complete.description, 'text-autoGold') : ''}
+                            </div>
+                            ${optSummaryHtml}
+                        </div>
+                    `;
                 } else {
-                    priceAdminText = '<span class="text-gray-400">Valor não informado</span>';
+                    const sizes = getServiceSizePrices(srv);
+                    const sizeLabels = [
+                        sizes.small !== null ? `Peq: <strong class="text-gray-200">${formatCurrency(sizes.small)}</strong>` : '',
+                        sizes.suv !== null ? `SUV: <strong class="text-gray-200">${formatCurrency(sizes.suv)}</strong>` : '',
+                        sizes.truck !== null ? `Cam: <strong class="text-gray-200">${formatCurrency(sizes.truck)}</strong>` : ''
+                    ].filter(Boolean);
+
+                    priceAdminText = sizeLabels.length > 0
+                        ? `${srv.startingFrom ? 'A partir de ' : ''}${sizeLabels.join(' • ')}`
+                        : '<span class="text-gray-400">Valor não informado</span>';
                 }
 
                 const descriptionList = parseMultilineItems(srv.description, false);
@@ -2755,6 +3547,7 @@
                                 <p class="text-xs text-gray-400">
                                     ${priceAdminText} • ${escapeHtml(srv.duration)}
                                 </p>
+                                ${packagesAdminHtml}
                                 ${adminDescHtml}
                                 ${adminObsHtml}
                                 ${adminFeatHtml}
@@ -2811,7 +3604,7 @@
             renderCategoryFilters();
             renderAdminCategoriesList();
             updateAllChecklistPreviews();
-            toggleAfterEvaluationFields();
+            updatePricingModeVisuals();
             renderClientCatalog();
             renderAdminServicesList();
             renderAdminPromotionsList();
