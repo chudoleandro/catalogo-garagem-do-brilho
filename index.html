@@ -796,7 +796,16 @@
         let db = null;
         let firestoreReady = false;
         let suppressRealtimeRender = false;
-        const STORE_DOC_ID = 'main';
+
+        function getDataCollectionRef() {
+            if (!firestoreReady || !db) return null;
+            return db
+                .collection('artifacts')
+                .doc('garagem-do-brilho-app')
+                .collection('public')
+                .doc('data')
+                .collection('data');
+        }
 
         function initFirebaseCloud() {
             try {
@@ -1071,6 +1080,12 @@
         }
 
         function normalizeCategoriesArray(rawCats) {
+            if (!rawCats) return [...DEFAULT_CATEGORIES];
+            if (!Array.isArray(rawCats) && typeof rawCats === 'object') {
+                if (Array.isArray(rawCats.items)) rawCats = rawCats.items;
+                else if (Array.isArray(rawCats.categories)) rawCats = rawCats.categories;
+                else rawCats = Object.values(rawCats).filter((v) => typeof v === 'string');
+            }
             if (!Array.isArray(rawCats) || rawCats.length === 0) return [...DEFAULT_CATEGORIES];
             const cleaned = rawCats
                 .map((cat) => String(cat || '').trim())
@@ -1104,62 +1119,154 @@
             }
         }
 
-        function syncCloudSnapshot(reason = 'update') {
-            if (!firestoreReady || !db) return;
+        function applyPromotionsDocData(promoDocData) {
+            if (!promoDocData || typeof promoDocData !== 'object') return;
+            const list = Array.isArray(promoDocData.items)
+                ? promoDocData.items
+                : (Array.isArray(promoDocData.promotions) ? promoDocData.promotions : null);
+
+            if (list) {
+                const mapById = {};
+                list.forEach((p) => {
+                    if (p && p.id) mapById[p.id] = p;
+                });
+                services = services.map((srv) => {
+                    const p = mapById[srv.id];
+                    if (!p) return srv;
+                    return {
+                        ...srv,
+                        promoActive: Boolean(p.promoActive),
+                        promoPrice: hasValidNumber(p.promoPrice) ? Number(p.promoPrice) : null,
+                        promoBadge: p.promoBadge || 'Oferta Especial'
+                    };
+                });
+            } else {
+                services = services.map((srv) => {
+                    const p = promoDocData[srv.id];
+                    if (!p || typeof p !== 'object') return srv;
+                    return {
+                        ...srv,
+                        promoActive: Boolean(p.promoActive),
+                        promoPrice: hasValidNumber(p.promoPrice) ? Number(p.promoPrice) : null,
+                        promoBadge: p.promoBadge || 'Oferta Especial'
+                    };
+                });
+            }
+        }
+
+        function syncCategoriesDoc() {
+            const col = getDataCollectionRef();
+            if (!col) return;
             suppressRealtimeRender = true;
-            db.collection('catalogStore').doc(STORE_DOC_ID).set({
-                services,
-                categories,
-                settings,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                lastReason: reason
+            col.doc('categories').set({
+                items: categories,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true })
+                .catch((err) => console.warn('Erro ao salvar categories no Firestore:', err))
+                .finally(() => setTimeout(() => { suppressRealtimeRender = false; }, 350));
+        }
+
+        function syncServicesAndPromotionsDocs() {
+            const col = getDataCollectionRef();
+            if (!col) return;
+            suppressRealtimeRender = true;
+
+            const promoMap = {};
+            services.forEach((srv) => {
+                promoMap[srv.id] = {
+                    id: srv.id,
+                    title: srv.title,
+                    promoActive: Boolean(srv.promoActive),
+                    promoPrice: hasValidNumber(srv.promoPrice) ? Number(srv.promoPrice) : null,
+                    promoBadge: srv.promoBadge || 'Oferta Especial'
+                };
+            });
+
+            Promise.all([
+                col.doc('sercices').set({
+                    items: services,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }),
+                col.doc('promotions').set({
+                    items: Object.values(promoMap),
+                    byServiceId: promoMap,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true })
+            ])
+                .catch((err) => {
+                    console.warn('Erro ao salvar sercices/promotions no Firestore:', err);
+                    showToast('Salvo localmente. Verifique as regras do Firestore.', 'info');
+                })
+                .finally(() => setTimeout(() => { suppressRealtimeRender = false; }, 350));
+        }
+
+        function syncShopMetaDoc() {
+            const col = getDataCollectionRef();
+            if (!col) return;
+            suppressRealtimeRender = true;
+            col.doc('shop_meta').set({
+                ...settings,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true })
                 .catch((err) => {
-                    console.warn('Erro ao sincronizar com Firestore:', err);
-                    showToast('Salvo localmente. Verifique as regras do Firestore no console.', 'info');
+                    console.warn('Erro ao salvar shop_meta no Firestore:', err);
+                    showToast('Salvo localmente. Verifique as regras do Firestore.', 'info');
                 })
-                .finally(() => {
-                    setTimeout(() => {
-                        suppressRealtimeRender = false;
-                    }, 400);
-                });
+                .finally(() => setTimeout(() => { suppressRealtimeRender = false; }, 350));
+        }
+
+        function refreshAllViewsFromState() {
+            ensureCategoriesIncludeServices();
+            applyShopSettingsToUI();
+            renderCategorySelectOptions();
+            renderCategoryFilters();
+            renderAdminCategoriesList();
+            renderClientCatalog();
+            renderAdminServicesList();
+            renderAdminPromotionsList();
         }
 
         function subscribeToFirestoreChanges() {
-            if (!firestoreReady || !db) return;
+            const col = getDataCollectionRef();
+            if (!col) return;
 
-            db.collection('catalogStore').doc(STORE_DOC_ID).onSnapshot((doc) => {
-                if (suppressRealtimeRender) return;
-                if (!doc.exists) {
-                    syncCloudSnapshot('seed_initial');
-                    return;
-                }
+            let latestPromoData = null;
 
-                const data = doc.data() || {};
-                if (Array.isArray(data.services)) {
-                    services = normalizeServicesArray(data.services);
+            col.doc('categories').onSnapshot((doc) => {
+                if (suppressRealtimeRender || !doc.exists) return;
+                categories = normalizeCategoriesArray(doc.data());
+                try { localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories)); } catch (e) {}
+                refreshAllViewsFromState();
+            }, (err) => console.warn('Listener categories:', err));
+
+            col.doc('sercices').onSnapshot((doc) => {
+                if (suppressRealtimeRender || !doc.exists) return;
+                const d = doc.data() || {};
+                const rawList = Array.isArray(d.items)
+                    ? d.items
+                    : (Array.isArray(d.services) ? d.services : (Array.isArray(d.sercices) ? d.sercices : null));
+                if (rawList) {
+                    services = normalizeServicesArray(rawList);
+                    if (latestPromoData) applyPromotionsDocData(latestPromoData);
                     try { localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services)); } catch (e) {}
+                    refreshAllViewsFromState();
                 }
-                if (Array.isArray(data.categories)) {
-                    categories = normalizeCategoriesArray(data.categories);
-                    try { localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories)); } catch (e) {}
-                }
-                if (data.settings && typeof data.settings === 'object') {
-                    settings = normalizeSettingsObject(data.settings);
-                    try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
-                }
+            }, (err) => console.warn('Listener sercices:', err));
 
-                ensureCategoriesIncludeServices();
-                applyShopSettingsToUI();
-                renderCategorySelectOptions();
-                renderCategoryFilters();
-                renderAdminCategoriesList();
-                renderClientCatalog();
-                renderAdminServicesList();
-                renderAdminPromotionsList();
-            }, (err) => {
-                console.warn('Listener Firestore offline ou restrito:', err);
-            });
+            col.doc('promotions').onSnapshot((doc) => {
+                if (suppressRealtimeRender || !doc.exists) return;
+                latestPromoData = doc.data() || {};
+                applyPromotionsDocData(latestPromoData);
+                try { localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services)); } catch (e) {}
+                refreshAllViewsFromState();
+            }, (err) => console.warn('Listener promotions:', err));
+
+            col.doc('shop_meta').onSnapshot((doc) => {
+                if (suppressRealtimeRender || !doc.exists) return;
+                settings = normalizeSettingsObject(doc.data());
+                try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+                refreshAllViewsFromState();
+            }, (err) => console.warn('Listener shop_meta:', err));
         }
 
         function reorderServices(sourceId, targetId) {
@@ -1604,7 +1711,7 @@
                 console.error('Erro ao salvar serviços no localStorage:', error);
                 showToast('Espaço local cheio. Tentando sincronizar com o Firebase...', 'info');
             }
-            syncCloudSnapshot('services');
+            syncServicesAndPromotionsDocs();
         }
 
         function saveSettingsToStorage() {
@@ -1614,7 +1721,7 @@
                 console.error('Erro ao salvar configurações no localStorage:', error);
                 showToast('Imagem grande para cache local. Sincronizando com o Firebase...', 'info');
             }
-            syncCloudSnapshot('settings');
+            syncShopMetaDoc();
         }
 
         function saveCategoriesToStorage() {
@@ -1623,7 +1730,7 @@
             } catch (error) {
                 console.error('Erro ao salvar categorias no localStorage:', error);
             }
-            syncCloudSnapshot('categories');
+            syncCategoriesDoc();
         }
 
         function renderCategorySelectOptions(selectedCategory = '') {
