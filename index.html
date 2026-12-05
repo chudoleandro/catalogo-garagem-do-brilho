@@ -46,6 +46,16 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        .admin-service-dragging {
+            opacity: 0.45;
+            transform: scale(0.99);
+            border-color: #00D4FF !important;
+        }
+        .admin-service-drop-target {
+            border-color: #00D4FF !important;
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.28);
+            background-color: rgba(0, 212, 255, 0.06) !important;
+        }
     </style>
 </head>
 <body class="bg-darkBg text-gray-100 font-sans antialiased selection:bg-electricBlue selection:text-darkBg min-h-screen flex flex-col">
@@ -500,12 +510,12 @@
 
                 <div class="lg:col-span-7">
                     <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-800">
                             <div>
                                 <h3 class="text-lg font-bold text-white">Serviços Cadastrados</h3>
-                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos, observações ou preços por porte</p>
+                                <p class="text-xs text-gray-400">Clique e arraste pela alça <i class="fa-solid fa-grip-vertical text-electricBlue mx-0.5"></i> para definir a ordem no catálogo</p>
                             </div>
-                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue">
+                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue self-start sm:self-center">
                                 0 serviços
                             </span>
                         </div>
@@ -678,6 +688,7 @@
         let secretLogoTapCount = 0;
         let secretLogoTapTimer = null;
         let selectedSizeByService = {};
+        let draggedServiceId = null;
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
         const DEFAULT_PROJECT_LOGO_CANDIDATES = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'];
@@ -798,6 +809,88 @@
         let services = [];
         let settings = { ...defaultSettings };
         let deferredInstallPrompt = null;
+
+        function reorderServices(sourceId, targetId) {
+            if (!sourceId || !targetId || sourceId === targetId) return;
+
+            const fromIndex = services.findIndex((s) => s.id === sourceId);
+            const toIndex = services.findIndex((s) => s.id === targetId);
+            if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return;
+
+            const [movedItem] = services.splice(fromIndex, 1);
+            services.splice(toIndex, 0, movedItem);
+
+            saveServicesToStorage();
+            renderAdminServicesList();
+            renderAdminPromotionsList();
+            renderClientCatalog();
+            showToast(`"${movedItem.title}" movido para a posição #${toIndex + 1}.`, 'success');
+        }
+
+        function moveServiceStep(serviceId, direction) {
+            const index = services.findIndex((s) => s.id === serviceId);
+            if (index === -1) return;
+
+            const targetIndex = direction === 'up' ? index - 1 : index + 1;
+            if (targetIndex < 0 || targetIndex >= services.length) return;
+
+            const [movedItem] = services.splice(index, 1);
+            services.splice(targetIndex, 0, movedItem);
+
+            saveServicesToStorage();
+            renderAdminServicesList();
+            renderAdminPromotionsList();
+            renderClientCatalog();
+        }
+
+        function clearAdminDropHighlights() {
+            document.querySelectorAll('.admin-service-drop-target').forEach((el) => {
+                el.classList.remove('admin-service-drop-target');
+            });
+        }
+
+        function handleServiceDragStart(event, serviceId) {
+            draggedServiceId = serviceId;
+            if (event.dataTransfer) {
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', serviceId);
+            }
+            const cardEl = document.getElementById(`admin-service-card-${serviceId}`);
+            if (cardEl) {
+                cardEl.classList.add('admin-service-dragging');
+            }
+        }
+
+        function handleServiceDragOver(event, targetServiceId) {
+            event.preventDefault();
+            if (event.dataTransfer) {
+                event.dataTransfer.dropEffect = 'move';
+            }
+            const sourceId = draggedServiceId || (event.dataTransfer ? event.dataTransfer.getData('text/plain') : '');
+            if (!sourceId || sourceId === targetServiceId) return;
+
+            clearAdminDropHighlights();
+            const targetCard = document.getElementById(`admin-service-card-${targetServiceId}`);
+            if (targetCard) {
+                targetCard.classList.add('admin-service-drop-target');
+            }
+        }
+
+        function handleServiceDrop(event, targetServiceId) {
+            event.preventDefault();
+            const sourceId = draggedServiceId || (event.dataTransfer ? event.dataTransfer.getData('text/plain') : '');
+            clearAdminDropHighlights();
+            draggedServiceId = null;
+            reorderServices(sourceId, targetServiceId);
+        }
+
+        function handleServiceDragEnd() {
+            draggedServiceId = null;
+            clearAdminDropHighlights();
+            document.querySelectorAll('.admin-service-dragging').forEach((el) => {
+                el.classList.remove('admin-service-dragging');
+            });
+        }
 
         function toggleAfterEvaluationFields() {
             const afterEvalCheckbox = document.getElementById('service-after-evaluation');
@@ -2581,7 +2674,7 @@
                 return;
             }
 
-            listContainer.innerHTML = services.map((srv) => {
+            listContainer.innerHTML = services.map((srv, idx) => {
                 const sizes = getServiceSizePrices(srv);
                 const sizeLabels = [
                     sizes.small !== null ? `Peq: <strong class="text-gray-200">${formatCurrency(sizes.small)}</strong>` : '',
@@ -2630,9 +2723,24 @@
                     ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/15 border border-autoGold/40 text-autoGold text-[11px] font-semibold"><i class="fa-solid fa-star mr-1"></i>Destaque</span>`
                     : '';
 
+                const isFirst = idx === 0;
+                const isLast = idx === services.length - 1;
+
                 return `
-                    <div class="bg-darkBg/70 hover:bg-darkBg border border-gray-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
-                        <div class="flex items-start gap-4 min-w-0 flex-1">
+                    <div id="admin-service-card-${srv.id}"
+                        draggable="true"
+                        ondragstart="handleServiceDragStart(event, '${srv.id}')"
+                        ondragover="handleServiceDragOver(event, '${srv.id}')"
+                        ondrop="handleServiceDrop(event, '${srv.id}')"
+                        ondragend="handleServiceDragEnd()"
+                        class="bg-darkBg/70 hover:bg-darkBg border border-gray-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
+                        <div class="flex items-start gap-3 sm:gap-3.5 min-w-0 flex-1">
+                            <div title="Clique e arraste para reordenar"
+                                class="mt-1 sm:mt-0 p-2 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-gray-400 hover:text-electricBlue cursor-grab active:cursor-grabbing shrink-0 flex flex-col items-center justify-center gap-0.5 select-none">
+                                <span class="text-[10px] font-extrabold text-electricBlue leading-none">#${idx + 1}</span>
+                                <i class="fa-solid fa-grip-vertical text-sm"></i>
+                            </div>
+
                             <img src="${srv.image}"
                                 onerror="this.src='https://placehold.co/160x120/131B2E/00D4FF?text=Foto'"
                                 alt="${escapeHtml(srv.title)}"
@@ -2653,7 +2761,17 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                        <div class="flex items-center gap-1.5 sm:gap-2 self-end sm:self-center shrink-0">
+                            <div class="flex flex-col gap-1 mr-1">
+                                <button type="button" onclick="moveServiceStep('${srv.id}', 'up')" ${isFirst ? 'disabled' : ''} title="Subir posição"
+                                    class="w-7 h-6 rounded-lg bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:pointer-events-none text-gray-300 hover:text-electricBlue text-[10px] flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-chevron-up"></i>
+                                </button>
+                                <button type="button" onclick="moveServiceStep('${srv.id}', 'down')" ${isLast ? 'disabled' : ''} title="Descer posição"
+                                    class="w-7 h-6 rounded-lg bg-gray-800 hover:bg-gray-700 disabled:opacity-30 disabled:pointer-events-none text-gray-300 hover:text-electricBlue text-[10px] flex items-center justify-center transition-colors">
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                            </div>
                             <button type="button" onclick="toggleServiceActive('${srv.id}')" title="${srv.active ? 'Ocultar serviço' : 'Mostrar serviço'}"
                                 class="p-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white text-xs transition-colors">
                                 <i class="fa-solid ${srv.active ? 'fa-eye-slash' : 'fa-eye'}"></i>
