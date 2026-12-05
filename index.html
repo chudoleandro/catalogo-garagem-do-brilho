@@ -7,10 +7,10 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Garagem do Brilho">
+    <meta name="apple-mobile-web-app-title" content="Estética Automotiva">
     <link id="pwa-manifest-link" rel="manifest" href="./manifest.json">
-    <link id="pwa-apple-icon" rel="apple-touch-icon" href="./garagem.jpg">
-    <title>Garagem do Brilho | Catálogo &amp; Painel Administrativo</title>
+    <link id="pwa-apple-icon" rel="apple-touch-icon" href="./logo.png">
+    <title>Estética Automotiva | Catálogo &amp; Painel Administrativo</title>
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons via CDN -->
@@ -19,7 +19,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
-        // Configuração de tokens de tema e cores da estética automotiva
         tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -40,7 +39,6 @@
     </script>
 
     <style>
-        /* Oculta barra de rolagem horizontal mantendo funcionalidade touch */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -48,30 +46,11 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-
-        /* Estilo de arrastar e soltar (drag-and-drop) na lista do Painel ADM */
-        .draggable-service-card {
-            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
-        }
-        .draggable-service-card.is-dragging {
-            opacity: 0.55;
-            transform: scale(0.99);
-            border-color: #00D4FF;
-            box-shadow: 0 10px 25px -5px rgba(0, 212, 255, 0.25);
-        }
-        .draggable-service-card.drag-over-top {
-            border-top: 3px solid #00D4FF;
-            box-shadow: 0 -6px 20px -4px rgba(0, 212, 255, 0.35);
-        }
-        .draggable-service-card.drag-over-bottom {
-            border-bottom: 3px solid #00D4FF;
-            box-shadow: 0 6px 20px -4px rgba(0, 212, 255, 0.35);
-        }
     </style>
 </head>
 <body class="bg-darkBg text-gray-100 font-sans antialiased selection:bg-electricBlue selection:text-darkBg min-h-screen flex flex-col">
 
-    <!-- Notificação Toast Customizada (Substitui alert/confirm) -->
+    <!-- Notificação Toast Customizada -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
 
     <!-- Modal de Autenticação do Dono -->
@@ -147,46 +126,28 @@
             <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
                 <input type="hidden" id="booking-service-id">
 
-                <!-- Seleção de Pacotes / Opções Personalizadas do Serviço -->
-                <div id="booking-packages-wrapper" class="hidden">
-                    <label class="block text-xs font-semibold text-autoGold uppercase tracking-wider mb-1.5">Escolha o Pacote / Opção *</label>
-                    <div id="booking-packages-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <!-- Opções geradas via JS -->
-                    </div>
-                </div>
-
-                <!-- Seleção do Porte do Veículo (exibida quando o serviço não usa pacotes e possui valores por categoria) -->
-                <div id="booking-vehicle-size-wrapper" class="hidden">
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Categoria / Porte do Veículo *</label>
-                    <div id="booking-vehicle-size-options" class="grid grid-cols-3 gap-2">
-                        <!-- Opções geradas via JS -->
-                    </div>
-                </div>
-
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome *</label>
-                    <input type="text" id="booking-client-name" required placeholder="Digite seu nome"
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome Completo *</label>
+                    <input type="text" id="booking-client-name" required placeholder="Digite seu nome completo"
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Telefone *</label>
-                    <input type="tel" id="booking-client-phone" required placeholder="(19) 99999-9999"
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">WhatsApp *</label>
+                    <input type="tel" id="booking-client-phone" required placeholder="(00) 00000-0000"
                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Modelo de Carro *</label>
-                        <input type="text" id="booking-client-car-model" required placeholder="Ex: Honda Civic / Onix 2022"
-                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Local / Observação *</label>
+                    <textarea id="booking-client-address" required rows="2" placeholder="Informe o local ou preferência de atendimento"
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors"></textarea>
+                </div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Cor *</label>
-                        <input type="text" id="booking-client-car-color" required placeholder="Ex: Preto / Prata"
-                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? *</label>
+                    <input type="text" id="booking-client-car" required placeholder="Ex: Honda Civic Preto / Onix 2022"
+                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                 </div>
 
                 <div class="flex gap-3 pt-2">
@@ -202,10 +163,9 @@
         </div>
     </div>
 
-    <!-- Cabeçalho Principal (Barra Superior Fixa) -->
+    <!-- Cabeçalho Principal -->
     <header class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-gray-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-            <!-- Logo Compacta & Nome da Estética na Barra (5 cliques abrem o Painel do Dono) -->
             <div class="flex items-center gap-3 select-none">
                 <div id="navbar-logo-wrapper" onclick="registerSecretLogoTap()" title="Logo da Estética"
                     class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-electricBlue to-blue-600 flex items-center justify-center text-darkBg shadow-lg shadow-electricBlue/20 shrink-0 overflow-hidden border border-gray-700/60 cursor-pointer">
@@ -213,24 +173,21 @@
                 </div>
                 <div class="cursor-pointer" onclick="switchMode('client')">
                     <h1 id="header-shop-name" class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-tight">
-                        GARAGEM DO BRILHO
+                        ESTÉTICA AUTOMOTIVA
                     </h1>
                     <p id="header-shop-slogan" class="text-[11px] sm:text-xs text-autoGold font-medium tracking-wide">
-                        Estética Automotiva Premium
+                        Detalhamento &amp; Proteção Automotiva
                     </p>
                 </div>
             </div>
 
-            <!-- Controles de Navegação e Contato -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <!-- Botão Instalar como App (Exibido quando o navegador oferece instalação PWA) -->
                 <button type="button" id="install-app-btn" onclick="triggerInstallApp()"
                     class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/50 text-autoGold text-xs sm:text-sm font-bold transition-all">
                     <i class="fa-solid fa-download"></i>
                     <span class="hidden sm:inline">Instalar App</span>
                 </button>
 
-                <!-- Botão Sair do Painel (Oculto na vitrine pública; visível apenas quando estiver dentro do Painel do Dono) -->
                 <button type="button" id="toggle-mode-btn" onclick="handleModeToggle()"
                     class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-xs sm:text-sm font-semibold text-gray-200 transition-all">
                     <i id="toggle-mode-icon" class="fa-solid fa-store text-electricBlue"></i>
@@ -238,7 +195,6 @@
                     <span id="toggle-mode-text-mobile" class="sm:hidden">Vitrine</span>
                 </button>
 
-                <!-- Botão WhatsApp Rápido (Visível no modo cliente) -->
                 <a id="header-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
                     class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-darkBg text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">
                     <i class="fa-brands fa-whatsapp text-base sm:text-lg"></i>
@@ -252,9 +208,7 @@
     <!-- VISÃO 1: VITRINE DO CLIENTE (CATÁLOGO PÚBLICO)                        -->
     <!-- ===================================================================== -->
     <main id="client-view" class="flex-1">
-        <!-- Hero Banner com Capa de Fundo Panorâmica e Logo em Destaque -->
         <section class="relative overflow-hidden border-b border-gray-800/80 bg-darkBg py-12 sm:py-20">
-            <!-- Imagem de Capa Panorâmica Dinâmica -->
             <img id="hero-cover-image"
                 src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80"
                 onerror="this.src='https://placehold.co/1400x600/0B0F19/00D4FF?text=Estetica+Automotiva'"
@@ -262,13 +216,11 @@
                 style="opacity: 0.45;"
                 class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-all duration-500">
 
-            <!-- Degradê Escuro Metálico para Leitura Perfeita -->
             <div class="absolute inset-0 bg-gradient-to-b from-darkBg/80 via-darkBg/75 to-darkBg"></div>
             <div class="absolute inset-0 bg-gradient-to-r from-darkBg/90 via-transparent to-darkBg/90"></div>
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[220px] bg-electricBlue/15 blur-[110px] rounded-full pointer-events-none"></div>
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center text-center">
-                <!-- Logo Central em Destaque sobre a Capa (5 cliques abrem o Painel do Dono) -->
                 <div id="hero-logo-container" onclick="registerSecretLogoTap()" title="Logo da Estética"
                     class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-autoGold via-electricBlue to-cyan-300 shadow-2xl shadow-black/80 mb-5 cursor-pointer select-none">
                     <div id="hero-logo-inner" class="w-full h-full rounded-full bg-cardBg flex items-center justify-center overflow-hidden border-2 border-darkBg">
@@ -277,43 +229,23 @@
                 </div>
 
                 <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-darkBg/80 backdrop-blur-md border border-autoGold/40 text-autoGold text-xs font-bold uppercase tracking-wider mb-3 shadow-lg">
-                    <i class="fa-solid fa-sparkles"></i> <span id="hero-badge-slogan">Estética Automotiva Premium</span>
+                    <i class="fa-solid fa-sparkles"></i> <span id="hero-badge-slogan">Detalhamento &amp; Proteção Automotiva</span>
                 </span>
 
                 <h2 id="hero-shop-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3 drop-shadow-md">
-                    GARAGEM DO BRILHO
+                    ESTÉTICA AUTOMOTIVA
                 </h2>
 
                 <p id="hero-center-description" class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow">
-                    Cuidado extremo em cada detalhe do seu veículo. Produtos importados de pH neutro, correção de pintura e proteção cerâmica de alta performance.
+                    Cuidado técnico em cada detalhe do seu veículo. Correção de pintura, higienização interna e proteção de alto rendimento.
                 </p>
-
-                <!-- Barra Central de Contato: Telefone, Endereço e Instagram -->
-                <div id="hero-contact-bar" class="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-                    <a id="hero-phone-link" href="tel:+5519999327974" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-electricBlue/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
-                        <i class="fa-solid fa-phone text-electricBlue"></i>
-                        <span id="hero-phone-text">(19)99932-7974</span>
-                    </a>
-
-                    <a id="hero-address-link" href="https://www.google.com/maps/search/?api=1&query=RUA%20PLACIDINA%20FERREIRA%20BRAGA%20580%20PARQUE%20HIP%C3%93LITO%20LIMEIRA-SP" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-autoGold/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
-                        <i class="fa-solid fa-location-dot text-autoGold"></i>
-                        <span id="hero-address-text">RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP</span>
-                    </a>
-
-                    <a id="hero-instagram-link" href="https://instagram.com/GARAGEM.BRILHO" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-darkBg/85 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 hover:border-pink-500/50 text-xs sm:text-sm text-gray-200 transition-all shadow-lg">
-                        <i class="fa-brands fa-instagram text-pink-400 text-sm sm:text-base"></i>
-                        <span id="hero-instagram-text">@GARAGEM.BRILHO</span>
-                    </a>
-                </div>
             </div>
         </section>
 
         <!-- Barra de Filtros por Categoria -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
-                    <!-- Botões gerados via JS -->
-                </div>
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar"></div>
 
                 <div class="relative w-full sm:w-64">
                     <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
@@ -325,11 +257,8 @@
 
         <!-- Grid de Serviços -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
-            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                <!-- Cards renderizados dinamicamente via JS -->
-            </div>
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
 
-            <!-- Estado Vazio (Caso filtro não encontre nada) -->
             <div id="empty-catalog-state" class="hidden text-center py-16 bg-cardBg/40 border border-gray-800 rounded-2xl">
                 <div class="w-16 h-16 rounded-2xl bg-gray-800/80 text-gray-500 flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-car-side text-2xl"></i>
@@ -341,19 +270,18 @@
     </main>
 
     <!-- ===================================================================== -->
-    <!-- VISÃO 2: PAINEL DO DONO (GERENCIAMENTO DINÂMICO)                      -->
+    <!-- VISÃO 2: PAINEL DO DONO (GERENCIAMENTO LOCAL)                         -->
     <!-- ===================================================================== -->
     <main id="admin-view" class="hidden flex-1 py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            <!-- Banner Superior do Painel -->
             <div class="bg-gradient-to-r from-cardBg to-[#182238] border border-gray-800 rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 text-autoGold text-xs font-bold uppercase tracking-wider mb-1">
                         <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo
                     </div>
                     <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
-                    <p class="text-sm text-gray-400">Adicione novos serviços, clique e arraste para reordenar na hora, atualize fotos, crie pacotes e ajuste preços.</p>
+                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos e ajuste preços localmente no navegador.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button" onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
@@ -382,17 +310,11 @@
                     <i class="fa-solid fa-tags"></i>
                     <span>Promoções</span>
                 </button>
-                <button type="button" id="admin-tab-database" onclick="switchAdminSubmenu('database')"
-                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
-                    <i class="fa-solid fa-database"></i>
-                    <span>Banco Firestore</span>
-                </button>
             </div>
 
             <!-- SUBMENU 1: SERVIÇOS & CATEGORIAS -->
             <div id="admin-submenu-services" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div class="lg:col-span-5 space-y-6">
-                    <!-- Card: Adicionar / Editar Serviço -->
                     <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
                         <div class="flex items-center justify-between mb-5 pb-4 border-b border-gray-800">
                             <h3 id="form-section-title" class="text-lg font-bold text-white flex items-center gap-2">
@@ -408,7 +330,7 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome do Serviço *</label>
-                                <input type="text" id="service-title" required placeholder="Ex: Higienização de Ar-Condicionado + Opcional Ozônio"
+                                <input type="text" id="service-title" required placeholder="Ex: Vitrificação Cerâmica 9H"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
@@ -421,12 +343,11 @@
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Tempo Estimado *</label>
-                                    <input type="text" id="service-duration" required placeholder="Ex: 1h 30m"
+                                    <input type="text" id="service-duration" required placeholder="Ex: 3h 30m"
                                         class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                 </div>
                             </div>
 
-                            <!-- Editar Nome da Categoria Selecionada (Opcional) -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2">
                                 <label for="edit-selected-category-input" class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Editar Nome da Categoria Selecionada</label>
                                 <div class="flex gap-2">
@@ -439,7 +360,6 @@
                                 </div>
                             </div>
 
-                            <!-- Criar, Editar e Excluir Categorias -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
                                 <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Gerenciar Categorias</label>
                                 <div class="flex gap-2">
@@ -450,71 +370,30 @@
                                         + Criar
                                     </button>
                                 </div>
-                                <div id="admin-categories-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-                                    <!-- Categorias renderizadas via JS -->
-                                </div>
+                                <div id="admin-categories-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
                             </div>
 
-                            <!-- Opções / Pacotes de Valor Personalizados -->
-                            <div class="bg-darkBg/50 border border-autoGold/30 rounded-xl p-3.5 space-y-3">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label class="block text-xs font-semibold text-autoGold uppercase tracking-wider">
-                                        <i class="fa-solid fa-layer-group mr-1"></i> Opções / Pacotes de Valor
-                                    </label>
-                                    <button type="button" onclick="addPackageRow()"
-                                        class="px-2.5 py-1 rounded-lg bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/40 text-autoGold text-[11px] font-bold transition-colors shrink-0">
-                                        + Adicionar Opção
-                                    </button>
-                                </div>
-                                <p class="text-[11px] text-gray-400 leading-relaxed">
-                                    Ideal para serviços com variações ou opcionais (ex: <strong class="text-gray-200">Higienização Padrão — R$ 120,00</strong> e <strong class="text-gray-200">Pacote Completo c/ Ozônio — R$ 180,00</strong>). Quando preenchido, o cliente escolhe direto o pacote.
-                                </p>
-                                <div id="service-packages-container" class="space-y-2">
-                                    <!-- Linhas de pacotes renderizadas via JS -->
-                                </div>
-                            </div>
-
-                            <!-- Valores por Categoria de Veículo (Carro Médio, Carro SUV, Caminhonete) -->
                             <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3.5 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <label class="block text-xs font-semibold text-electricBlue uppercase tracking-wider">
-                                        <i class="fa-solid fa-car-side mr-1"></i> Valores por Porte de Veículo (R$)
-                                    </label>
-                                    <span class="text-[10px] text-gray-500">Opcional</span>
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
                                     <div>
-                                        <label class="block text-[11px] font-semibold text-gray-300 mb-1">Carro Médio</label>
-                                        <input type="number" id="service-price-medio" step="0.01" min="0" placeholder="Ex: 140.00"
-                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                        <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">Valor (R$) <span class="text-gray-500 normal-case">(opcional)</span></label>
+                                        <input type="number" id="service-price" step="0.01" min="0" placeholder="Ex: 350.00"
+                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                     </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-gray-300 mb-1">Carro SUV</label>
-                                        <input type="number" id="service-price-suv" step="0.01" min="0" placeholder="Ex: 180.00"
-                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
-                                    </div>
-                                    <div>
-                                        <label class="block text-[11px] font-semibold text-gray-300 mb-1">Caminhonete</label>
-                                        <input type="number" id="service-price-caminhonete" step="0.01" min="0" placeholder="Ex: 220.00"
-                                            class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                    <div class="pt-4">
+                                        <label class="flex items-center gap-2 cursor-pointer select-none">
+                                            <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
+                                            <span class="text-xs text-gray-300">Exibir "A partir de"</span>
+                                        </label>
                                     </div>
                                 </div>
 
-                                <div class="pt-1 border-t border-gray-800/80 flex flex-col gap-2">
-                                    <label class="flex items-center gap-2 cursor-pointer select-none">
-                                        <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
-                                        <span class="text-xs text-gray-300">Exibir "A partir de" nos valores</span>
-                                    </label>
-
-                                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
-                                        <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
-                                        <span class="text-xs font-semibold text-autoGold">Valor após avaliação (oculta preços no catálogo)</span>
-                                    </label>
-                                </div>
+                                <label class="flex items-center gap-2.5 cursor-pointer select-none pt-1 border-t border-gray-800/80">
+                                    <input type="checkbox" id="service-after-evaluation" class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
+                                    <span class="text-xs font-semibold text-autoGold">Valor após avaliação (oculta preço no catálogo)</span>
+                                </label>
                             </div>
 
-                            <!-- Imagem: Upload Direto do Celular/PC -->
                             <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-4 space-y-3">
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">Foto do Serviço *</label>
 
@@ -533,14 +412,24 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional * <span class="text-[10px] text-gray-400 normal-case">(1 item por linha ou ponto final)</span></label>
-                                <textarea id="service-description" required rows="3" placeholder="Ex: Espuma ativa pH neutro. Pincelamento de frisos. Selante hidrofóbico..."
+                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Descrição Profissional *</label>
+                                <textarea id="service-description" required rows="3" placeholder="Descreva os benefícios, produtos utilizados e o resultado esperado..."
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors"></textarea>
+                            </div>
+
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2">
+                                <label for="service-observations" class="block text-xs font-semibold text-autoGold uppercase tracking-wider">
+                                    <i class="fa-solid fa-list-check mr-1"></i> Observação (Lista com Check, um abaixo do outro)
+                                </label>
+                                <textarea id="service-observations" rows="4" oninput="updateObservationFormPreview()" placeholder="Digite cada observação em uma linha:&#10;Ex: SUV e caminhonete têm acréscimo&#10;Ex: Agendamento com antecedência&#10;Ex: Não inclui remoção de riscos profundos"
+                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors"></textarea>
+                                <p class="text-[11px] text-gray-400">Cada linha digitada vira um item embaixo do outro com ícone de check.</p>
+                                <div id="service-observations-preview" class="hidden pt-2 border-t border-gray-800/80"></div>
                             </div>
 
                             <div>
                                 <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Etapas Inclusas (separadas por vírgula)</label>
-                                <input type="text" id="service-features" placeholder="Ex: Substituição do filtro de cabine, Limpeza do alojamento, Higienização por nebulização"
+                                <input type="text" id="service-features" placeholder="Ex: Lavagem Snow Foam, Descontaminação, Selante UV"
                                     class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
@@ -563,37 +452,31 @@
                     </div>
                 </div>
 
-                <!-- Coluna Direita: Lista de Serviços Cadastrados + Arrastar e Soltar -->
                 <div class="lg:col-span-7">
                     <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-800">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-gray-800">
                             <div>
-                                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-grip-lines text-autoGold"></i> Serviços &amp; Ordem no Catálogo
-                                </h3>
-                                <p class="text-xs text-gray-400">Clique e arraste o card pela alça <i class="fa-solid fa-grip-vertical text-electricBlue mx-0.5"></i> para trocar de lugar na hora</p>
+                                <h3 class="text-lg font-bold text-white">Serviços Cadastrados</h3>
+                                <p class="text-xs text-gray-400">Clique em editar para alterar fotos, textos, observações ou preços</p>
                             </div>
-                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue self-start sm:self-center">
+                            <span id="admin-services-count" class="px-3 py-1 rounded-full bg-darkBg border border-gray-700 text-xs font-bold text-electricBlue">
                                 0 serviços
                             </span>
                         </div>
 
-                        <div id="admin-services-list" class="space-y-4">
-                            <!-- Lista renderizada via JS -->
-                        </div>
+                        <div id="admin-services-list" class="space-y-4"></div>
                     </div>
                 </div>
             </div>
 
-            <!-- SUBMENU 2: IDENTIDADE VISUAL & CONFIGURAÇÕES DA LOJA -->
+            <!-- SUBMENU 2: IDENTIDADE VISUAL & CONFIGURAÇÕES -->
             <div id="admin-submenu-identity" class="hidden max-w-3xl mx-auto">
                 <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
                     <h3 class="text-lg font-bold text-white flex items-center gap-2 mb-5 pb-3 border-b border-gray-800">
-                        <i class="fa-solid fa-palette text-autoGold"></i> Identidade Visual e Informações da Loja
+                        <i class="fa-solid fa-palette text-autoGold"></i> Identidade Visual e Configurações
                     </h3>
                     <form onsubmit="handleSaveSettings(event)" class="space-y-4">
 
-                        <!-- Upload Direto da Logo -->
                         <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-2.5">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Logo da Estética</label>
@@ -614,7 +497,6 @@
                             </div>
                         </div>
 
-                        <!-- Upload Direto da Capa de Fundo + Barra de Brilho/Opacidade -->
                         <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-semibold text-gray-300 uppercase tracking-wider">Imagem de Capa (Fundo do Topo)</label>
@@ -647,44 +529,27 @@
 
                         <div>
                             <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Nome da Estética Automotiva</label>
-                            <input type="text" id="setting-shop-name" required
+                            <input type="text" id="setting-shop-name" required placeholder="Nome do estabelecimento"
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Slogan / Subtítulo</label>
-                            <input type="text" id="setting-shop-slogan" required
+                            <input type="text" id="setting-shop-slogan" required placeholder="Subtítulo da estética"
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Frase Central (Acima das Informações da Loja)</label>
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Frase Central</label>
                             <textarea id="setting-center-description" rows="2" required
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold"></textarea>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDD)</label>
-                            <input type="tel" id="setting-whatsapp" required placeholder="5519999327974"
+                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">WhatsApp para Agendamentos (com DDI e DDD)</label>
+                            <input type="tel" id="setting-whatsapp" placeholder="Ex: 5511999999999"
                                 class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (ex: 5519999327974)</p>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Telefone Exibido no Topo</label>
-                                <input type="text" id="setting-display-phone" value="(19)99932-7974" placeholder="(19)99932-7974"
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">@ do Instagram</label>
-                                <input type="text" id="setting-instagram" value="@GARAGEM.BRILHO" placeholder="@GARAGEM.BRILHO"
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">Endereço Completo</label>
-                            <input type="text" id="setting-address" value="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP" placeholder="RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP"
-                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-autoGold">
+                            <p class="text-[11px] text-gray-500 mt-1">Apenas números com DDI + DDD (deixe vazio se não quiser link direto)</p>
                         </div>
                         <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-autoGold to-amber-500 hover:opacity-95 text-darkBg font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg shadow-autoGold/20">
-                            Salvar Identidade &amp; Dados da Loja
+                            Salvar Identidade &amp; Configurações
                         </button>
                     </form>
                 </div>
@@ -705,56 +570,7 @@
                         </span>
                     </div>
 
-                    <div id="admin-promotions-list" class="space-y-4">
-                        <!-- Lista de promoções renderizada via JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- SUBMENU 4: BANCO FIRESTORE (COLEÇÕES & DOCUMENTOS) -->
-            <div id="admin-submenu-database" class="hidden max-w-4xl mx-auto">
-                <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl space-y-6">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-800">
-                        <div>
-                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-database text-electricBlue"></i> Banco de Dados Firestore (Coleções &amp; Documentos)
-                            </h3>
-                            <p class="text-xs text-gray-400">Crie ou sincronize todas as coleções e documentos do catálogo em tempo real para os clientes</p>
-                        </div>
-                        <span id="firestore-status-badge" class="px-3 py-1.5 rounded-xl bg-darkBg border border-gray-700 text-xs font-bold text-gray-300">
-                            Verificando conexão...
-                        </span>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
-                            <div class="font-bold text-electricBlue mb-1">services</div>
-                            <div class="text-gray-400">Documentos de serviços, pacotes, preços e destaque</div>
-                        </div>
-                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
-                            <div class="font-bold text-autoGold mb-1">categories</div>
-                            <div class="text-gray-400">Documento <code class="text-gray-200">main</code> com categorias do catálogo</div>
-                        </div>
-                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
-                            <div class="font-bold text-emerald-400 mb-1">promotions</div>
-                            <div class="text-gray-400">Documentos de promoções ativas por serviço</div>
-                        </div>
-                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl p-3.5">
-                            <div class="font-bold text-pink-400 mb-1">shop_meta</div>
-                            <div class="text-gray-400">Documento <code class="text-gray-200">main</code> com nome, frase e contato</div>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-darkBg/60 border border-gray-800 rounded-2xl p-4">
-                        <div class="text-xs text-gray-300 leading-relaxed">
-                            Clique em <strong>Criar / Sincronizar Todas as Coleções</strong> para gravar imediatamente todos os documentos no Firestore e ativar o espelhamento em tempo real.
-                        </div>
-                        <button type="button" id="btn-provision-firestore" onclick="provisionAllFirestoreCollections()"
-                            class="px-5 py-3 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs font-extrabold uppercase tracking-wider transition-all shadow-lg shadow-electricBlue/20 shrink-0 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Criar / Sincronizar Todas as Coleções</span>
-                        </button>
-                    </div>
+                    <div id="admin-promotions-list" class="space-y-4"></div>
                 </div>
             </div>
 
@@ -766,674 +582,20 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
             <div class="flex items-center gap-2">
                 <i class="fa-solid fa-shield-halved text-electricBlue"></i>
-                <span id="footer-shop-name" class="font-semibold text-gray-300">GARAGEM DO BRILHO</span>
+                <span id="footer-shop-name" class="font-semibold text-gray-300">ESTÉTICA AUTOMOTIVA</span>
                 <span>— Todos os direitos reservados.</span>
             </div>
         </div>
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- INTEGRAÇÃO FIREBASE FIRESTORE EM TEMPO REAL (VITRINE + PAINEL ADMIN)  -->
-    <!-- ===================================================================== -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        const rawAppId = typeof __app_id !== 'undefined' ? __app_id : 'garagem-do-brilho-app';
-        const appId = String(rawAppId || 'garagem-do-brilho-app').replace(/[\/\\]/g, '_');
-
-        let firebaseConfig = null;
-        try {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                firebaseConfig = typeof __firebase_config === 'string'
-                    ? JSON.parse(__firebase_config)
-                    : __firebase_config;
-            }
-        } catch (cfgErr) {
-            console.warn('Configuração do Firebase inválida ou ausente:', cfgErr);
-        }
-
-        if (!firebaseConfig || !firebaseConfig.apiKey) {
-            firebaseConfig = {
-                apiKey: "AIzaSyBr4XDsvBPLVZOsLaMKybGAPqJRHGlrWH0",
-                authDomain: "catalogo-estetica.firebaseapp.com",
-                projectId: "catalogo-estetica",
-                storageBucket: "catalogo-estetica.firebasestorage.app",
-                messagingSenderId: "874160727510",
-                appId: "1:874160727510:web:1784771b35464c894bf077"
-            };
-        }
-
-        let db = null;
-        let auth = null;
-        let isFirebaseReady = false;
-        let hasSeededInitialData = false;
-        let hasNotifiedAuthConfig = false;
-        let isSavingRemoteOrder = false;
-        const unsubscribeListeners = [];
-
-        function getServicesCollectionRef() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'services');
-        }
-
-        function getServiceDocRef(serviceId) {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'services', String(serviceId));
-        }
-
-        function getCategoriesCollectionRef() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'categories');
-        }
-
-        function getCategoriesDocRef() {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'categories', 'main');
-        }
-
-        function getPromotionsCollectionRef() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'promotions');
-        }
-
-        function getPromotionDocRef(serviceId) {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'promotions', String(serviceId));
-        }
-
-        function getShopMetaCollectionRef() {
-            return collection(db, 'artifacts', appId, 'public', 'data', 'shop_meta');
-        }
-
-        function getShopMetaDocRef() {
-            return doc(db, 'artifacts', appId, 'public', 'data', 'shop_meta', 'main');
-        }
-
-        function updateFirestoreStatusBadge(text, tone = 'info') {
-            const badge = document.getElementById('firestore-status-badge');
-            if (!badge) return;
-            const map = {
-                ok: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
-                error: 'bg-red-500/15 border-red-500/40 text-red-300',
-                info: 'bg-darkBg border-gray-700 text-electricBlue'
-            };
-            badge.className = `px-3 py-1.5 rounded-xl border text-xs font-bold ${map[tone] || map.info}`;
-            badge.textContent = text;
-        }
-
-        async function ensureFirestoreAndOptionalAuth() {
-            if (!db && firebaseConfig && firebaseConfig.apiKey) {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                try {
-                    auth = getAuth(app);
-                } catch (authInitErr) {
-                    console.warn('Auth não inicializado:', authInitErr);
-                    auth = null;
-                }
-            }
-
-            if (auth && !auth.currentUser) {
-                try {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-                } catch (authErr) {
-                    const errCode = authErr?.code || '';
-                    console.warn('Autenticação anônima ignorada ou pendente:', errCode, authErr);
-                    if (errCode === 'auth/configuration-not-found' && !hasNotifiedAuthConfig) {
-                        hasNotifiedAuthConfig = true;
-                    }
-                }
-            }
-
-            isFirebaseReady = Boolean(db);
-            return isFirebaseReady;
-        }
-
-        async function provisionAllFirestoreCollections(silent = false) {
-            const ready = await ensureFirestoreAndOptionalAuth();
-            if (!ready || !db) {
-                updateFirestoreStatusBadge('Offline / Verifique Firestore', 'error');
-                if (!silent && typeof showToast === 'function') {
-                    showToast('Verifique se o Cloud Firestore foi criado no projeto Firebase.', 'error');
-                }
-                return false;
-            }
-
-            try {
-                updateFirestoreStatusBadge('Criando coleções e documentos...', 'info');
-
-                const safeCategories = Array.isArray(categories) && categories.length > 0 ? [...categories] : [...DEFAULT_CATEGORIES];
-                const safeServices = Array.isArray(services) && services.length > 0 ? [...services] : [...defaultServices];
-                const safeSettings = { ...defaultSettings, ...settings };
-
-                await setDoc(getShopMetaDocRef(), {
-                    ...safeSettings,
-                    settings: safeSettings,
-                    updatedAt: Date.now()
-                }, { merge: true });
-
-                await setDoc(getCategoriesDocRef(), {
-                    items: safeCategories,
-                    categories: safeCategories,
-                    updatedAt: Date.now()
-                }, { merge: true });
-
-                for (let i = 0; i < safeServices.length; i++) {
-                    const srv = safeServices[i];
-                    if (!srv || !srv.id) continue;
-                    const normalized = normalizeServicePrices({ ...srv, position: i });
-                    await setDoc(getServiceDocRef(normalized.id), {
-                        ...normalized,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-
-                    await setDoc(getPromotionDocRef(normalized.id), {
-                        serviceId: normalized.id,
-                        title: normalized.title || '',
-                        promoActive: Boolean(normalized.promoActive),
-                        promoPrice: (normalized.promoPrice !== null && normalized.promoPrice !== undefined && normalized.promoPrice !== '') ? Number(normalized.promoPrice) : null,
-                        promoBadge: normalized.promoBadge || 'Oferta Especial',
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                }
-
-                updateFirestoreStatusBadge('Conectado • Coleções criadas e sincronizadas', 'ok');
-                if (!silent && typeof showToast === 'function') {
-                    showToast('Coleções e documentos sincronizados no Firestore!', 'success');
-                }
-                return true;
-            } catch (err) {
-                console.error('Erro ao criar coleções no Firestore:', err);
-                const codeInfo = err?.code ? ` (${err.code})` : '';
-                updateFirestoreStatusBadge(`Erro ao gravar${codeInfo}`, 'error');
-                if (!silent && typeof showToast === 'function') {
-                    showToast(`Falha ao gravar no Firestore${codeInfo}.`, 'error');
-                }
-                return false;
-            }
-        }
-
-        window.provisionAllFirestoreCollections = provisionAllFirestoreCollections;
-
-        async function initRealtimeFirebase() {
-            try {
-                if (!firebaseConfig || !firebaseConfig.apiKey) {
-                    updateFirestoreStatusBadge('Sem configuração Firebase', 'error');
-                    return;
-                }
-
-                const ready = await ensureFirestoreAndOptionalAuth();
-                if (!ready || !db) {
-                    updateFirestoreStatusBadge('Firestore indisponível', 'error');
-                    return;
-                }
-
-                updateFirestoreStatusBadge('Conectado • Tempo real ativo', 'ok');
-                await ensureInitialSeedIfEmpty();
-                attachRealtimeListeners();
-            } catch (err) {
-                console.error('Erro ao inicializar Firebase em tempo real:', err);
-                const codeInfo = err?.code ? ` (${err.code})` : '';
-                updateFirestoreStatusBadge(`Erro de conexão${codeInfo}`, 'error');
-            }
-        }
-
-        async function ensureInitialSeedIfEmpty() {
-            if (!isFirebaseReady || !db || hasSeededInitialData) return;
-            hasSeededInitialData = true;
-
-            try {
-                const [metaSnap, catSnap] = await Promise.all([
-                    getDoc(getShopMetaDocRef()),
-                    getDoc(getCategoriesDocRef())
-                ]);
-
-                if (!metaSnap.exists() || !catSnap.exists()) {
-                    await provisionAllFirestoreCollections(true);
-                    return;
-                }
-
-                const currentServices = Array.isArray(services) && services.length > 0 ? services : defaultServices;
-                for (let i = 0; i < currentServices.length; i++) {
-                    const srv = currentServices[i];
-                    if (!srv || !srv.id) continue;
-                    const normalized = normalizeServicePrices({ ...srv, position: typeof srv.position === 'number' ? srv.position : i });
-                    const [srvSnap, promoSnap] = await Promise.all([
-                        getDoc(getServiceDocRef(normalized.id)),
-                        getDoc(getPromotionDocRef(normalized.id))
-                    ]);
-                    if (!srvSnap.exists()) {
-                        await setDoc(getServiceDocRef(normalized.id), { ...normalized, updatedAt: Date.now() }, { merge: true });
-                    }
-                    if (!promoSnap.exists()) {
-                        await setDoc(getPromotionDocRef(normalized.id), {
-                            serviceId: normalized.id,
-                            title: normalized.title || '',
-                            promoActive: Boolean(normalized.promoActive),
-                            promoPrice: (normalized.promoPrice !== null && normalized.promoPrice !== undefined && normalized.promoPrice !== '') ? Number(normalized.promoPrice) : null,
-                            promoBadge: normalized.promoBadge || 'Oferta Especial',
-                            updatedAt: Date.now()
-                        }, { merge: true });
-                    }
-                }
-            } catch (seedErr) {
-                console.warn('Não foi possível semear dados iniciais no Firestore:', seedErr);
-            }
-        }
-
-        function attachRealtimeListeners() {
-            if (!isFirebaseReady || !db) return;
-
-            while (unsubscribeListeners.length > 0) {
-                const unsub = unsubscribeListeners.pop();
-                if (typeof unsub === 'function') unsub();
-            }
-
-            const unsubServices = onSnapshot(
-                getServicesCollectionRef(),
-                (snapshot) => {
-                    // Ignora re-renderizações enquanto o usuário arrasta ou salva ordem recém-alterada
-                    if (window.draggedServiceId || isSavingRemoteOrder) {
-                        return;
-                    }
-
-                    const remoteServices = [];
-                    snapshot.forEach((docSnap) => {
-                        const data = docSnap.data();
-                        if (data && typeof data === 'object') {
-                            remoteServices.push(normalizeServicePrices({
-                                ...data,
-                                id: data.id || docSnap.id
-                            }));
-                        }
-                    });
-
-                    remoteServices.sort((a, b) => {
-                        const posA = typeof a.position === 'number' && Number.isFinite(a.position) ? a.position : null;
-                        const posB = typeof b.position === 'number' && Number.isFinite(b.position) ? b.position : null;
-                        if (posA !== null && posB !== null && posA !== posB) return posA - posB;
-                        if (posA !== null && posB === null) return -1;
-                        if (posA === null && posB !== null) return 1;
-
-                        const numA = Number(String(a.id || '').replace(/\D+/g, '')) || 0;
-                        const numB = Number(String(b.id || '').replace(/\D+/g, '')) || 0;
-                        if (String(a.id || '').startsWith('srv-') && String(b.id || '').startsWith('srv-')) {
-                            if (a.id.length > 8 && b.id.length > 8) return numB - numA;
-                        }
-                        return 0;
-                    });
-
-                    if (remoteServices.length > 0) {
-                        services = remoteServices.map((srv, idx) => ({ ...srv, position: idx }));
-                        try {
-                            localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
-                        } catch (_) {}
-                    }
-
-                    let addedCat = false;
-                    services.forEach((srv) => {
-                        if (srv && srv.category && !categories.some((c) => c.toLowerCase() === String(srv.category).trim().toLowerCase())) {
-                            categories.push(String(srv.category).trim());
-                            addedCat = true;
-                        }
-                    });
-                    if (addedCat) {
-                        renderCategorySelectOptions();
-                        renderCategoryFilters();
-                    }
-
-                    if (typeof renderClientCatalog === 'function') renderClientCatalog();
-                    if (typeof renderAdminServicesList === 'function') renderAdminServicesList();
-                    if (typeof renderAdminPromotionsList === 'function') renderAdminPromotionsList();
-                },
-                (err) => {
-                    console.error('Erro no snapshot de serviços:', err);
-                }
-            );
-
-            const unsubMeta = onSnapshot(
-                getShopMetaDocRef(),
-                (docSnap) => {
-                    if (!docSnap.exists()) return;
-
-                    const data = docSnap.data() || {};
-                    const incomingSettings = (data.settings && typeof data.settings === 'object') ? data.settings : data;
-                    const parsedOpacity = Number(incomingSettings.coverOpacity);
-                    settings = {
-                        ...defaultSettings,
-                        ...incomingSettings,
-                        centerDescription: (typeof incomingSettings.centerDescription === 'string' && incomingSettings.centerDescription.trim())
-                            ? incomingSettings.centerDescription
-                            : DEFAULT_CENTER_DESCRIPTION,
-                        displayPhone: incomingSettings.displayPhone || FIXED_PHONE,
-                        address: incomingSettings.address || FIXED_ADDRESS,
-                        instagram: incomingSettings.instagram || FIXED_INSTAGRAM,
-                        coverOpacity: Number.isFinite(parsedOpacity)
-                            ? Math.min(100, Math.max(10, parsedOpacity))
-                            : DEFAULT_COVER_OPACITY
-                    };
-                    try {
-                        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
-                    } catch (_) {}
-
-                    if (Array.isArray(data.categories) && data.categories.length > 0) {
-                        categories = data.categories
-                            .map((c) => String(c || '').trim())
-                            .filter((c) => c && c.toLowerCase() !== 'todos');
-                        if (categories.length === 0) categories = [...DEFAULT_CATEGORIES];
-                        try {
-                            localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
-                        } catch (_) {}
-                    }
-
-                    if (typeof applyShopSettingsToUI === 'function') applyShopSettingsToUI();
-                    if (typeof renderCategorySelectOptions === 'function') renderCategorySelectOptions();
-                    if (typeof renderCategoryFilters === 'function') renderCategoryFilters();
-                    if (typeof renderClientCatalog === 'function') renderClientCatalog();
-                },
-                (err) => {
-                    console.error('Erro no snapshot da loja:', err);
-                }
-            );
-
-            const unsubCategories = onSnapshot(
-                getCategoriesCollectionRef(),
-                (snapshot) => {
-                    const mainDoc = snapshot.docs.find((d) => d.id === 'main');
-                    if (!mainDoc) return;
-                    const data = mainDoc.data() || {};
-                    const rawCats = Array.isArray(data.items) ? data.items : (Array.isArray(data.categories) ? data.categories : null);
-                    if (!rawCats) return;
-
-                    const cleaned = rawCats
-                        .map((c) => String(c || '').trim())
-                        .filter((c) => c && c.toLowerCase() !== 'todos');
-                    if (cleaned.length > 0) {
-                        categories = cleaned;
-                        try {
-                            localStorage.setItem(STORAGE_KEY_CATEGORIES, JSON.stringify(categories));
-                        } catch (_) {}
-                        if (typeof renderCategorySelectOptions === 'function') renderCategorySelectOptions();
-                        if (typeof renderCategoryFilters === 'function') renderCategoryFilters();
-                        if (typeof renderClientCatalog === 'function') renderClientCatalog();
-                    }
-                },
-                (err) => {
-                    console.error('Erro no snapshot de categorias:', err);
-                }
-            );
-
-            const unsubPromotions = onSnapshot(
-                getPromotionsCollectionRef(),
-                (snapshot) => {
-                    if (snapshot.empty || window.draggedServiceId || isSavingRemoteOrder) return;
-                    const promoMap = new Map();
-                    snapshot.forEach((docSnap) => {
-                        const pData = docSnap.data() || {};
-                        const srvId = String(pData.serviceId || docSnap.id);
-                        promoMap.set(srvId, pData);
-                    });
-
-                    let changed = false;
-                    services = services.map((srv) => {
-                        const pData = promoMap.get(String(srv.id));
-                        if (!pData) return srv;
-                        changed = true;
-                        return {
-                            ...srv,
-                            promoActive: Boolean(pData.promoActive),
-                            promoPrice: (pData.promoPrice !== null && pData.promoPrice !== undefined && pData.promoPrice !== '') ? Number(pData.promoPrice) : null,
-                            promoBadge: pData.promoBadge || 'Oferta Especial'
-                        };
-                    });
-
-                    if (changed) {
-                        try {
-                            localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
-                        } catch (_) {}
-                        if (typeof renderClientCatalog === 'function') renderClientCatalog();
-                        if (typeof renderAdminPromotionsList === 'function') renderAdminPromotionsList();
-                    }
-                },
-                (err) => {
-                    console.error('Erro no snapshot de promoções:', err);
-                }
-            );
-
-            unsubscribeListeners.push(unsubServices, unsubMeta, unsubCategories, unsubPromotions);
-        }
-
-        async function syncShopMetaToCloud() {
-            if (!isFirebaseReady || !db) return;
-            try {
-                await Promise.all([
-                    setDoc(getShopMetaDocRef(), {
-                        ...settings,
-                        settings: { ...settings },
-                        updatedAt: Date.now()
-                    }, { merge: true }),
-                    setDoc(getCategoriesDocRef(), {
-                        items: [...categories],
-                        categories: [...categories],
-                        updatedAt: Date.now()
-                    }, { merge: true })
-                ]);
-            } catch (err) {
-                console.error('Erro ao salvar configurações no Firestore:', err);
-            }
-        }
-
-        async function syncSingleServiceToCloud(serviceObj) {
-            if (!isFirebaseReady || !db || !serviceObj || !serviceObj.id) return;
-            try {
-                const normalized = normalizeServicePrices(serviceObj);
-                await Promise.all([
-                    setDoc(getServiceDocRef(normalized.id), {
-                        ...normalized,
-                        updatedAt: Date.now()
-                    }, { merge: true }),
-                    setDoc(getPromotionDocRef(normalized.id), {
-                        serviceId: normalized.id,
-                        title: normalized.title || '',
-                        promoActive: Boolean(normalized.promoActive),
-                        promoPrice: (normalized.promoPrice !== null && normalized.promoPrice !== undefined && normalized.promoPrice !== '') ? Number(normalized.promoPrice) : null,
-                        promoBadge: normalized.promoBadge || 'Oferta Especial',
-                        updatedAt: Date.now()
-                    }, { merge: true })
-                ]);
-            } catch (err) {
-                console.error('Erro ao salvar serviço no Firestore:', err);
-            }
-        }
-
-        async function syncAllServicesOrderToCloud() {
-            if (!isFirebaseReady || !db || !Array.isArray(services)) return;
-            isSavingRemoteOrder = true;
-            try {
-                for (let i = 0; i < services.length; i++) {
-                    const srv = services[i];
-                    if (!srv || !srv.id) continue;
-                    await setDoc(getServiceDocRef(srv.id), {
-                        position: i,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                }
-            } catch (err) {
-                console.error('Erro ao sincronizar posições dos serviços no Firestore:', err);
-            } finally {
-                setTimeout(() => {
-                    isSavingRemoteOrder = false;
-                }, 400);
-            }
-        }
-
-        async function deleteServiceFromCloud(serviceId) {
-            if (!isFirebaseReady || !db || !serviceId) return;
-            try {
-                await Promise.all([
-                    deleteDoc(getServiceDocRef(serviceId)),
-                    deleteDoc(getPromotionDocRef(serviceId)).catch(() => {})
-                ]);
-            } catch (err) {
-                console.error('Erro ao excluir serviço no Firestore:', err);
-            }
-        }
-
-        function hookCloudSyncIntoApp() {
-            const origSaveSettings = window.saveSettingsToStorage;
-            if (typeof origSaveSettings === 'function') {
-                window.saveSettingsToStorage = function () {
-                    origSaveSettings();
-                    syncShopMetaToCloud();
-                };
-            }
-
-            const origSaveCategories = window.saveCategoriesToStorage;
-            if (typeof origSaveCategories === 'function') {
-                window.saveCategoriesToStorage = function () {
-                    origSaveCategories();
-                    syncShopMetaToCloud();
-                };
-            }
-
-            const origSaveServiceForm = window.handleSaveService;
-            if (typeof origSaveServiceForm === 'function') {
-                window.handleSaveService = function (event) {
-                    const prevIds = new Set(services.map((s) => s.id));
-                    const editingId = document.getElementById('service-id')?.value?.trim() || '';
-                    origSaveServiceForm(event);
-
-                    const targetId = editingId || services.find((s) => !prevIds.has(s.id))?.id;
-                    if (targetId) {
-                        const savedItem = services.find((s) => s.id === targetId);
-                        if (savedItem) syncSingleServiceToCloud(savedItem);
-                    }
-                };
-            }
-
-            window.persistReorderedServices = function () {
-                syncAllServicesOrderToCloud();
-            };
-
-            const origReorderByDrag = window.reorderServiceByDrag;
-            if (typeof origReorderByDrag === 'function') {
-                window.reorderServiceByDrag = function (draggedId, targetId, insertAfter, persistNow = true) {
-                    const changed = origReorderByDrag(draggedId, targetId, insertAfter, false);
-                    if (changed && persistNow) {
-                        syncAllServicesOrderToCloud();
-                    }
-                    return changed;
-                };
-            }
-
-            const origSavePromo = window.saveServicePromotion;
-            if (typeof origSavePromo === 'function') {
-                window.saveServicePromotion = function (serviceId) {
-                    origSavePromo(serviceId);
-                    const updatedItem = services.find((s) => s.id === serviceId);
-                    if (updatedItem) syncSingleServiceToCloud(updatedItem);
-                };
-            }
-
-            const origToggleActive = window.toggleServiceActive;
-            if (typeof origToggleActive === 'function') {
-                window.toggleServiceActive = function (serviceId) {
-                    origToggleActive(serviceId);
-                    const updatedItem = services.find((s) => s.id === serviceId);
-                    if (updatedItem) syncSingleServiceToCloud(updatedItem);
-                };
-            }
-
-            const origDeleteService = window.deleteService;
-            if (typeof origDeleteService === 'function') {
-                window.deleteService = function (serviceId) {
-                    const service = services.find((s) => s.id === serviceId);
-                    const name = service ? service.title : 'este serviço';
-                    openConfirmModal(
-                        'Excluir Serviço',
-                        `Deseja realmente remover "${name}" do catálogo?`,
-                        () => {
-                            services = services.filter((s) => s.id !== serviceId).map((s, idx) => ({ ...s, position: idx }));
-                            saveServicesToStorage();
-                            deleteServiceFromCloud(serviceId);
-                            syncAllServicesOrderToCloud();
-                            renderAdminServicesList();
-                            renderAdminPromotionsList();
-                            renderClientCatalog();
-                            showToast('Serviço removido.', 'success');
-                        }
-                    );
-                };
-            }
-
-            const origRestoreDefaults = window.confirmRestoreDefaults;
-            if (typeof origRestoreDefaults === 'function') {
-                window.confirmRestoreDefaults = function () {
-                    openConfirmModal(
-                        'Restaurar Padrões Iniciais',
-                        'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
-                        async () => {
-                            const oldIds = services.map((s) => s.id);
-                            services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
-                            categories = [...DEFAULT_CATEGORIES];
-                            settings = { ...defaultSettings };
-                            activeCategory = 'Todos';
-                            saveServicesToStorage();
-                            saveCategoriesToStorage();
-                            saveSettingsToStorage();
-
-                            if (isFirebaseReady && db) {
-                                for (const oldId of oldIds) {
-                                    if (!defaultServices.some((d) => d.id === oldId)) {
-                                        await deleteServiceFromCloud(oldId);
-                                    }
-                                }
-                                for (const defSrv of services) {
-                                    await syncSingleServiceToCloud(defSrv);
-                                }
-                                await syncShopMetaToCloud();
-                            }
-
-                            resetServiceForm();
-                            applyShopSettingsToUI();
-                            renderCategorySelectOptions();
-                            renderCategoryFilters();
-                            renderClientCatalog();
-                            renderAdminServicesList();
-                            renderAdminPromotionsList();
-                            showToast('Dados padrão restaurados!', 'success');
-                        }
-                    );
-                };
-            }
-        }
-
-        function bootstrapFirebaseSync() {
-            hookCloudSyncIntoApp();
-            initRealtimeFirebase();
-        }
-
-        if (document.readyState === 'loading') {
-            window.addEventListener('DOMContentLoaded', bootstrapFirebaseSync);
-        } else {
-            bootstrapFirebaseSync();
-        }
-    </script>
-
-    <!-- ===================================================================== -->
-    <!-- LÓGICA JAVASCRIPT (PERSISTÊNCIA, UPLOAD COMPRIMIDO E INTERATIVIDADE)  -->
+    <!-- LÓGICA JAVASCRIPT (PERSISTÊNCIA LOCAL, UPLOAD E INTERATIVIDADE)       -->
     <!-- ===================================================================== -->
     <script>
         const STORAGE_KEY_SERVICES = 'estetica_auto_services_v1';
         const STORAGE_KEY_SETTINGS = 'estetica_auto_settings_v1';
         const STORAGE_KEY_CATEGORIES = 'estetica_auto_categories_v1';
         const ADMIN_PASSWORD = '1234';
-
-        const VEHICLE_TIERS = [
-            { key: 'priceMedio', label: 'Carro Médio', shortLabel: 'Carro Médio', icon: 'fa-car-side' },
-            { key: 'priceSuv', label: 'Carro SUV', shortLabel: 'Carro SUV', icon: 'fa-truck-monster' },
-            { key: 'priceCaminhonete', label: 'Caminhonete', shortLabel: 'Caminhonete', icon: 'fa-truck-pickup' }
-        ];
 
         const DEFAULT_CATEGORIES = [
             'Lavagem Técnica',
@@ -1451,27 +613,17 @@
         let pendingConfirmCallback = null;
         let secretLogoTapCount = 0;
         let secretLogoTapTimer = null;
-        let selectedBookingTierKey = 'priceMedio';
-        let selectedBookingPackageIndex = 0;
-        window.draggedServiceId = null;
-        let hasLiveReorderedDuringDrag = false;
-        let lastLiveTargetKey = '';
 
         const DEFAULT_COVER_URL = 'https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80';
-        const DEFAULT_PROJECT_LOGO_CANDIDATES = ['garagem.jpg', 'garagem.png', 'garagem.jpeg', 'garagem.webp'];
-        const FIXED_PHONE = '(19)99932-7974';
-        const FIXED_ADDRESS = 'RUA PLACIDINA FERREIRA BRAGA 580 PARQUE HIPÓLITO LIMEIRA-SP';
-        const FIXED_INSTAGRAM = '@GARAGEM.BRILHO';
+        const DEFAULT_PROJECT_LOGO_CANDIDATES = ['logo.png', 'logo.jpg', 'logo.jpeg', 'logo.webp'];
         const DEFAULT_COVER_OPACITY = 45;
-        const DEFAULT_CENTER_DESCRIPTION = 'Cuidado extremo em cada detalhe do seu veículo. Produtos importados de pH neutro, correção de pintura e proteção cerâmica de alta performance.';
+        const DEFAULT_CENTER_DESCRIPTION = 'Cuidado técnico em cada detalhe do seu veículo. Correção de pintura, higienização interna e proteção de alto rendimento.';
+
         const defaultSettings = {
-            shopName: 'GARAGEM DO BRILHO',
-            shopSlogan: 'Estética Automotiva Premium',
+            shopName: 'ESTÉTICA AUTOMOTIVA',
+            shopSlogan: 'Detalhamento & Proteção Automotiva',
             centerDescription: DEFAULT_CENTER_DESCRIPTION,
-            whatsapp: '5519999327974',
-            displayPhone: FIXED_PHONE,
-            address: FIXED_ADDRESS,
-            instagram: FIXED_INSTAGRAM,
+            whatsapp: '',
             logoImage: '',
             coverImage: DEFAULT_COVER_URL,
             coverOpacity: DEFAULT_COVER_OPACITY
@@ -1480,15 +632,10 @@
         const defaultServices = [
             {
                 id: 'srv-1',
-                position: 0,
                 title: 'Lavagem Técnica Detalhada',
                 category: 'Lavagem Técnica',
                 duration: '2h 00m',
                 price: 140.00,
-                priceMedio: 140.00,
-                priceSuv: 170.00,
-                priceCaminhonete: 200.00,
-                packages: [],
                 startingFrom: false,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1497,20 +644,16 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=900&q=80',
-                description: 'Espuma ativa pH neutro. Pincelamento de frisos. Descontaminação leve. Selante hidrofóbico.',
-                features: ['Snow Foam pH neutro', 'Limpeza de caixas de roda', 'Pretinho acetinado sem brilho artificial']
+                description: 'Lavagem minuciosa com espuma ativa de pH neutro, pincelamento de emblemas e frisos, descontaminação leve e selante rápido hidrofóbico.',
+                observations: ['Atendimento mediante agendamento', 'Veículos de grande porte sujeitos a consulta'],
+                features: ['Snow Foam pH neutro', 'Limpeza de caixas de roda', 'Acabamento acetinado']
             },
             {
                 id: 'srv-2',
-                position: 1,
                 title: 'Polimento Técnico & Correção de Pintura',
                 category: 'Polimento & Correção',
                 duration: '6h 00m',
                 price: 680.00,
-                priceMedio: 680.00,
-                priceSuv: 780.00,
-                priceCaminhonete: 890.00,
-                packages: [],
                 startingFrom: true,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1519,20 +662,16 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=900&q=80',
-                description: 'Remoção de riscos leves. Correção de swirls. Corte e refino de verniz. Brilho espelhado.',
-                features: ['Inspeção com luz de detalhe', 'Corte e refino de verniz', 'Acabamento espelhado de alta profundidade']
+                description: 'Remoção de riscos superficiais, marcas de lavagem incorreta e oxidação leve em múltiplas etapas com boinas e compostos técnicos.',
+                observations: ['Avaliação prévia da espessura do verniz', 'Riscos profundos que atingiram o primer exigem repintura'],
+                features: ['Inspeção com luz de detalhe', 'Corte e refino de verniz', 'Acabamento espelhado']
             },
             {
                 id: 'srv-3',
-                position: 2,
-                title: 'Vitrificação Cerâmica 9H (3 Anos)',
+                title: 'Vitrificação Cerâmica 9H',
                 category: 'Vitrificação',
                 duration: '8h 00m',
                 price: 1450.00,
-                priceMedio: 1450.00,
-                priceSuv: 1650.00,
-                priceCaminhonete: 1890.00,
-                packages: [],
                 startingFrom: true,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1541,20 +680,16 @@
                 featured: true,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80',
-                description: 'Escudo cerâmico 9H. Proteção contra raios UV. Repelência à água e sujeira. Até 3 anos.',
-                features: ['Proteção de até 3 anos', 'Altíssimo repelente à água e sujeira', 'Brilho vítreo intenso']
+                description: 'Revestimento cerâmico de alta resistência que protege a pintura contra raios UV, intempéries e facilita a limpeza do dia a dia.',
+                observations: ['Inclui preparação técnica da pintura', 'Evitar lavagens nos primeiros 7 dias após aplicação'],
+                features: ['Proteção cerâmica prolongada', 'Repelência à água e sujeira', 'Brilho intenso']
             },
             {
                 id: 'srv-4',
-                position: 3,
                 title: 'Higienização Interna & Hidratação de Couro',
                 category: 'Higienização Interna',
                 duration: '4h 00m',
                 price: 290.00,
-                priceMedio: 290.00,
-                priceSuv: 340.00,
-                priceCaminhonete: 390.00,
-                packages: [],
                 startingFrom: false,
                 afterEvaluation: false,
                 promoActive: false,
@@ -1563,8 +698,9 @@
                 featured: false,
                 active: true,
                 image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=900&q=80',
-                description: 'Extração em bancos e carpetes. Sanitização bactericida. Hidratação do couro. Acabamento fosco.',
-                features: ['Extração e sanitização bactericida', 'Hidratação de bancos em couro', 'Acabamento fosco original no painel']
+                description: 'Limpeza profunda de bancos, teto, carpetes e dutos com extratora, eliminando odores e finalizando com condicionador matte.',
+                observations: ['Tempo de secagem pode variar conforme o clima', 'Manchas antigas passam por avaliação prévia'],
+                features: ['Extração e sanitização interna', 'Hidratação de bancos em couro', 'Acabamento fosco original']
             }
         ];
 
@@ -1572,345 +708,54 @@
         let settings = { ...defaultSettings };
         let deferredInstallPrompt = null;
 
-        function buildDescriptionChecklistItems(rawDescription) {
-            const text = String(rawDescription || '').trim();
-            if (!text) return [];
-
-            const rawLines = text.split(/\r?\n+/);
-            const items = [];
-
-            for (const line of rawLines) {
-                const cleanLine = line.trim().replace(/^[-•✓✔*]+\s*/, '');
-                if (!cleanLine) continue;
-
-                const parts = cleanLine
-                    .split(/\.(?=\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9(]|$)|;+/g)
-                    .map((p) => p.trim().replace(/\.+$/, '').replace(/^[-•✓✔*]+\s*/, ''))
+        function parseObservationLines(rawInput) {
+            if (Array.isArray(rawInput)) {
+                return rawInput
+                    .flatMap((entry) => parseObservationLines(entry))
                     .filter(Boolean);
-
-                if (parts.length > 1) {
-                    items.push(...parts);
-                } else {
-                    items.push(cleanLine.replace(/\.+$/, ''));
-                }
             }
 
-            return items.slice(0, 16);
+            const text = String(rawInput || '').trim();
+            if (!text) return [];
+
+            return text
+                .split(/\r?\n|;+/g)
+                .map((line) => line.trim().replace(/^[-•✓✔*]+\s*/, '').trim())
+                .filter(Boolean);
         }
 
-        function renderTwoColumnCheckList(itemsList, iconColorClass = 'text-emerald-400', extraClasses = '') {
-            if (!Array.isArray(itemsList) || itemsList.length === 0) return '';
+        function renderCheckListVertical(items, iconColorClass = 'text-emerald-400', extraClasses = '') {
+            if (!Array.isArray(items) || items.length === 0) return '';
 
-            const col1 = itemsList.slice(0, 8);
-            const col2 = itemsList.slice(8, 16);
-
-            const renderCol = (colItems) => `
-                <ul class="space-y-1.5 min-w-0">
-                    ${colItems.map((txt) => `
+            return `
+                <ul class="space-y-1.5 ${extraClasses}">
+                    ${items.map((item) => `
                         <li class="flex items-start gap-2 text-xs text-gray-300 leading-snug">
                             <i class="fa-solid fa-check ${iconColorClass} text-[11px] mt-0.5 shrink-0"></i>
-                            <span class="break-words">${escapeHtml(txt)}</span>
+                            <span class="break-words">${escapeHtml(item)}</span>
                         </li>
                     `).join('')}
                 </ul>
             `;
-
-            const gridColsClass = col2.length > 0 ? 'grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5' : 'grid-cols-1';
-
-            return `
-                <div class="grid ${gridColsClass} ${extraClasses}">
-                    ${renderCol(col1)}
-                    ${col2.length > 0 ? renderCol(col2) : ''}
-                </div>
-            `;
         }
 
-        function parseOptionalPrice(val) {
-            if (val === null || val === undefined || val === '') return null;
-            const num = Number(val);
-            return (Number.isFinite(num) && num >= 0) ? num : null;
-        }
+        function updateObservationFormPreview() {
+            const textarea = document.getElementById('service-observations');
+            const previewBox = document.getElementById('service-observations-preview');
+            if (!textarea || !previewBox) return;
 
-        function normalizeServicePackages(rawPackages) {
-            if (!Array.isArray(rawPackages)) return [];
-            return rawPackages
-                .map((pkg) => {
-                    if (!pkg || typeof pkg !== 'object') return null;
-                    const label = String(pkg.label || pkg.name || '').trim();
-                    const price = parseOptionalPrice(pkg.price);
-                    if (!label || price === null) return null;
-                    return { label, price };
-                })
-                .filter(Boolean);
-        }
-
-        function normalizeServicePrices(srv) {
-            if (!srv || typeof srv !== 'object') return srv;
-            const packages = normalizeServicePackages(srv.packages);
-            const legacyPrice = parseOptionalPrice(srv.price);
-            const priceMedio = parseOptionalPrice(srv.priceMedio) !== null ? parseOptionalPrice(srv.priceMedio) : legacyPrice;
-            const priceSuv = parseOptionalPrice(srv.priceSuv);
-            const priceCaminhonete = parseOptionalPrice(srv.priceCaminhonete);
-            const firstPackagePrice = packages.length > 0 ? packages[0].price : null;
-            const fallbackSingle = priceMedio !== null ? priceMedio : (priceSuv !== null ? priceSuv : (priceCaminhonete !== null ? priceCaminhonete : firstPackagePrice));
-
-            return {
-                ...srv,
-                position: typeof srv.position === 'number' && Number.isFinite(srv.position) ? srv.position : 0,
-                packages,
-                priceMedio,
-                priceSuv,
-                priceCaminhonete,
-                price: fallbackSingle
-            };
-        }
-
-        function sortServicesByPosition() {
-            services = services
-                .map((srv, idx) => ({
-                    ...srv,
-                    position: typeof srv.position === 'number' && Number.isFinite(srv.position) ? srv.position : idx
-                }))
-                .sort((a, b) => a.position - b.position)
-                .map((srv, idx) => ({
-                    ...srv,
-                    position: idx
-                }));
-        }
-
-        function reorderServiceByDrag(draggedId, targetId, insertAfter = false, persistNow = true) {
-            if (!draggedId || !targetId || draggedId === targetId) return false;
-
-            sortServicesByPosition();
-            const fromIndex = services.findIndex((s) => s.id === draggedId);
-            if (fromIndex === -1) return false;
-
-            const [movedItem] = services.splice(fromIndex, 1);
-            let insertIndex = services.findIndex((s) => s.id === targetId);
-            if (insertIndex === -1) {
-                services.splice(fromIndex, 0, movedItem);
-                return false;
-            }
-            if (insertAfter) insertIndex += 1;
-
-            if (insertIndex === fromIndex) {
-                services.splice(fromIndex, 0, movedItem);
-                return false;
-            }
-
-            services.splice(insertIndex, 0, movedItem);
-            services = services.map((srv, idx) => ({ ...srv, position: idx }));
-
-            saveServicesToStorage();
-            renderAdminServicesList();
-            renderClientCatalog();
-
-            if (persistNow && typeof window.persistReorderedServices === 'function') {
-                window.persistReorderedServices();
-            }
-
-            return true;
-        }
-
-        function clearDragIndicators() {
-            document.querySelectorAll('.draggable-service-card').forEach((card) => {
-                card.classList.remove('is-dragging', 'drag-over-top', 'drag-over-bottom');
-            });
-        }
-
-        function handleServiceDragStart(event, serviceId) {
-            window.draggedServiceId = serviceId;
-            hasLiveReorderedDuringDrag = false;
-            lastLiveTargetKey = '';
-
-            if (event.dataTransfer) {
-                event.dataTransfer.effectAllowed = 'move';
-                try {
-                    event.dataTransfer.setData('text/plain', serviceId);
-                } catch (_) {}
-            }
-
-            const cardEl = event.currentTarget;
-            if (cardEl) {
-                setTimeout(() => {
-                    if (window.draggedServiceId === serviceId) {
-                        cardEl.classList.add('is-dragging');
-                    }
-                }, 0);
-            }
-        }
-
-        function handleServiceDragOver(event, targetId) {
-            event.preventDefault();
-            if (event.dataTransfer) {
-                event.dataTransfer.dropEffect = 'move';
-            }
-
-            const activeDraggedId = window.draggedServiceId;
-            const cardEl = event.currentTarget;
-            if (!cardEl || !activeDraggedId || activeDraggedId === targetId) return;
-
-            const rect = cardEl.getBoundingClientRect();
-            const isBelowHalf = event.clientY > rect.top + rect.height / 2;
-            const targetKey = `${targetId}:${isBelowHalf ? 'after' : 'before'}`;
-
-            if (targetKey === lastLiveTargetKey) return;
-            lastLiveTargetKey = targetKey;
-
-            const moved = reorderServiceByDrag(activeDraggedId, targetId, isBelowHalf, false);
-            if (moved) {
-                hasLiveReorderedDuringDrag = true;
-                const activeCard = document.querySelector(`.draggable-service-card[data-service-id="${activeDraggedId}"]`);
-                if (activeCard) {
-                    activeCard.classList.add('is-dragging');
-                }
-            }
-        }
-
-        function handleServiceDragLeave(event) {
-            const cardEl = event.currentTarget;
-            if (!cardEl) return;
-            if (!cardEl.contains(event.relatedTarget)) {
-                cardEl.classList.remove('drag-over-top', 'drag-over-bottom');
-            }
-        }
-
-        function handleServiceDrop(event, targetId) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            const activeDraggedId = window.draggedServiceId;
-            const cardEl = event.currentTarget;
-            let insertAfter = false;
-            if (cardEl) {
-                const rect = cardEl.getBoundingClientRect();
-                insertAfter = event.clientY > rect.top + rect.height / 2;
-            }
-
-            let sourceId = activeDraggedId;
-            if (!sourceId && event.dataTransfer) {
-                try {
-                    sourceId = event.dataTransfer.getData('text/plain');
-                } catch (_) {}
-            }
-
-            let reordered = hasLiveReorderedDuringDrag;
-            if (!reordered && sourceId && sourceId !== targetId) {
-                reordered = reorderServiceByDrag(sourceId, targetId, insertAfter, false);
-            }
-
-            clearDragIndicators();
-            window.draggedServiceId = null;
-            hasLiveReorderedDuringDrag = false;
-            lastLiveTargetKey = '';
-
-            if (reordered) {
-                const movedSrv = services.find((s) => s.id === sourceId);
-                const newPos = services.findIndex((s) => s.id === sourceId);
-                if (typeof window.persistReorderedServices === 'function') {
-                    window.persistReorderedServices();
-                }
-                showToast(`"${movedSrv ? movedSrv.title : 'Serviço'}" movido para #${newPos + 1}.`, 'success');
-            }
-        }
-
-        function handleServiceDragEnd() {
-            const wasLive = hasLiveReorderedDuringDrag;
-            const draggedId = window.draggedServiceId;
-
-            clearDragIndicators();
-            window.draggedServiceId = null;
-            hasLiveReorderedDuringDrag = false;
-            lastLiveTargetKey = '';
-
-            if (wasLive) {
-                saveServicesToStorage();
-                renderAdminServicesList();
-                renderClientCatalog();
-                if (typeof window.persistReorderedServices === 'function') {
-                    window.persistReorderedServices();
-                }
-                const movedSrv = services.find((s) => s.id === draggedId);
-                const newPos = services.findIndex((s) => s.id === draggedId);
-                showToast(`"${movedSrv ? movedSrv.title : 'Serviço'}" movido para #${newPos + 1}.`, 'success');
-            }
-        }
-
-        function getServiceAvailableTiers(srv) {
-            const normalized = normalizeServicePrices(srv);
-            return VEHICLE_TIERS
-                .map((tier) => ({
-                    ...tier,
-                    value: parseOptionalPrice(normalized[tier.key])
-                }))
-                .filter((item) => item.value !== null);
-        }
-
-        function renderServicePackageRows(packagesList = []) {
-            const container = document.getElementById('service-packages-container');
-            if (!container) return;
-
-            const rows = Array.isArray(packagesList) && packagesList.length > 0
-                ? packagesList
-                : [];
-
-            if (rows.length === 0) {
-                container.innerHTML = `<p class="text-[11px] text-gray-500">Nenhum pacote adicional cadastrado. Clique em <strong>+ Adicionar Opção</strong> para criar variações como Padrão (R$ 120,00) e Completo c/ Ozônio (R$ 180,00).</p>`;
+            const lines = parseObservationLines(textarea.value);
+            if (lines.length === 0) {
+                previewBox.innerHTML = '';
+                previewBox.classList.add('hidden');
                 return;
             }
 
-            container.innerHTML = rows.map((pkg, idx) => `
-                <div class="pkg-row flex items-center gap-2 bg-cardBg/90 border border-gray-700/80 rounded-xl p-2">
-                    <input type="text" value="${escapeHtml(pkg.label || '')}" placeholder="Ex: Pacote Completo c/ Ozônio"
-                        class="pkg-label-input flex-1 min-w-0 bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
-                    <input type="number" step="0.01" min="0" value="${pkg.price !== null && pkg.price !== undefined && pkg.price !== '' ? escapeHtml(pkg.price) : ''}" placeholder="180.00"
-                        class="pkg-price-input w-24 sm:w-28 bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
-                    <button type="button" onclick="removePackageRow(${idx})" title="Remover opção"
-                        class="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-400 text-xs transition-colors shrink-0">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function collectPackageRowsFromForm() {
-            const container = document.getElementById('service-packages-container');
-            if (!container) return { packages: [], hasInvalidRow: false };
-
-            const rowEls = Array.from(container.querySelectorAll('.pkg-row'));
-            const packages = [];
-            let hasInvalidRow = false;
-
-            for (const row of rowEls) {
-                const label = (row.querySelector('.pkg-label-input')?.value || '').trim();
-                const rawPrice = (row.querySelector('.pkg-price-input')?.value || '').trim();
-
-                if (!label && rawPrice === '') continue;
-                if (!label || rawPrice === '') {
-                    hasInvalidRow = true;
-                    continue;
-                }
-                const numPrice = parseFloat(rawPrice);
-                if (Number.isNaN(numPrice) || numPrice < 0) {
-                    hasInvalidRow = true;
-                    continue;
-                }
-                packages.push({ label, price: numPrice });
-            }
-
-            return { packages, hasInvalidRow };
-        }
-
-        function addPackageRow() {
-            const current = collectPackageRowsFromForm().packages;
-            current.push({ label: '', price: '' });
-            renderServicePackageRows(current);
-        }
-
-        function removePackageRow(indexToRemove) {
-            const current = collectPackageRowsFromForm().packages;
-            const filtered = current.filter((_, idx) => idx !== indexToRemove);
-            renderServicePackageRows(filtered);
+            previewBox.classList.remove('hidden');
+            previewBox.innerHTML = `
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Prévia da lista:</span>
+                ${renderCheckListVertical(lines, 'text-emerald-400')}
+            `;
         }
 
         function loadDataFromStorage() {
@@ -1938,20 +783,18 @@
                 if (savedServices) {
                     const parsedServices = JSON.parse(savedServices);
                     services = Array.isArray(parsedServices)
-                        ? parsedServices.map((s, idx) => normalizeServicePrices({
-                            ...s,
-                            position: typeof s.position === 'number' && Number.isFinite(s.position) ? s.position : idx
+                        ? parsedServices.map((srv) => ({
+                            ...srv,
+                            observations: parseObservationLines(srv.observations)
                         }))
-                        : defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
+                        : [...defaultServices];
                 } else {
-                    services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
+                    services = [...defaultServices];
                 }
             } catch (error) {
                 console.error('Erro ao ler serviços do localStorage:', error);
-                services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
+                services = [...defaultServices];
             }
-
-            sortServicesByPosition();
 
             services.forEach((srv) => {
                 if (srv && srv.category && !categories.some((c) => c.toLowerCase() === String(srv.category).trim().toLowerCase())) {
@@ -1974,9 +817,6 @@
                         centerDescription: (typeof parsedSettings.centerDescription === 'string' && parsedSettings.centerDescription.trim())
                             ? parsedSettings.centerDescription
                             : DEFAULT_CENTER_DESCRIPTION,
-                        displayPhone: parsedSettings.displayPhone || FIXED_PHONE,
-                        address: parsedSettings.address || FIXED_ADDRESS,
-                        instagram: parsedSettings.instagram || FIXED_INSTAGRAM,
                         coverOpacity: Number.isFinite(parsedOpacity) ? Math.min(100, Math.max(10, parsedOpacity)) : DEFAULT_COVER_OPACITY
                     };
                 } else {
@@ -2076,14 +916,6 @@
 
             saveCategoriesToStorage();
             saveServicesToStorage();
-            if (typeof syncShopMetaToCloud === 'function') syncShopMetaToCloud();
-            if (typeof syncSingleServiceToCloud === 'function') {
-                services.forEach((srv) => {
-                    if (String(srv.category || '').toLowerCase() === cleanName.toLowerCase()) {
-                        syncSingleServiceToCloud(srv);
-                    }
-                });
-            }
 
             renderCategorySelectOptions(cleanName);
             renderCategoryFilters();
@@ -2182,11 +1014,6 @@
                             return srv;
                         });
                         saveServicesToStorage();
-                        if (typeof syncSingleServiceToCloud === 'function') {
-                            services.forEach((srv) => {
-                                if (srv.category === fallbackCat) syncSingleServiceToCloud(srv);
-                            });
-                        }
                     }
 
                     if (activeCategory.toLowerCase() === targetCat.toLowerCase()) {
@@ -2194,7 +1021,6 @@
                     }
 
                     saveCategoriesToStorage();
-                    if (typeof syncShopMetaToCloud === 'function') syncShopMetaToCloud();
 
                     renderCategorySelectOptions(fallbackCat);
                     renderCategoryFilters();
@@ -2232,7 +1058,6 @@
 
             categories.push(newCat);
             saveCategoriesToStorage();
-            if (typeof syncShopMetaToCloud === 'function') syncShopMetaToCloud();
             renderCategorySelectOptions(newCat);
             renderCategoryFilters();
             renderAdminCategoriesList();
@@ -2433,20 +1258,18 @@
         }
 
         function switchAdminSubmenu(submenu) {
-            currentAdminSubmenu = ['services', 'identity', 'promotions', 'database'].includes(submenu) ? submenu : 'services';
+            currentAdminSubmenu = ['services', 'identity', 'promotions'].includes(submenu) ? submenu : 'services';
 
             const panels = {
                 services: document.getElementById('admin-submenu-services'),
                 identity: document.getElementById('admin-submenu-identity'),
-                promotions: document.getElementById('admin-submenu-promotions'),
-                database: document.getElementById('admin-submenu-database')
+                promotions: document.getElementById('admin-submenu-promotions')
             };
 
             const tabs = {
                 services: document.getElementById('admin-tab-services'),
                 identity: document.getElementById('admin-tab-identity'),
-                promotions: document.getElementById('admin-tab-promotions'),
-                database: document.getElementById('admin-tab-database')
+                promotions: document.getElementById('admin-tab-promotions')
             };
 
             Object.keys(panels).forEach((key) => {
@@ -2538,7 +1361,7 @@
                 settings.logoImage = compressedLogo;
                 saveSettingsToStorage();
                 applyShopSettingsToUI();
-                showToast('Logo da estética atualizada!', 'success');
+                showToast('Logo atualizada!', 'success');
             } catch (error) {
                 showToast(error.message || 'Erro ao enviar logo.', 'error');
             }
@@ -2604,25 +1427,12 @@
             const title = document.getElementById('service-title').value.trim();
             const category = document.getElementById('service-category').value;
             const duration = document.getElementById('service-duration').value.trim();
-
-            const packageResult = collectPackageRowsFromForm();
-            if (packageResult.hasInvalidRow) {
-                showToast('Preencha o nome e o valor válido (R$) de cada opção/pacote adicionado.', 'error');
-                return;
-            }
-            const packages = packageResult.packages;
-
-            const rawMedio = document.getElementById('service-price-medio').value.trim();
-            const rawSuv = document.getElementById('service-price-suv').value.trim();
-            const rawCaminhonete = document.getElementById('service-price-caminhonete').value.trim();
-
-            const parsedMedio = rawMedio === '' ? null : parseFloat(rawMedio);
-            const parsedSuv = rawSuv === '' ? null : parseFloat(rawSuv);
-            const parsedCaminhonete = rawCaminhonete === '' ? null : parseFloat(rawCaminhonete);
-
+            const rawPrice = document.getElementById('service-price').value.trim();
+            const parsedPrice = rawPrice === '' ? null : parseFloat(rawPrice);
             const startingFrom = document.getElementById('service-starting-from').checked;
             const afterEvaluation = document.getElementById('service-after-evaluation').checked;
             const description = document.getElementById('service-description').value.trim();
+            const observations = parseObservationLines(document.getElementById('service-observations').value);
             const rawFeatures = document.getElementById('service-features').value;
             const featured = document.getElementById('service-featured').checked;
             const active = document.getElementById('service-active').checked;
@@ -2632,68 +1442,53 @@
                 return;
             }
 
-            if (
-                (rawMedio !== '' && (Number.isNaN(parsedMedio) || parsedMedio < 0)) ||
-                (rawSuv !== '' && (Number.isNaN(parsedSuv) || parsedSuv < 0)) ||
-                (rawCaminhonete !== '' && (Number.isNaN(parsedCaminhonete) || parsedCaminhonete < 0))
-            ) {
-                showToast('Informe valores válidos em reais ou deixe em branco.', 'error');
+            if (rawPrice !== '' && (Number.isNaN(parsedPrice) || parsedPrice < 0)) {
+                showToast('Informe um valor válido em reais ou deixe em branco.', 'error');
                 return;
             }
 
-            const firstPackagePrice = packages.length > 0 ? packages[0].price : null;
-            const baseSinglePrice = parsedMedio !== null ? parsedMedio : (parsedSuv !== null ? parsedSuv : (parsedCaminhonete !== null ? parsedCaminhonete : firstPackagePrice));
-
             const features = rawFeatures
-                .split(/[,\n]+/)
-                .map((item) => item.trim().replace(/^[-•✓✔*]+\s*/, ''))
+                .split(',')
+                .map((item) => item.trim())
                 .filter(Boolean);
 
             if (idField) {
                 const index = services.findIndex((s) => s.id === idField);
                 if (index !== -1) {
-                    services[index] = normalizeServicePrices({
+                    services[index] = {
                         ...services[index],
                         title,
                         category,
                         duration,
-                        price: baseSinglePrice,
-                        priceMedio: parsedMedio,
-                        priceSuv: parsedSuv,
-                        priceCaminhonete: parsedCaminhonete,
-                        packages,
+                        price: parsedPrice,
                         startingFrom,
                         afterEvaluation,
                         image: currentUploadedBase64,
                         description,
+                        observations,
                         features,
                         featured,
                         active
-                    });
+                    };
                     showToast('Serviço atualizado com sucesso!', 'success');
                 }
             } else {
-                const newService = normalizeServicePrices({
+                const newService = {
                     id: 'srv-' + Date.now(),
-                    position: 0,
                     title,
                     category,
                     duration,
-                    price: baseSinglePrice,
-                    priceMedio: parsedMedio,
-                    priceSuv: parsedSuv,
-                    priceCaminhonete: parsedCaminhonete,
-                    packages,
+                    price: parsedPrice,
                     startingFrom,
                     afterEvaluation,
                     image: currentUploadedBase64,
                     description,
+                    observations,
                     features,
                     featured,
                     active
-                });
+                };
                 services.unshift(newService);
-                services = services.map((srv, idx) => ({ ...srv, position: idx }));
                 showToast('Novo serviço adicionado ao catálogo!', 'success');
             }
 
@@ -2739,7 +1534,7 @@
             if (!listContainer || !countBadge) return;
 
             const activePromoCount = services.filter((s) => Boolean(s.promoActive)).length;
-            countBadge.textContent = `${activePromoCount} em promoção`;
+            countBadge.textContent = `${activePromoCount} ${activePromoCount === 1 ? 'em promoção' : 'em promoção'}`;
 
             if (services.length === 0) {
                 listContainer.innerHTML = `
@@ -2751,15 +1546,8 @@
             }
 
             listContainer.innerHTML = services.map((srv) => {
-                const packages = normalizeServicePackages(srv.packages);
-                const tiers = getServiceAvailableTiers(srv);
-                const basePriceLabel = srv.afterEvaluation
-                    ? 'Valor após avaliação'
-                    : (packages.length > 0
-                        ? packages.map((p) => `${p.label}: ${formatCurrency(p.price)}`).join(' • ')
-                        : (tiers.length > 0
-                            ? tiers.map((t) => `${t.shortLabel}: ${formatCurrency(t.value)}`).join(' • ')
-                            : 'Sem valor fixo'));
+                const hasBasePrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+                const basePriceLabel = hasBasePrice ? formatCurrency(srv.price) : (srv.afterEvaluation ? 'Valor após avaliação' : 'Sem valor fixo');
                 const promoPriceVal = (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? srv.promoPrice : '';
                 const badgeVal = srv.promoBadge || 'Oferta Especial';
 
@@ -2777,7 +1565,7 @@
                                         ${srv.promoActive ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/20 border border-autoGold/50 text-autoGold text-[11px] font-bold">Em Promoção</span>` : ''}
                                     </div>
                                     <p class="text-xs text-gray-400">
-                                        ${escapeHtml(srv.category)} • <strong class="text-gray-200">${basePriceLabel}</strong>
+                                        ${escapeHtml(srv.category)} • Valor atual: <strong class="text-gray-200">${basePriceLabel}</strong>
                                     </p>
                                 </div>
                             </div>
@@ -2815,25 +1603,23 @@
         }
 
         function editService(serviceId) {
-            const rawService = services.find((s) => s.id === serviceId);
-            if (!rawService) return;
-            const service = normalizeServicePrices(rawService);
+            const service = services.find((s) => s.id === serviceId);
+            if (!service) return;
 
             document.getElementById('service-id').value = service.id;
             document.getElementById('service-title').value = service.title;
             renderCategorySelectOptions(service.category);
             syncEditCategoryNameInput();
             document.getElementById('service-duration').value = service.duration;
-
-            renderServicePackageRows(service.packages || []);
-
-            document.getElementById('service-price-medio').value = service.priceMedio !== null ? service.priceMedio : '';
-            document.getElementById('service-price-suv').value = service.priceSuv !== null ? service.priceSuv : '';
-            document.getElementById('service-price-caminhonete').value = service.priceCaminhonete !== null ? service.priceCaminhonete : '';
-
+            document.getElementById('service-price').value = (service.price !== null && service.price !== undefined && service.price !== '') ? service.price : '';
             document.getElementById('service-starting-from').checked = Boolean(service.startingFrom);
             document.getElementById('service-after-evaluation').checked = Boolean(service.afterEvaluation);
             document.getElementById('service-description').value = service.description;
+
+            const obsList = parseObservationLines(service.observations);
+            document.getElementById('service-observations').value = obsList.join('\n');
+            updateObservationFormPreview();
+
             document.getElementById('service-features').value = (service.features || []).join(', ');
             document.getElementById('service-featured').checked = Boolean(service.featured);
             document.getElementById('service-active').checked = Boolean(service.active);
@@ -2856,10 +1642,9 @@
         function resetServiceForm() {
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
-            renderServicePackageRows([]);
-            document.getElementById('service-price-medio').value = '';
-            document.getElementById('service-price-suv').value = '';
-            document.getElementById('service-price-caminhonete').value = '';
+            document.getElementById('service-price').value = '';
+            document.getElementById('service-observations').value = '';
+            updateObservationFormPreview();
             document.getElementById('service-after-evaluation').checked = false;
             document.getElementById('service-active').checked = true;
             clearImage();
@@ -2887,7 +1672,7 @@
                 'Excluir Serviço',
                 `Deseja realmente remover "${name}" do catálogo?`,
                 () => {
-                    services = services.filter((s) => s.id !== serviceId).map((s, idx) => ({ ...s, position: idx }));
+                    services = services.filter((s) => s.id !== serviceId);
                     saveServicesToStorage();
                     renderAdminServicesList();
                     renderClientCatalog();
@@ -2901,24 +1686,21 @@
             settings.shopName = document.getElementById('setting-shop-name').value.trim() || defaultSettings.shopName;
             settings.shopSlogan = document.getElementById('setting-shop-slogan').value.trim() || defaultSettings.shopSlogan;
             settings.centerDescription = document.getElementById('setting-center-description').value.trim() || DEFAULT_CENTER_DESCRIPTION;
-            settings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || defaultSettings.whatsapp;
-            settings.displayPhone = document.getElementById('setting-display-phone').value.trim() || FIXED_PHONE;
-            settings.address = document.getElementById('setting-address').value.trim() || FIXED_ADDRESS;
-            settings.instagram = document.getElementById('setting-instagram').value.trim() || FIXED_INSTAGRAM;
+            settings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || '';
             settings.coverOpacity = Math.min(100, Math.max(10, Number(document.getElementById('setting-cover-opacity').value) || DEFAULT_COVER_OPACITY));
 
             saveSettingsToStorage();
             applyShopSettingsToUI();
             renderClientCatalog();
-            showToast('Dados da estética atualizados!', 'success');
+            showToast('Configurações atualizadas!', 'success');
         }
 
         function confirmRestoreDefaults() {
             openConfirmModal(
                 'Restaurar Padrões Iniciais',
-                'Isso redefinirá os serviços de exemplo, categorias e configurações da loja. Deseja continuar?',
+                'Isso redefinirá os serviços de exemplo, categorias e configurações iniciais. Deseja continuar?',
                 () => {
-                    services = defaultServices.map((s, idx) => normalizeServicePrices({ ...s, position: idx }));
+                    services = [...defaultServices];
                     categories = [...DEFAULT_CATEGORIES];
                     settings = { ...defaultSettings };
                     activeCategory = 'Todos';
@@ -2954,32 +1736,6 @@
             setTextIfExists('hero-center-description', settings.centerDescription || DEFAULT_CENTER_DESCRIPTION);
             setTextIfExists('footer-shop-name', settings.shopName);
             document.title = `${settings.shopName} | Catálogo Digital`;
-
-            const phoneLink = document.getElementById('hero-phone-link');
-            const phoneVal = (settings.displayPhone || FIXED_PHONE).trim();
-            setTextIfExists('hero-phone-text', phoneVal);
-            if (phoneLink) {
-                const telDigits = phoneVal.replace(/\D/g, '');
-                phoneLink.href = telDigits ? `tel:+55${telDigits}` : 'tel:+5519999327974';
-                phoneLink.classList.remove('hidden');
-            }
-
-            const addressLink = document.getElementById('hero-address-link');
-            const addressVal = (settings.address || FIXED_ADDRESS).trim();
-            setTextIfExists('hero-address-text', addressVal);
-            if (addressLink) {
-                addressLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressVal)}`;
-                addressLink.classList.remove('hidden');
-            }
-
-            const instaLink = document.getElementById('hero-instagram-link');
-            const instaRaw = (settings.instagram || FIXED_INSTAGRAM).trim();
-            const handleClean = instaRaw.replace(/^@+/, '');
-            setTextIfExists('hero-instagram-text', '@' + handleClean);
-            if (instaLink) {
-                instaLink.href = `https://instagram.com/${encodeURIComponent(handleClean)}`;
-                instaLink.classList.remove('hidden');
-            }
 
             const activeCover = settings.coverImage || DEFAULT_COVER_URL;
             const heroCoverEl = document.getElementById('hero-cover-image');
@@ -3019,16 +1775,21 @@
             setValueIfExists('setting-shop-name', settings.shopName);
             setValueIfExists('setting-shop-slogan', settings.shopSlogan);
             setValueIfExists('setting-center-description', settings.centerDescription || DEFAULT_CENTER_DESCRIPTION);
-            setValueIfExists('setting-whatsapp', settings.whatsapp);
-            setValueIfExists('setting-display-phone', settings.displayPhone || FIXED_PHONE);
-            setValueIfExists('setting-address', settings.address || FIXED_ADDRESS);
-            setValueIfExists('setting-instagram', settings.instagram || FIXED_INSTAGRAM);
+            setValueIfExists('setting-whatsapp', settings.whatsapp || '');
 
             const headerWaBtn = document.getElementById('header-whatsapp-btn');
             if (headerWaBtn) {
-                const cleanPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
-                const generalMsg = encodeURIComponent(`Olá! Vim pelo catálogo digital da *${settings.shopName}* e gostaria de tirar uma dúvida.`);
-                headerWaBtn.href = `https://wa.me/${cleanPhone}?text=${generalMsg}`;
+                const cleanPhone = (settings.whatsapp || '').replace(/\D/g, '');
+                if (cleanPhone) {
+                    headerWaBtn.classList.remove('hidden');
+                    headerWaBtn.classList.add('flex');
+                    const generalMsg = encodeURIComponent(`Olá! Vim pelo catálogo digital da *${settings.shopName}* e gostaria de tirar uma dúvida.`);
+                    headerWaBtn.href = `https://wa.me/${cleanPhone}?text=${generalMsg}`;
+                } else {
+                    headerWaBtn.classList.add('hidden');
+                    headerWaBtn.classList.remove('flex');
+                    headerWaBtn.href = '#';
+                }
             }
 
             updateDynamicManifest();
@@ -3049,7 +1810,7 @@
                 return navImg.getAttribute('src');
             }
 
-            return './garagem.jpg';
+            return './logo.png';
         }
 
         function buildManifestIconDataUrl(size) {
@@ -3086,7 +1847,7 @@
                 ctx.font = `800 ${Math.round(size * 0.28)}px Inter, sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText('GB', size / 2, size * 0.52);
+                ctx.fillText('EA', size / 2, size * 0.52);
 
                 return canvas.toDataURL('image/png');
             } catch (e) {
@@ -3101,7 +1862,7 @@
 
                 const appleIconEl = document.getElementById('pwa-apple-icon');
                 if (appleIconEl) {
-                    appleIconEl.href = activeLogo || './garagem.jpg';
+                    appleIconEl.href = activeLogo || './logo.png';
                 }
 
                 if (!activeLogo || !activeLogo.startsWith('data:image/')) {
@@ -3120,33 +1881,12 @@
 
                 const baseUrl = new URL('./', window.location.href).href;
                 const startUrl = baseUrl;
-                const appIdUrl = new URL('./', window.location.pathname || '/').pathname || '/garagem-do-brilho/';
-
-                const iconEntries = [
-                    {
-                        src: icon192,
-                        sizes: '192x192',
-                        type: 'image/png',
-                        purpose: 'any'
-                    },
-                    {
-                        src: icon512,
-                        sizes: '512x512',
-                        type: 'image/png',
-                        purpose: 'any'
-                    },
-                    {
-                        src: icon512,
-                        sizes: '512x512',
-                        type: 'image/png',
-                        purpose: 'maskable'
-                    }
-                ];
+                const appIdUrl = new URL('./', window.location.pathname || '/').pathname || '/estetica-automotiva/';
 
                 const manifestObj = {
                     id: appIdUrl,
-                    name: settings.shopName || 'Garagem do Brilho',
-                    short_name: (settings.shopName || 'Garagem Brilho').slice(0, 12),
+                    name: settings.shopName || 'Estética Automotiva',
+                    short_name: (settings.shopName || 'Estética').slice(0, 12),
                     description: settings.centerDescription || DEFAULT_CENTER_DESCRIPTION,
                     start_url: startUrl,
                     scope: baseUrl,
@@ -3156,7 +1896,11 @@
                     background_color: '#0B0F19',
                     theme_color: '#0B0F19',
                     prefer_related_applications: false,
-                    icons: iconEntries
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+                    ]
                 };
 
                 const manifestJson = JSON.stringify(manifestObj);
@@ -3270,8 +2014,6 @@
         }
 
         function renderClientCatalog() {
-            sortServicesByPosition();
-
             const grid = document.getElementById('services-grid');
             const emptyState = document.getElementById('empty-catalog-state');
             const searchQuery = (document.getElementById('search-service-input')?.value || '').trim().toLowerCase();
@@ -3294,125 +2036,46 @@
 
             emptyState.classList.add('hidden');
 
-            grid.innerHTML = filtered.map((rawSrv) => {
-                const srv = normalizeServicePrices(rawSrv);
-                const packages = normalizeServicePackages(srv.packages);
-                const availableTiers = getServiceAvailableTiers(srv);
+            grid.innerHTML = filtered.map((srv) => {
+                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+                const formattedPrice = hasValidPrice ? formatCurrency(srv.price) : '';
+                const pricePrefix = (hasValidPrice && srv.startingFrom) ? '<span class="block text-[11px] font-medium text-gray-400">A partir de</span>' : '';
+
                 const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
                 const formattedPromoPrice = hasPromoPrice ? formatCurrency(srv.promoPrice) : '';
 
-                let priceBlockHtml = '';
+                let priceDisplayHtml = '<span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>';
                 if (srv.afterEvaluation) {
-                    priceBlockHtml = `
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>
-                            <button type="button" onclick="openBookingModal('${srv.id}')"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
-                                <i class="fa-solid fa-calendar-check text-sm"></i>
-                                <span>Agendar</span>
-                            </button>
-                        </div>
-                    `;
-                } else if (packages.length > 0) {
-                    const pkgCols = packages.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
-                    priceBlockHtml = `
-                        <div class="space-y-3">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold">Opções / Pacotes:</span>
-                            <div class="grid ${pkgCols} gap-2">
-                                ${packages.map((pkg, pIdx) => `
-                                    <button type="button" onclick="openBookingModal('${srv.id}', '', ${pIdx})"
-                                        title="Agendar ${escapeHtml(pkg.label)}"
-                                        class="bg-darkBg/90 hover:bg-darkBg border border-gray-800 hover:border-autoGold/70 rounded-xl px-3 py-2 text-left transition-all group/pkg flex items-center justify-between gap-2">
-                                        <span class="text-[11px] font-semibold text-gray-200 group-hover/pkg:text-autoGold leading-snug">${escapeHtml(pkg.label)}</span>
-                                        <span class="text-xs sm:text-sm font-extrabold text-white shrink-0">${formatCurrency(pkg.price)}</span>
-                                    </button>
-                                `).join('')}
-                            </div>
-                            ${srv.promoActive && hasPromoPrice ? `
-                                <div class="flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-1.5">
-                                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Condição Promocional</span>
-                                    <span class="text-sm font-extrabold text-autoGold">${formattedPromoPrice}</span>
-                                </div>
-                            ` : ''}
-                            <button type="button" onclick="openBookingModal('${srv.id}', '', 0)"
-                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20">
-                                <i class="fa-solid fa-calendar-check text-sm"></i>
-                                <span>Agendar Serviço</span>
-                            </button>
-                        </div>
-                    `;
+                    priceDisplayHtml = `<span class="text-sm sm:text-base font-bold text-autoGold">Valor após avaliação</span>`;
                 } else if (srv.promoActive && hasPromoPrice) {
-                    priceBlockHtml = `
-                        <div class="space-y-3">
-                            ${availableTiers.length > 0 ? `
-                                <div class="grid grid-cols-3 gap-1.5">
-                                    ${availableTiers.map((tier) => `
-                                        <div class="bg-darkBg/80 border border-gray-800 rounded-xl px-2 py-1.5 text-center">
-                                            <span class="block text-[10px] font-semibold text-gray-400 truncate">${escapeHtml(tier.shortLabel)}</span>
-                                            <span class="block text-xs font-bold text-gray-400 line-through">${formatCurrency(tier.value)}</span>
-                                        </div>
-                                    `).join('')}
-                                </div>
-                            ` : ''}
-                            <div class="flex items-center justify-between gap-3">
-                                <div>
-                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Valor Promocional</span>
-                                    <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formattedPromoPrice}</span>
-                                </div>
-                                <button type="button" onclick="openBookingModal('${srv.id}')"
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
-                                    <i class="fa-solid fa-calendar-check text-sm"></i>
-                                    <span>Agendar</span>
-                                </button>
-                            </div>
-                        </div>
+                    priceDisplayHtml = `
+                        ${hasValidPrice ? `<span class="block text-xs text-gray-400 line-through">${formattedPrice}</span>` : ''}
+                        <span class="text-lg sm:text-xl font-extrabold text-autoGold">${formattedPromoPrice}</span>
                     `;
-                } else if (availableTiers.length > 0) {
-                    const colsClass = availableTiers.length === 1
-                        ? 'grid-cols-1'
-                        : (availableTiers.length === 2 ? 'grid-cols-2' : 'grid-cols-3');
-
-                    priceBlockHtml = `
-                        <div class="space-y-3">
-                            ${srv.startingFrom ? '<span class="block text-[10px] font-bold uppercase tracking-wider text-gray-400">Valores a partir de:</span>' : ''}
-                            <div class="grid ${colsClass} gap-1.5">
-                                ${availableTiers.map((tier) => `
-                                    <button type="button" onclick="openBookingModal('${srv.id}', '${tier.key}')"
-                                        title="Agendar para ${escapeHtml(tier.label)}"
-                                        class="bg-darkBg/90 hover:bg-darkBg border border-gray-800 hover:border-electricBlue/60 rounded-xl px-2 py-2 text-center transition-all group/tier">
-                                        <span class="block text-[10px] font-semibold text-gray-400 group-hover/tier:text-electricBlue truncate">${escapeHtml(tier.shortLabel)}</span>
-                                        <span class="block text-xs sm:text-sm font-extrabold text-white mt-0.5">${formatCurrency(tier.value)}</span>
-                                    </button>
-                                `).join('')}
-                            </div>
-                            <button type="button" onclick="openBookingModal('${srv.id}')"
-                                class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20">
-                                <i class="fa-solid fa-calendar-check text-sm"></i>
-                                <span>Agendar Serviço</span>
-                            </button>
-                        </div>
-                    `;
-                } else {
-                    priceBlockHtml = `
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-xs sm:text-sm font-semibold text-gray-400">Sob consulta</span>
-                            <button type="button" onclick="openBookingModal('${srv.id}')"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
-                                <i class="fa-solid fa-calendar-check text-sm"></i>
-                                <span>Agendar</span>
-                            </button>
-                        </div>
+                } else if (hasValidPrice) {
+                    priceDisplayHtml = `
+                        ${pricePrefix}
+                        <span class="text-lg sm:text-xl font-extrabold text-white">${formattedPrice}</span>
                     `;
                 }
 
-                const descriptionItems = buildDescriptionChecklistItems(srv.description);
-                const descriptionListHtml = renderTwoColumnCheckList(descriptionItems, 'text-emerald-400', 'mb-4');
-
-                const featuresList = Array.isArray(srv.features) ? srv.features.slice(0, 16) : [];
-                const featuresHtml = featuresList.length > 0
-                    ? `<div class="mb-5 border-t border-gray-800/80 pt-3">
-                        ${renderTwoColumnCheckList(featuresList, 'text-electricBlue', '')}
+                const observationsList = parseObservationLines(srv.observations);
+                const observationsHtml = observationsList.length > 0
+                    ? `<div class="mb-4 bg-darkBg/60 border border-gray-800/90 rounded-xl p-3">
+                        <span class="block text-[10px] font-bold uppercase tracking-wider text-autoGold mb-1.5">Observações</span>
+                        ${renderCheckListVertical(observationsList, 'text-emerald-400')}
                        </div>`
+                    : '';
+
+                const featuresHtml = (srv.features && srv.features.length > 0)
+                    ? `<ul class="space-y-1.5 mb-5 border-t border-gray-800/80 pt-3.5">
+                        ${srv.features.slice(0, 3).map((feat) => `
+                            <li class="flex items-center gap-2 text-xs text-gray-300">
+                                <i class="fa-solid fa-check text-electricBlue text-[11px] shrink-0"></i>
+                                <span>${escapeHtml(feat)}</span>
+                            </li>
+                        `).join('')}
+                       </ul>`
                     : '';
 
                 const promoBadgeLabel = escapeHtml(srv.promoBadge || 'Promoção');
@@ -3453,148 +2116,48 @@
                             </div>
 
                             <div class="p-5 sm:p-6">
-                                <h3 class="text-lg sm:text-xl font-bold text-white mb-3 group-hover:text-electricBlue transition-colors">
+                                <h3 class="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-electricBlue transition-colors">
                                     ${escapeHtml(srv.title)}
                                 </h3>
-                                ${descriptionListHtml}
+                                <p class="text-xs sm:text-sm text-gray-400 leading-relaxed mb-4">
+                                    ${escapeHtml(srv.description)}
+                                </p>
+                                ${observationsHtml}
                                 ${featuresHtml}
                             </div>
                         </div>
 
-                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3.5 border-t border-gray-800/80">
-                            ${priceBlockHtml}
+                        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-gray-800/80 flex items-center justify-between gap-3">
+                            <div>
+                                ${priceDisplayHtml}
+                            </div>
+
+                            <button type="button" onclick="openBookingModal('${srv.id}')"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-electricBlue/20 shrink-0">
+                                <i class="fa-solid fa-calendar-check text-sm"></i>
+                                <span>Agendar</span>
+                            </button>
                         </div>
                     </article>
                 `;
             }).join('');
         }
 
-        function updateBookingModalSubtitle(srv) {
-            const packages = normalizeServicePackages(srv.packages);
-            const availableTiers = getServiceAvailableTiers(srv);
-            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
-            const selectedPkg = packages[selectedBookingPackageIndex] || packages[0] || null;
-            const selectedTier = availableTiers.find((t) => t.key === selectedBookingTierKey) || availableTiers[0] || null;
-
-            let priceText = 'Sob consulta';
-            if (srv.afterEvaluation) {
-                priceText = 'Valor após avaliação';
-            } else if (selectedPkg) {
-                priceText = `${selectedPkg.label} • ${formatCurrency(selectedPkg.price)}`;
-            } else if (srv.promoActive && hasPromoPrice) {
-                priceText = `${selectedTier ? `${selectedTier.label} • ` : ''}Promocional ${formatCurrency(srv.promoPrice)}`;
-            } else if (selectedTier) {
-                priceText = `${selectedTier.label} • ${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(selectedTier.value)}`;
-            }
-
-            document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
-        }
-
-        function selectBookingPackage(serviceId, pkgIndex) {
-            const rawSrv = services.find((s) => s.id === serviceId);
-            if (!rawSrv) return;
-            const srv = normalizeServicePrices(rawSrv);
-            selectedBookingPackageIndex = pkgIndex;
-            renderBookingPackageSelector(srv);
-            updateBookingModalSubtitle(srv);
-        }
-
-        function renderBookingPackageSelector(srv) {
-            const wrapper = document.getElementById('booking-packages-wrapper');
-            const optionsContainer = document.getElementById('booking-packages-options');
-            if (!wrapper || !optionsContainer) return;
-
-            const packages = normalizeServicePackages(srv.packages);
-            if (srv.afterEvaluation || packages.length === 0) {
-                wrapper.classList.add('hidden');
-                optionsContainer.innerHTML = '';
-                return;
-            }
-
-            if (selectedBookingPackageIndex < 0 || selectedBookingPackageIndex >= packages.length) {
-                selectedBookingPackageIndex = 0;
-            }
-
-            wrapper.classList.remove('hidden');
-            optionsContainer.innerHTML = packages.map((pkg, idx) => {
-                const isSelected = idx === selectedBookingPackageIndex;
-                const activeCls = 'bg-autoGold/15 border-autoGold text-white shadow-md shadow-autoGold/10';
-                const inactiveCls = 'bg-darkBg border-gray-700 text-gray-300 hover:border-gray-500';
-                return `
-                    <button type="button" onclick="selectBookingPackage('${srv.id}', ${idx})"
-                        class="p-2.5 rounded-xl border text-left transition-all ${isSelected ? activeCls : inactiveCls}">
-                        <span class="block text-[11px] font-bold ${isSelected ? 'text-autoGold' : 'text-gray-200'} leading-snug">${escapeHtml(pkg.label)}</span>
-                        <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(pkg.price)}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectBookingVehicleTier(serviceId, tierKey) {
-            const rawSrv = services.find((s) => s.id === serviceId);
-            if (!rawSrv) return;
-            const srv = normalizeServicePrices(rawSrv);
-            selectedBookingTierKey = tierKey;
-            renderBookingTierSelector(srv);
-            updateBookingModalSubtitle(srv);
-        }
-
-        function renderBookingTierSelector(srv) {
-            const wrapper = document.getElementById('booking-vehicle-size-wrapper');
-            const optionsContainer = document.getElementById('booking-vehicle-size-options');
-            if (!wrapper || !optionsContainer) return;
-
-            const packages = normalizeServicePackages(srv.packages);
-            const availableTiers = getServiceAvailableTiers(srv);
-            if (srv.afterEvaluation || packages.length > 0 || availableTiers.length === 0) {
-                wrapper.classList.add('hidden');
-                optionsContainer.innerHTML = '';
-                return;
-            }
-
-            if (!availableTiers.some((t) => t.key === selectedBookingTierKey)) {
-                selectedBookingTierKey = availableTiers[0].key;
-            }
-
-            wrapper.classList.remove('hidden');
-            optionsContainer.innerHTML = availableTiers.map((tier) => {
-                const isSelected = tier.key === selectedBookingTierKey;
-                const activeCls = 'bg-electricBlue/15 border-electricBlue text-white shadow-md shadow-electricBlue/10';
-                const inactiveCls = 'bg-darkBg border-gray-700 text-gray-300 hover:border-gray-500';
-                return `
-                    <button type="button" onclick="selectBookingVehicleTier('${srv.id}', '${tier.key}')"
-                        class="p-2.5 rounded-xl border text-center transition-all ${isSelected ? activeCls : inactiveCls}">
-                        <span class="block text-[11px] font-bold ${isSelected ? 'text-electricBlue' : 'text-gray-300'}">${escapeHtml(tier.shortLabel)}</span>
-                        <span class="block text-xs font-extrabold text-white mt-0.5">${formatCurrency(tier.value)}</span>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function openBookingModal(serviceId, preferredTierKey = '', preferredPackageIndex = 0) {
-            const rawSrv = services.find((s) => s.id === serviceId);
-            if (!rawSrv) return;
-            const srv = normalizeServicePrices(rawSrv);
+        function openBookingModal(serviceId) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) return;
 
             document.getElementById('booking-service-id').value = srv.id;
 
-            const packages = normalizeServicePackages(srv.packages);
-            selectedBookingPackageIndex = (typeof preferredPackageIndex === 'number' && preferredPackageIndex >= 0 && preferredPackageIndex < packages.length)
-                ? preferredPackageIndex
-                : 0;
+            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+            const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
+            const priceText = srv.afterEvaluation
+                ? 'Valor após avaliação'
+                : ((srv.promoActive && hasPromoPrice)
+                    ? formatCurrency(srv.promoPrice)
+                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
 
-            const availableTiers = getServiceAvailableTiers(srv);
-            if (preferredTierKey && availableTiers.some((t) => t.key === preferredTierKey)) {
-                selectedBookingTierKey = preferredTierKey;
-            } else if (availableTiers.length > 0) {
-                selectedBookingTierKey = availableTiers[0].key;
-            } else {
-                selectedBookingTierKey = 'priceMedio';
-            }
-
-            renderBookingPackageSelector(srv);
-            renderBookingTierSelector(srv);
-            updateBookingModalSubtitle(srv);
+            document.getElementById('booking-modal-service-subtitle').textContent = `${srv.title} • ${priceText}`;
 
             const modal = document.getElementById('booking-modal');
             modal.classList.remove('hidden');
@@ -3614,63 +2177,56 @@
             event.preventDefault();
 
             const serviceId = document.getElementById('booking-service-id').value;
-            const rawSrv = services.find((s) => s.id === serviceId);
-            if (!rawSrv) {
+            const srv = services.find((s) => s.id === serviceId);
+            if (!srv) {
                 showToast('Serviço não encontrado.', 'error');
                 return;
             }
-            const srv = normalizeServicePrices(rawSrv);
 
             const clientName = document.getElementById('booking-client-name').value.trim();
             const clientPhone = document.getElementById('booking-client-phone').value.trim();
-            const carModel = document.getElementById('booking-client-car-model').value.trim();
-            const carColor = document.getElementById('booking-client-car-color').value.trim();
+            const clientAddress = document.getElementById('booking-client-address').value.trim();
+            const clientCar = document.getElementById('booking-client-car').value.trim();
 
-            if (!clientName || !clientPhone || !carModel || !carColor) {
-                showToast('Preencha Nome, Telefone, Modelo de Carro e Cor para agendar.', 'error');
+            if (!clientName || !clientPhone || !clientAddress || !clientCar) {
+                showToast('Preencha todos os campos obrigatórios para agendar.', 'error');
                 return;
             }
 
-            const packages = normalizeServicePackages(srv.packages);
-            const selectedPkg = packages[selectedBookingPackageIndex] || packages[0] || null;
-            const availableTiers = getServiceAvailableTiers(srv);
-            const selectedTier = availableTiers.find((t) => t.key === selectedBookingTierKey) || availableTiers[0] || null;
+            const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
             const hasPromoPrice = Boolean(srv.promoActive) && srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '' && !Number.isNaN(Number(srv.promoPrice));
-
             const priceSummary = srv.afterEvaluation
                 ? 'Valor após avaliação'
-                : (selectedPkg
-                    ? `${selectedPkg.label} (${formatCurrency(selectedPkg.price)})`
-                    : ((srv.promoActive && hasPromoPrice)
-                        ? `Promocional ${formatCurrency(srv.promoPrice)}`
-                        : (selectedTier ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(selectedTier.value)}` : 'Sob consulta')));
+                : ((srv.promoActive && hasPromoPrice)
+                    ? `Promocional ${formatCurrency(srv.promoPrice)}`
+                    : (hasValidPrice ? `${srv.startingFrom ? 'A partir de ' : ''}${formatCurrency(srv.price)}` : 'Sob consulta'));
 
-            const cleanShopPhone = (settings.whatsapp || defaultSettings.whatsapp).replace(/\D/g, '');
+            const cleanShopPhone = (settings.whatsapp || '').replace(/\D/g, '');
             const msgLines = [
-                `Olá! Gostaria de confirmar um agendamento na *${settings.shopName}*:`,
+                `Olá! Gostaria de solicitar um agendamento para *${settings.shopName}*:`,
                 ``,
                 `*Serviço:* ${srv.title}`,
-                ...(selectedPkg && !srv.afterEvaluation ? [`*Opção / Pacote:* ${selectedPkg.label}`] : (!selectedPkg && selectedTier && !srv.afterEvaluation ? [`*Porte do Veículo:* ${selectedTier.label}`] : [])),
                 `*Valor:* ${priceSummary}`,
-                `*Modelo de Carro:* ${carModel}`,
-                `*Cor:* ${carColor}`,
+                `*Veículo:* ${clientCar}`,
                 ``,
                 `*Dados do Cliente:*`,
                 `*Nome:* ${clientName}`,
-                `*Telefone:* ${clientPhone}`
+                `*Telefone:* ${clientPhone}`,
+                `*Local/Observação:* ${clientAddress}`
             ];
 
-            const waUrl = `https://wa.me/${cleanShopPhone}?text=${encodeURIComponent(msgLines.join('\n'))}`;
+            const encodedMsg = encodeURIComponent(msgLines.join('\n'));
+            const waUrl = cleanShopPhone
+                ? `https://wa.me/${cleanShopPhone}?text=${encodedMsg}`
+                : `https://wa.me/?text=${encodedMsg}`;
 
             closeBookingModal();
             document.getElementById('client-booking-form').reset();
-            showToast('Abrindo WhatsApp com os dados do seu agendamento...', 'success');
+            showToast('Abrindo WhatsApp com os dados do agendamento...', 'success');
             window.open(waUrl, '_blank', 'noopener,noreferrer');
         }
 
         function renderAdminServicesList() {
-            sortServicesByPosition();
-
             const listContainer = document.getElementById('admin-services-list');
             const countBadge = document.getElementById('admin-services-count');
             if (!listContainer || !countBadge) return;
@@ -3686,27 +2242,18 @@
                 return;
             }
 
-            listContainer.innerHTML = services.map((rawSrv, idx) => {
-                const srv = normalizeServicePrices(rawSrv);
-                const packages = normalizeServicePackages(srv.packages);
-                const availableTiers = getServiceAvailableTiers(srv);
+            listContainer.innerHTML = services.map((srv) => {
+                const hasValidPrice = srv.price !== null && srv.price !== undefined && srv.price !== '' && !Number.isNaN(Number(srv.price));
+                const priceAdminText = hasValidPrice
+                    ? `${srv.startingFrom ? 'A partir de ' : ''}<strong class="text-gray-200">${formatCurrency(srv.price)}</strong>${srv.afterEvaluation ? ' • <span class="text-autoGold">Valor após avaliação</span>' : ''}`
+                    : (srv.afterEvaluation ? '<span class="text-autoGold font-semibold">Valor após avaliação</span>' : '<span class="text-gray-400">Valor não informado</span>');
 
-                let priceAdminText = '';
-                if (srv.afterEvaluation) {
-                    priceAdminText = '<span class="text-autoGold font-semibold">Valor após avaliação</span>';
-                } else if (packages.length > 0) {
-                    const pkgSummary = packages
-                        .map((p) => `${escapeHtml(p.label)}: <strong class="text-autoGold">${formatCurrency(p.price)}</strong>`)
-                        .join(' • ');
-                    priceAdminText = `Pacotes: ${pkgSummary}`;
-                } else if (availableTiers.length > 0) {
-                    const tierSummary = availableTiers
-                        .map((t) => `${t.shortLabel}: <strong class="text-gray-200">${formatCurrency(t.value)}</strong>`)
-                        .join(' • ');
-                    priceAdminText = `${srv.startingFrom ? 'A partir de: ' : ''}${tierSummary}`;
-                } else {
-                    priceAdminText = '<span class="text-gray-400">Valor não informado</span>';
-                }
+                const observationsList = parseObservationLines(srv.observations);
+                const adminObsHtml = observationsList.length > 0
+                    ? `<div class="mt-2 pt-2 border-t border-gray-800/80">
+                        ${renderCheckListVertical(observationsList, 'text-emerald-400')}
+                       </div>`
+                    : '';
 
                 const statusBadge = srv.active
                     ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-semibold">Visível</span>`
@@ -3717,38 +2264,23 @@
                     : '';
 
                 return `
-                    <div draggable="true"
-                        data-service-id="${srv.id}"
-                        ondragstart="handleServiceDragStart(event, '${srv.id}')"
-                        ondragover="handleServiceDragOver(event, '${srv.id}')"
-                        ondragleave="handleServiceDragLeave(event)"
-                        ondrop="handleServiceDrop(event, '${srv.id}')"
-                        ondragend="handleServiceDragEnd()"
-                        class="draggable-service-card bg-darkBg/70 hover:bg-darkBg border border-gray-800 hover:border-electricBlue/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-grab active:cursor-grabbing select-none">
-                        <div class="flex items-center gap-3.5 min-w-0 w-full sm:w-auto">
-                            <!-- Alça de Clicar e Arrastar -->
-                            <div title="Clique e arraste para reordenar"
-                                class="flex flex-col items-center justify-center gap-0.5 bg-cardBg/90 border border-gray-700/80 rounded-xl px-2 py-2.5 text-electricBlue shrink-0">
-                                <i class="fa-solid fa-grip-vertical text-base"></i>
-                                <span class="text-[10px] font-extrabold text-autoGold">#${idx + 1}</span>
-                            </div>
-
+                    <div class="bg-darkBg/70 hover:bg-darkBg border border-gray-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors">
+                        <div class="flex items-start sm:items-center gap-4 min-w-0">
                             <img src="${srv.image}"
                                 onerror="this.src='https://placehold.co/160x120/131B2E/00D4FF?text=Foto'"
                                 alt="${escapeHtml(srv.title)}"
-                                draggable="false"
-                                class="w-20 h-16 rounded-xl object-cover border border-gray-700 shrink-0 bg-cardBg pointer-events-none">
+                                class="w-20 h-16 rounded-xl object-cover border border-gray-700 shrink-0 bg-cardBg">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     ${statusBadge}
                                     ${starBadge}
                                     <span class="text-[11px] text-electricBlue font-medium">${escapeHtml(srv.category)}</span>
-                                    <span class="text-[11px] text-gray-500">• ${escapeHtml(srv.duration)}</span>
                                 </div>
                                 <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(srv.title)}</h4>
-                                <p class="text-xs text-gray-400 mt-0.5 leading-relaxed">
-                                    ${priceAdminText}
+                                <p class="text-xs text-gray-400">
+                                    ${priceAdminText} • ${escapeHtml(srv.duration)}
                                 </p>
+                                ${adminObsHtml}
                             </div>
                         </div>
 
@@ -3791,7 +2323,7 @@
             renderCategorySelectOptions();
             renderCategoryFilters();
             renderAdminCategoriesList();
-            renderServicePackageRows([]);
+            updateObservationFormPreview();
             renderClientCatalog();
             renderAdminServicesList();
             renderAdminPromotionsList();
