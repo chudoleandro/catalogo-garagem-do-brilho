@@ -4,20 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0B0F19">
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Estética Automotiva">
     <link id="pwa-manifest-link" rel="manifest" href="./manifest.json">
     <link id="pwa-apple-icon" rel="apple-touch-icon" href="./logo.png">
-    <title>Estética Automotiva | Catálogo &amp; Painel Administrativo</title>
-    <!-- Tailwind CSS via CDN -->
+    <title>Estética Automotiva | Catálogo Digital</title>
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons via CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Firebase SDK (Compat para uso global direto) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Firebase Compat SDK (Firestore) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
@@ -42,59 +48,76 @@
     </script>
 
     <style>
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        body {
+            background-color: #0B0F19;
+            color: #F3F4F6;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1F2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00D4FF;
         }
         .admin-service-dragging {
             opacity: 0.45;
-            transform: scale(0.99);
             border-color: #00D4FF !important;
+            transform: scale(0.99);
         }
         .admin-service-drop-target {
-            border-color: #00D4FF !important;
-            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.28);
-            background-color: rgba(0, 212, 255, 0.06) !important;
+            border-color: #F59E0B !important;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
         }
     </style>
 </head>
-<body class="bg-darkBg text-gray-100 font-sans antialiased selection:bg-electricBlue selection:text-darkBg min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col bg-darkBg text-gray-100 selection:bg-electricBlue selection:text-darkBg">
 
-    <!-- Notificação Toast Customizada -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+    <!-- Container de Notificações (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
 
-    <!-- Modal de Autenticação do Dono -->
+    <!-- Modal de Senha do Administrador -->
     <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
-            <div class="flex justify-between items-center mb-4">
+        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-5">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-autoGold/10 border border-autoGold/30 flex items-center justify-center text-autoGold">
-                        <i class="fa-solid fa-shield-halved text-lg"></i>
+                    <div class="w-10 h-10 rounded-xl bg-electricBlue/15 border border-electricBlue/40 flex items-center justify-center text-electricBlue">
+                        <i class="fa-solid fa-lock"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-white">Acesso do Proprietário</h3>
-                        <p class="text-xs text-gray-400">Gerencie serviços, fotos e preços</p>
+                        <h3 class="text-lg font-bold text-white">Acesso Administrativo</h3>
+                        <p class="text-xs text-gray-400">Digite a senha para gerenciar o catálogo</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeAuthModal()" class="text-gray-400 hover:text-white p-2 rounded-lg transition-colors">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                <button type="button" onclick="closeAuthModal()" class="text-gray-400 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <form id="auth-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <form onsubmit="handleLogin(event)" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-300 mb-1">Senha de Acesso</label>
-                    <input type="password" id="admin-password" required placeholder="Digite a senha..."
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-electricBlue transition-colors">
+                    <label for="admin-password" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5">
+                        Senha do Painel
+                    </label>
+                    <input type="password" id="admin-password" required placeholder="••••••••"
+                        class="w-full bg-darkBg border border-gray-700 focus:border-electricBlue rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors">
                 </div>
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeAuthModal()" class="flex-1 py-3 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 font-medium transition-colors">
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAuthModal()"
+                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-colors">
                         Cancelar
                     </button>
-                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-90 text-darkBg font-bold transition-all shadow-lg shadow-electricBlue/20">
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-sm font-bold bg-electricBlue hover:bg-cyan-400 text-darkBg transition-all shadow-lg shadow-electricBlue/20">
                         Entrar no Painel
                     </button>
                 </div>
@@ -103,237 +126,258 @@
     </div>
 
     <!-- Modal de Confirmação Customizado -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
         <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <h3 id="confirm-title" class="text-lg font-bold text-white mb-2">Confirmar Ação</h3>
-            <p id="confirm-message" class="text-sm text-gray-300 mb-6">Tem certeza que deseja continuar?</p>
-            <div class="flex gap-3">
-                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm font-medium transition-colors">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-xl bg-autoGold/15 border border-autoGold/40 flex items-center justify-center text-autoGold shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirm-title" class="text-base font-bold text-white">Confirmar ação</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-gray-300 mb-6 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-3">
+                <button type="button" onclick="closeConfirmModal()"
+                    class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-gray-800 transition-colors">
                     Cancelar
                 </button>
-                <button type="button" id="confirm-btn-yes" class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-bold transition-colors">
+                <button type="button" id="confirm-btn-yes"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-red-500 hover:bg-red-600 text-white transition-colors">
                     Confirmar
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Modal de Dados do Cliente para Agendamento -->
+    <!-- Modal de Agendamento do Cliente -->
     <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all max-h-[92vh] overflow-y-auto">
-            <div class="flex justify-between items-start gap-3 mb-4 pb-3 border-b border-gray-800">
+        <div class="bg-cardBg border border-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-electricBlue/15 border border-electricBlue/40 flex items-center justify-center text-electricBlue shrink-0">
-                        <i class="fa-solid fa-calendar-check text-lg"></i>
+                    <div class="w-10 h-10 rounded-xl bg-electricBlue/15 border border-electricBlue/40 flex items-center justify-center text-electricBlue">
+                        <i class="fa-solid fa-calendar-check"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-white leading-tight">Finalizar Agendamento</h3>
-                        <p id="booking-modal-service-subtitle" class="text-xs text-autoGold font-semibold mt-0.5">Serviço selecionado</p>
+                        <h3 class="text-lg font-bold text-white">Solicitar Agendamento</h3>
+                        <p id="booking-modal-service-subtitle" class="text-xs text-electricBlue font-medium"></p>
                     </div>
                 </div>
-                <button type="button" onclick="closeBookingModal()" class="text-gray-400 hover:text-white p-2 rounded-lg transition-colors">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                <button type="button" onclick="closeBookingModal()" class="text-gray-400 hover:text-white transition-colors p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
                 </button>
             </div>
 
-            <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-4">
+            <form id="client-booking-form" onsubmit="submitClientBooking(event)" class="space-y-3.5">
                 <input type="hidden" id="booking-service-id">
-                <input type="hidden" id="booking-selected-size" value="">
-                <input type="hidden" id="booking-selected-package" value="standard">
-                <input type="hidden" id="booking-include-optional" value="0">
+                <input type="hidden" id="booking-selected-size">
+                <input type="hidden" id="booking-selected-package">
+                <input type="hidden" id="booking-include-optional">
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome Completo *</label>
-                    <input type="text" id="booking-client-name" required placeholder="Digite seu nome completo"
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                    <label for="booking-client-name" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">
+                        Seu Nome *
+                    </label>
+                    <input type="text" id="booking-client-name" required placeholder="Ex: Carlos Silva"
+                        class="w-full bg-darkBg border border-gray-700 focus:border-electricBlue rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">WhatsApp *</label>
-                    <input type="tel" id="booking-client-phone" required placeholder="(00) 00000-0000"
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                    <label for="booking-client-phone" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">
+                        Seu Telefone / WhatsApp *
+                    </label>
+                    <input type="tel" id="booking-client-phone" required placeholder="Ex: (19) 99999-9999"
+                        class="w-full bg-darkBg border border-gray-700 focus:border-electricBlue rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Qual é o Carro? (Modelo / Ano) *</label>
-                    <input type="text" id="booking-client-car" required placeholder="Ex: Onix 2022"
-                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                    <label for="booking-client-car" class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">
+                        Modelo e Ano do Veículo *
+                    </label>
+                    <input type="text" id="booking-client-car" required placeholder="Ex: Honda Civic 2021"
+                        class="w-full bg-darkBg border border-gray-700 focus:border-electricBlue rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none">
                 </div>
 
-                <div class="flex gap-3 pt-2">
-                    <button type="button" onclick="closeBookingModal()" class="flex-1 py-3 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs sm:text-sm font-semibold transition-colors">
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeBookingModal()"
+                        class="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-300 hover:text-white hover:bg-gray-800 transition-colors">
                         Cancelar
                     </button>
-                    <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:opacity-95 text-darkBg text-xs sm:text-sm font-extrabold transition-all shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-base"></i>
-                        <span>Enviar Agendamento</span>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-electricBlue to-blue-500 hover:opacity-95 text-darkBg transition-all shadow-lg shadow-electricBlue/20 flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                        <span>Enviar pelo WhatsApp</span>
                     </button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Cabeçalho Principal -->
-    <header class="sticky top-0 z-40 bg-darkBg/95 backdrop-blur-md border-b border-gray-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 select-none">
-                <div id="navbar-logo-wrapper" onclick="registerSecretLogoTap()" title="Logo da Estética"
-                    class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-electricBlue to-blue-600 flex items-center justify-center text-darkBg shadow-lg shadow-electricBlue/20 shrink-0 overflow-hidden border border-gray-700/60 cursor-pointer">
-                    <i class="fa-solid fa-car-burst text-lg sm:text-xl"></i>
+    <!-- Cabeçalho Superior Fixo -->
+    <header class="sticky top-0 z-40 bg-darkBg/90 backdrop-blur-md border-b border-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Marca / Logo -->
+            <div onclick="registerSecretLogoTap()" class="flex items-center gap-3 min-w-0 cursor-pointer select-none">
+                <div id="navbar-logo-wrapper" class="w-10 h-10 rounded-xl bg-gradient-to-br from-electricBlue/20 to-autoGold/20 border border-electricBlue/40 flex items-center justify-center text-electricBlue shrink-0 overflow-hidden">
+                    <i class="fa-solid fa-car-burst text-lg"></i>
                 </div>
-                <div class="cursor-pointer" onclick="switchMode('client')">
-                    <h1 id="header-shop-name" class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+                <div class="min-w-0">
+                    <span id="header-shop-name" class="block text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
                         ESTÉTICA AUTOMOTIVA
-                    </h1>
-                    <p id="header-shop-slogan" class="text-[11px] sm:text-xs text-autoGold font-medium tracking-wide">
+                    </span>
+                    <span id="header-shop-slogan" class="hidden sm:block text-[11px] text-gray-400 truncate">
                         Detalhamento &amp; Proteção Automotiva
-                    </p>
+                    </span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Ações do Topo -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <button type="button" id="install-app-btn" onclick="triggerInstallApp()"
-                    class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/50 text-autoGold text-xs sm:text-sm font-bold transition-all">
+                    class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-autoGold/15 hover:bg-autoGold/25 text-autoGold border border-autoGold/40 transition-all">
                     <i class="fa-solid fa-download"></i>
-                    <span class="hidden sm:inline">Instalar App</span>
-                </button>
-
-                <button type="button" id="toggle-mode-btn" onclick="handleModeToggle()"
-                    class="hidden items-center gap-2 px-3.5 py-2.5 rounded-xl bg-cardBg hover:bg-cardHover border border-gray-700/80 text-xs sm:text-sm font-semibold text-gray-200 transition-all">
-                    <i id="toggle-mode-icon" class="fa-solid fa-store text-electricBlue"></i>
-                    <span id="toggle-mode-text" class="hidden sm:inline">Ver Catálogo</span>
-                    <span id="toggle-mode-text-mobile" class="sm:hidden">Vitrine</span>
+                    <span>Instalar App</span>
                 </button>
 
                 <a id="header-whatsapp-btn" href="#" target="_blank" rel="noopener noreferrer"
-                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-darkBg text-xs sm:text-sm font-bold transition-all shadow-lg shadow-emerald-500/20">
-                    <i class="fa-brands fa-whatsapp text-base sm:text-lg"></i>
-                    <span class="hidden md:inline">Falar no WhatsApp</span>
+                    class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 transition-all">
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                    <span class="hidden md:inline">WhatsApp</span>
                 </a>
+
+                <button type="button" id="toggle-mode-btn" onclick="handleModeToggle()"
+                    class="hidden items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-cardBg hover:bg-cardHover text-white border border-gray-700 hover:border-electricBlue/60 transition-all">
+                    <i id="toggle-mode-icon" class="fa-solid fa-lock text-autoGold"></i>
+                    <span id="toggle-mode-text" class="hidden sm:inline">Modo Dono</span>
+                    <span id="toggle-mode-text-mobile" class="sm:hidden">Dono</span>
+                </button>
             </div>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- VISÃO 1: VITRINE DO CLIENTE (CATÁLOGO PÚBLICO)                        -->
+    <!-- VISÃO DO CLIENTE (VITRINE PÚBLICA)                                    -->
     <!-- ===================================================================== -->
     <main id="client-view" class="flex-1">
-        <section class="relative overflow-hidden border-b border-gray-800/80 bg-darkBg py-12 sm:py-20">
+        <!-- Hero Banner com Capa de Fundo + Logo Centralizada + Informações -->
+        <section class="relative overflow-hidden border-b border-gray-800/80 bg-gradient-to-b from-[#11192C] to-darkBg py-10 sm:py-14">
             <img id="hero-cover-image"
                 src="https://images.unsplash.com/photo-1601362840469-51e4d8d58785?auto=format&fit=crop&w=1400&q=80"
-                onerror="this.src='https://placehold.co/1400x600/0B0F19/00D4FF?text=Estetica+Automotiva'"
                 alt="Capa Estética Automotiva"
                 style="opacity: 0.45;"
-                class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-all duration-500">
+                class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none transition-opacity duration-200">
+            <div class="absolute inset-0 bg-gradient-to-b from-darkBg/75 via-darkBg/55 to-darkBg pointer-events-none"></div>
 
-            <div class="absolute inset-0 bg-gradient-to-b from-darkBg/80 via-darkBg/75 to-darkBg"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-darkBg/90 via-transparent to-darkBg/90"></div>
-            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[220px] bg-electricBlue/15 blur-[110px] rounded-full pointer-events-none"></div>
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center text-center">
-                <div id="hero-logo-container" onclick="registerSecretLogoTap()" title="Logo da Estética"
-                    class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-autoGold via-electricBlue to-cyan-300 shadow-2xl shadow-black/80 mb-5 cursor-pointer select-none">
-                    <div id="hero-logo-inner" class="w-full h-full rounded-full bg-cardBg flex items-center justify-center overflow-hidden border-2 border-darkBg">
-                        <i class="fa-solid fa-car-burst text-3xl sm:text-4xl text-electricBlue"></i>
-                    </div>
-                </div>
-
-                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-darkBg/80 backdrop-blur-md border border-autoGold/40 text-autoGold text-xs font-bold uppercase tracking-wider mb-3 shadow-lg">
-                    <i class="fa-solid fa-sparkles"></i> <span id="hero-badge-slogan">Detalhamento &amp; Proteção Automotiva</span>
-                </span>
-
-                <h2 id="hero-shop-title" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-3 drop-shadow-md">
-                    ESTÉTICA AUTOMOTIVA
-                </h2>
-
-                <p id="hero-center-description" class="max-w-2xl mx-auto text-sm sm:text-base text-gray-300 leading-relaxed drop-shadow mb-6">
-                    Cuidado técnico em cada detalhe do seu veículo. Correção de pintura, higienização interna e proteção de alto rendimento.
-                </p>
-
-                <!-- Endereço, Telefone e Instagram no Início do Catálogo -->
-                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
-                    <div id="hero-address-badge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardBg/90 backdrop-blur-md border border-gray-700/80 text-gray-200 shadow-md">
-                        <i class="fa-solid fa-location-dot text-electricBlue"></i>
-                        <span id="hero-address-text">Rua Exemplo, 123 - Centro, Limeira - SP</span>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col items-center text-center max-w-2xl mx-auto">
+                    <!-- Logo Circular Centralizada -->
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-br from-electricBlue via-cyan-300 to-autoGold shadow-2xl shadow-electricBlue/20 mb-4">
+                        <div id="hero-logo-inner" class="w-full h-full rounded-full bg-cardBg flex items-center justify-center overflow-hidden border-2 border-darkBg">
+                            <i class="fa-solid fa-car-burst text-3xl sm:text-4xl text-electricBlue"></i>
+                        </div>
                     </div>
 
-                    <a id="hero-phone-link" href="#"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardBg/90 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 text-gray-200 hover:text-white transition-colors shadow-md">
-                        <i class="fa-solid fa-phone text-autoGold"></i>
-                        <span id="hero-phone-text">(19) 99999-9999</span>
-                    </a>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-darkBg/80 backdrop-blur-sm border border-electricBlue/30 text-electricBlue text-xs font-semibold mb-3">
+                        <i class="fa-solid fa-sparkles text-autoGold"></i>
+                        <span id="hero-badge-slogan">Detalhamento &amp; Proteção Automotiva</span>
+                    </div>
 
-                    <a id="hero-instagram-link" href="#" target="_blank" rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cardBg/90 hover:bg-cardHover backdrop-blur-md border border-gray-700/80 text-gray-200 hover:text-electricBlue transition-colors shadow-md">
-                        <i class="fa-brands fa-instagram text-pink-400"></i>
-                        <span id="hero-instagram-text">@esteticaautomotiva</span>
-                    </a>
+                    <h1 id="hero-shop-title" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2.5 drop-shadow">
+                        ESTÉTICA AUTOMOTIVA
+                    </h1>
+
+                    <p id="hero-center-description" class="text-xs sm:text-sm text-gray-200 leading-relaxed mb-5 max-w-xl">
+                        Cuidado técnico em cada detalhe do seu veículo. Correção de pintura, higienização interna e proteção de alto rendimento.
+                    </p>
+
+                    <!-- Endereço, Telefone e Instagram -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 text-xs">
+                        <span id="hero-address-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-darkBg/80 backdrop-blur-sm border border-gray-700/80 text-gray-200">
+                            <i class="fa-solid fa-location-dot text-electricBlue"></i>
+                            <span id="hero-address-text">Rua Exemplo, 123 - Centro, Limeira - SP</span>
+                        </span>
+
+                        <a id="hero-phone-link" href="#" target="_blank" rel="noopener noreferrer"
+                            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-darkBg/80 hover:bg-cardBg backdrop-blur-sm border border-emerald-500/40 text-emerald-300 font-semibold transition-colors">
+                            <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                            <span id="hero-phone-text">(19) 99999-9999</span>
+                        </a>
+
+                        <a id="hero-instagram-link" href="https://instagram.com/esteticaautomotiva" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-darkBg/80 hover:bg-cardBg backdrop-blur-sm border border-autoGold/40 text-autoGold font-semibold transition-colors">
+                            <i class="fa-brands fa-instagram"></i>
+                            <span id="hero-instagram-text">@esteticaautomotiva</span>
+                        </a>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Barra de Filtros por Categoria -->
+        <!-- Barra de Busca e Filtros de Categoria -->
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar"></div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 no-scrollbar"></div>
 
-                <div class="relative w-full sm:w-64">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+                <div class="relative w-full md:w-72 shrink-0">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                     <input type="text" id="search-service-input" oninput="renderClientCatalog()" placeholder="Buscar serviço..."
-                        class="w-full bg-cardBg border border-gray-800 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                        class="w-full bg-cardBg border border-gray-800 focus:border-electricBlue rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors">
                 </div>
             </div>
         </section>
 
-        <!-- Grid de Serviços -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
-            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"></div>
+        <!-- Grade de Serviços -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+            <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-            <div id="empty-catalog-state" class="hidden text-center py-16 bg-cardBg/40 border border-gray-800 rounded-2xl">
-                <div class="w-16 h-16 rounded-2xl bg-gray-800/80 text-gray-500 flex items-center justify-center mx-auto mb-4">
-                    <i class="fa-solid fa-car-side text-2xl"></i>
+            <div id="empty-catalog-state" class="hidden text-center py-16 px-4 bg-cardBg/50 border border-dashed border-gray-800 rounded-2xl mt-4">
+                <div class="w-14 h-14 rounded-2xl bg-gray-800/80 text-gray-400 flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-car-side"></i>
                 </div>
-                <h3 class="text-lg font-bold text-white mb-1">Nenhum serviço encontrado</h3>
-                <p class="text-sm text-gray-400">Tente selecionar outra categoria ou limpar a busca.</p>
+                <h3 class="text-base font-bold text-white mb-1">Nenhum serviço encontrado</h3>
+                <p class="text-xs sm:text-sm text-gray-400">Tente mudar a categoria ou limpar o campo de busca.</p>
             </div>
         </section>
     </main>
 
     <!-- ===================================================================== -->
-    <!-- VISÃO 2: PAINEL DO DONO (GERENCIAMENTO COM FIREBASE FIRESTORE)        -->
+    <!-- VISÃO DO ADMINISTRADOR (PAINEL DO DONO)                               -->
     <!-- ===================================================================== -->
-    <main id="admin-view" class="hidden flex-1 py-8">
+    <main id="admin-view" class="hidden flex-1 py-8 sm:py-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-            <div class="bg-gradient-to-r from-cardBg to-[#182238] border border-gray-800 rounded-2xl p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <!-- Cabeçalho do Painel -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-gray-800">
                 <div>
-                    <div class="flex items-center gap-2 text-autoGold text-xs font-bold uppercase tracking-wider mb-1">
-                        <i class="fa-solid fa-sliders"></i> Modo Administrador Ativo • Firebase Cloud
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-autoGold/15 border border-autoGold/40 text-autoGold text-xs font-bold mb-1.5">
+                        <i class="fa-solid fa-crown"></i>
+                        <span>PAINEL ADMINISTRATIVO</span>
                     </div>
-                    <h2 class="text-2xl font-extrabold text-white">Gerenciador do Catálogo</h2>
-                    <p class="text-sm text-gray-400">Adicione novos serviços, atualize fotos e ajuste preços por porte ou pacotes sincronizados no Firebase.</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Gerenciar Estética</h2>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <button type="button" onclick="confirmRestoreDefaults()" class="px-4 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold text-gray-300 transition-colors flex items-center gap-2">
-                        <i class="fa-solid fa-rotate-left"></i> Restaurar Padrões
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="confirmRestoreDefaults()"
+                        class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cardBg hover:bg-cardHover text-gray-300 border border-gray-700 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left text-autoGold"></i>
+                        <span>Restaurar Padrões</span>
                     </button>
-                    <button type="button" onclick="switchMode('client')" class="px-4 py-2.5 rounded-xl bg-electricBlue hover:bg-cyan-400 text-darkBg text-xs font-bold transition-colors flex items-center gap-2 shadow-lg shadow-electricBlue/20">
-                        <i class="fa-solid fa-eye"></i> Ver Vitrine do Cliente
+                    <button type="button" onclick="switchMode('client')"
+                        class="px-4 py-2 rounded-xl text-xs font-bold bg-electricBlue hover:bg-cyan-400 text-darkBg transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-eye"></i>
+                        <span>Voltar à Vitrine</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Submenus do Painel Administrativo -->
-            <div class="bg-cardBg/80 border border-gray-800 rounded-2xl p-2 mb-8 flex flex-wrap items-center gap-2">
+            <!-- Menu de Submenus do Painel Administrativo -->
+            <div class="flex flex-wrap items-center gap-2 mb-8 bg-cardBg/60 border border-gray-800 p-1.5 rounded-2xl w-fit">
                 <button type="button" id="admin-tab-services" onclick="switchAdminSubmenu('services')"
-                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-electricBlue text-darkBg shadow-md shadow-electricBlue/20 transition-all">
-                    <i class="fa-solid fa-car-wash"></i>
-                    <span>Serviços &amp; Categorias</span>
+                    class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-electricBlue text-darkBg transition-all">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>Serviços</span>
                 </button>
                 <button type="button" id="admin-tab-identity" onclick="switchAdminSubmenu('identity')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
                     <i class="fa-solid fa-palette"></i>
-                    <span>Identidade &amp; Loja</span>
+                    <span>Identidade Visual &amp; Configurações</span>
                 </button>
                 <button type="button" id="admin-tab-promotions" onclick="switchAdminSubmenu('promotions')"
                     class="admin-subtab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-gray-300 hover:text-white hover:bg-cardHover transition-all">
@@ -342,16 +386,16 @@
                 </button>
             </div>
 
-            <!-- SUBMENU 1: SERVIÇOS & CATEGORIAS -->
-            <div id="admin-submenu-services" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div class="lg:col-span-5 space-y-6">
+            <!-- SUBMENU 1: SERVIÇOS -->
+            <div id="admin-submenu-services" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-5">
                     <div class="bg-cardBg border border-gray-800 rounded-2xl p-6 shadow-xl">
-                        <div class="flex items-center justify-between mb-5 pb-4 border-b border-gray-800">
+                        <div class="flex items-center justify-between mb-5 pb-3 border-b border-gray-800">
                             <h3 id="form-section-title" class="text-lg font-bold text-white flex items-center gap-2">
                                 <i class="fa-solid fa-plus-circle text-electricBlue"></i> Novo Serviço
                             </h3>
-                            <button type="button" id="cancel-edit-btn" onclick="resetServiceForm()" class="hidden text-xs text-red-400 hover:text-red-300 font-semibold">
-                                Cancelar Edição
+                            <button type="button" id="cancel-edit-btn" onclick="resetServiceForm()" class="hidden text-xs text-gray-400 hover:text-white underline">
+                                Cancelar edição
                             </button>
                         </div>
 
@@ -359,207 +403,235 @@
                             <input type="hidden" id="service-id">
 
                             <div>
-                                <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Nome do Serviço *</label>
-                                <input type="text" id="service-title" required placeholder="Ex: Higienização do Ar-Condicionado"
-                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                <label for="service-title" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                    Nome do Serviço *
+                                </label>
+                                <input type="text" id="service-title" required placeholder="Ex: Polimento Técnico 3 Etapas"
+                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- Categoria (opcional) + Criar / Editar / Excluir Categorias -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Categoria *</label>
-                                    <select id="service-category" required onchange="syncEditCategoryNameInput()"
-                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                    <label for="service-category" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                        Categoria <span class="text-gray-500 font-normal normal-case">(opcional)</span>
+                                    </label>
+                                    <select id="service-category" onchange="syncEditCategoryNameInput()"
+                                        class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
                                     </select>
                                 </div>
+
+                                <div class="pt-2 border-t border-gray-800/80 space-y-2">
+                                    <label for="edit-selected-category-input" class="block text-[11px] font-semibold text-electricBlue uppercase tracking-wider">
+                                        Editar Nome da Categoria Selecionada
+                                    </label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" id="edit-selected-category-input" placeholder="Selecione uma categoria para renomear..."
+                                            class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                                        <button type="button" onclick="handleRenameSelectedCategory()"
+                                            class="px-3.5 py-2 rounded-xl bg-electricBlue hover:bg-cyan-400 text-darkBg text-xs font-extrabold transition-colors shrink-0 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-pen"></i>
+                                            <span>Salvar Nome</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-gray-800/80 space-y-2">
+                                    <label for="new-category-input" class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                                        Nova Categoria
+                                    </label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" id="new-category-input" placeholder="Ex: Higienização Interna"
+                                            class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors">
+                                        <button type="button" onclick="handleAddCategory()"
+                                            class="px-3.5 py-2 rounded-xl bg-autoGold/20 hover:bg-autoGold/30 border border-autoGold/50 text-autoGold text-xs font-bold transition-colors shrink-0 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-folder-plus"></i>
+                                            <span>Adicionar</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 border-t border-gray-800/80 space-y-1.5">
+                                    <span class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">
+                                        Categorias Cadastradas
+                                    </span>
+                                    <div id="admin-categories-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- Duração + Preço por Porte ou Pacotes -->
+                            <div class="bg-darkBg/60 border border-gray-800 rounded-xl p-3.5 space-y-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">Tempo Estimado *</label>
-                                    <input type="text" id="service-duration" required placeholder="Ex: 1h 30m"
-                                        class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
-                                </div>
-                            </div>
-
-                            <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2">
-                                <label for="edit-selected-category-input" class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Editar Nome da Categoria Selecionada</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="edit-selected-category-input" placeholder="Novo nome para a categoria..."
-                                        class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-autoGold">
-                                    <button type="button" onclick="handleRenameSelectedCategory()"
-                                        class="px-3.5 py-2 rounded-xl bg-autoGold/15 hover:bg-autoGold/25 border border-autoGold/40 text-autoGold text-xs font-bold transition-colors shrink-0">
-                                        Salvar Nome
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3 space-y-2.5">
-                                <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Gerenciar Categorias</label>
-                                <div class="flex gap-2">
-                                    <input type="text" id="new-category-input" placeholder="Ex: Climatização & Ozônio"
-                                        class="flex-1 bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricBlue">
-                                    <button type="button" onclick="handleAddCategory()"
-                                        class="px-3.5 py-2 rounded-xl bg-electricBlue/15 hover:bg-electricBlue/25 border border-electricBlue/40 text-electricBlue text-xs font-bold transition-colors shrink-0">
-                                        + Criar
-                                    </button>
-                                </div>
-                                <div id="admin-categories-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
-                            </div>
-
-                            <!-- Tipo de Precificação: Preços por Porte | Pacotes (Padrão, Opcional e Completo) | Valor após avaliação -->
-                            <div class="bg-darkBg/50 border border-gray-800 rounded-xl p-3.5 space-y-3">
-                                <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <label class="block text-xs font-semibold text-electricBlue uppercase tracking-wider">
-                                        <i class="fa-solid fa-layer-group mr-1"></i> Precificação / Opcionais
+                                    <label for="service-duration" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1">
+                                        Duração *
                                     </label>
-                                    <label class="flex items-center gap-2 cursor-pointer select-none">
-                                        <input type="checkbox" id="service-after-evaluation" onchange="handlePricingModeToggle('evaluation')"
-                                            class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
-                                        <span class="text-xs font-semibold text-autoGold">Valor após avaliação</span>
-                                    </label>
+                                    <input type="text" id="service-duration" required placeholder="Ex: 4h 30m"
+                                        class="w-full bg-cardBg border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
                                 </div>
 
-                                <!-- Abas / Seletor de Modo: Preços por Porte vs Pacotes (Padrão, Opcional e Completo) -->
-                                <div id="pricing-mode-tabs" class="grid grid-cols-2 gap-2 pt-0.5">
+                                <!-- Seletor entre Preço por Porte e Pacotes (Padrão / Opcional / Completo) -->
+                                <div id="pricing-mode-tabs" class="grid grid-cols-2 gap-2 pt-1">
                                     <button type="button" id="pricing-mode-btn-sizes" onclick="setPricingMode('sizes')"
                                         class="py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-electricBlue/15 border-electricBlue text-electricBlue">
-                                        <i class="fa-solid fa-car-side"></i>
-                                        <span>Preços por Porte</span>
+                                        <i class="fa-solid fa-car"></i>
+                                        <span>Por Porte</span>
                                     </button>
                                     <button type="button" id="pricing-mode-btn-packages" onclick="setPricingMode('packages')"
                                         class="py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all bg-cardBg border-gray-700 text-gray-300 hover:text-white">
                                         <i class="fa-solid fa-boxes-stacked"></i>
-                                        <span>Pacotes + Opcional</span>
+                                        <span>Pacotes (Padrão/Compl.)</span>
                                     </button>
                                 </div>
 
-                                <!-- Modo 1: Preços por Porte -->
-                                <div id="size-prices-fields-container" class="space-y-3 pt-1">
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                                        <div>
-                                            <label for="service-price-small" class="block text-[11px] font-semibold text-gray-300 mb-1">Carro Pequeno</label>
-                                            <input type="number" id="service-price-small" step="0.01" min="0" placeholder="Ex: 140.00"
-                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
-                                        </div>
-                                        <div>
-                                            <label for="service-price-suv" class="block text-[11px] font-semibold text-gray-300 mb-1">SUV</label>
-                                            <input type="number" id="service-price-suv" step="0.01" min="0" placeholder="Ex: 170.00"
-                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
-                                        </div>
-                                        <div>
-                                            <label for="service-price-truck" class="block text-[11px] font-semibold text-gray-300 mb-1">Caminhonete</label>
-                                            <input type="number" id="service-price-truck" step="0.01" min="0" placeholder="Ex: 200.00"
-                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-electricBlue transition-colors">
+                                <!-- Modo 1: Valores por Porte -->
+                                <div id="size-prices-fields-container" class="space-y-3">
+                                    <div>
+                                        <span class="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-2">
+                                            Valores por Porte (R$)
+                                        </span>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                            <div>
+                                                <label for="service-price-small" class="block text-[11px] font-semibold text-electricBlue mb-1">
+                                                    Carro Pequeno
+                                                </label>
+                                                <input type="number" id="service-price-small" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                                            </div>
+                                            <div>
+                                                <label for="service-price-suv" class="block text-[11px] font-semibold text-electricBlue mb-1">
+                                                    SUV
+                                                </label>
+                                                <input type="number" id="service-price-suv" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                                            </div>
+                                            <div>
+                                                <label for="service-price-truck" class="block text-[11px] font-semibold text-electricBlue mb-1">
+                                                    Caminhonete
+                                                </label>
+                                                <input type="number" id="service-price-truck" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-cardBg border border-gray-700 rounded-xl px-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors">
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <div class="flex items-center justify-between pt-2 border-t border-gray-800/80">
-                                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                                            <input type="checkbox" id="service-starting-from" class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
-                                            <span class="text-xs text-gray-300">Exibir "A partir de"</span>
-                                        </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer select-none pt-0.5">
+                                        <input type="checkbox" id="service-starting-from" onchange="handlePricingModeToggle('starting')"
+                                            class="w-4 h-4 rounded accent-electricBlue bg-darkBg border-gray-700">
+                                        <span class="text-xs font-medium text-gray-200">Exibir como "A partir de"</span>
+                                    </label>
+                                </div>
+
+                                <!-- Modo 2: Pacote Padrão, Opcional e Pacote Completo -->
+                                <div id="packages-fields-container" class="hidden space-y-3">
+                                    <!-- Pacote Padrão -->
+                                    <div class="bg-cardBg/80 border border-electricBlue/30 rounded-xl p-3 space-y-2.5">
+                                        <span class="block text-xs font-extrabold uppercase tracking-wider text-electricBlue">
+                                            1. Pacote Padrão
+                                        </span>
+                                        <div>
+                                            <label for="pkg-standard-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">
+                                                O que está incluso no Pacote Padrão (1 item por linha)
+                                            </label>
+                                            <textarea id="pkg-standard-desc" rows="3" placeholder="Ex: Substituição do filtro de cabine&#10;Ex: Limpeza do alojamento do filtro&#10;Ex: Aplicação de produto higienizador específico&#10;Ex: Higienização por nebulização"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue"></textarea>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-standard-single" class="block text-[11px] font-semibold text-gray-300 mb-1">
+                                                Valor Único do Pacote Padrão (R$) <span class="text-gray-500 font-normal">(ou preencha por porte abaixo)</span>
+                                            </label>
+                                            <input type="number" id="pkg-standard-single" step="0.01" min="0" placeholder="Ex: 120.00"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue">
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <label for="pkg-standard-small" class="block text-[10px] font-semibold text-gray-400 mb-1">Pequeno (R$)</label>
+                                                <input type="number" id="pkg-standard-small" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-standard-suv" class="block text-[10px] font-semibold text-gray-400 mb-1">SUV (R$)</label>
+                                                <input type="number" id="pkg-standard-suv" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-standard-truck" class="block text-[10px] font-semibold text-gray-400 mb-1">Caminhonete (R$)</label>
+                                                <input type="number" id="pkg-standard-truck" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Opcional Adicional (ex: Ozônio) -->
+                                    <div class="bg-cardBg/80 border border-emerald-500/30 rounded-xl p-3 space-y-2.5">
+                                        <span class="block text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                                            2. Opcional Complementar (Ex: Ozônio)
+                                        </span>
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <div>
+                                                <label for="pkg-optional-title" class="block text-[11px] font-semibold text-gray-300 mb-1">Nome do Opcional</label>
+                                                <input type="text" id="pkg-optional-title" placeholder="Ex: Tratamento Complementar com Ozônio"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-optional-price" class="block text-[11px] font-semibold text-gray-300 mb-1">Valor do Opcional (R$)</label>
+                                                <input type="number" id="pkg-optional-price" step="0.01" min="0" placeholder="Ex: 60.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-optional-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">
+                                                Benefícios do Opcional (1 item por linha)
+                                            </label>
+                                            <textarea id="pkg-optional-desc" rows="3" placeholder="Ex: Auxilia na redução de odores desagradáveis&#10;Ex: Contribui para a higienização do ambiente interno&#10;Ex: Auxilia na redução de microrganismos&#10;Ex: Proporciona um ambiente mais agradável no interior do veículo"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Pacote Completo -->
+                                    <div class="bg-cardBg/80 border border-autoGold/30 rounded-xl p-3 space-y-2.5">
+                                        <span class="block text-xs font-extrabold uppercase tracking-wider text-autoGold">
+                                            3. Pacote Completo
+                                        </span>
+                                        <div>
+                                            <label for="pkg-complete-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">
+                                                O que está incluso no Pacote Completo (1 item por linha)
+                                            </label>
+                                            <textarea id="pkg-complete-desc" rows="2" placeholder="Ex: Higienização completa do ar-condicionado + aplicação de ozônio"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold"></textarea>
+                                        </div>
+                                        <div>
+                                            <label for="pkg-complete-single" class="block text-[11px] font-semibold text-gray-300 mb-1">
+                                                Valor Único do Pacote Completo (R$) <span class="text-gray-500 font-normal">(ou preencha por porte abaixo)</span>
+                                            </label>
+                                            <input type="number" id="pkg-complete-single" step="0.01" min="0" placeholder="Ex: 180.00"
+                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold">
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <label for="pkg-complete-small" class="block text-[10px] font-semibold text-gray-400 mb-1">Pequeno (R$)</label>
+                                                <input type="number" id="pkg-complete-small" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-complete-suv" class="block text-[10px] font-semibold text-gray-400 mb-1">SUV (R$)</label>
+                                                <input type="number" id="pkg-complete-suv" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold">
+                                            </div>
+                                            <div>
+                                                <label for="pkg-complete-truck" class="block text-[10px] font-semibold text-gray-400 mb-1">Caminhonete (R$)</label>
+                                                <input type="number" id="pkg-complete-truck" step="0.01" min="0" placeholder="0.00"
+                                                    class="w-full bg-darkBg border border-gray-700 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <!-- Modo 2: Pacote Padrão, Opcional (ex: Ozônio) e Pacote Completo -->
-                                <div id="packages-fields-container" class="hidden space-y-3 pt-1">
-                                    <!-- 1. Pacote Padrão -->
-                                    <div class="bg-cardBg/90 border border-electricBlue/35 rounded-xl p-3 space-y-2.5">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-extrabold text-electricBlue uppercase tracking-wider">
-                                                <i class="fa-solid fa-box mr-1"></i> Pacote Padrão
-                                            </span>
-                                            <span class="text-[10px] text-gray-400">Base</span>
-                                        </div>
-                                        <div>
-                                            <label for="pkg-standard-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">Descrição / O que está incluso no Pacote Padrão</label>
-                                            <textarea id="pkg-standard-desc" rows="2" placeholder="Ex: Substituição do filtro de cabine&#10;Limpeza do alojamento do filtro&#10;Aplicação de produto higienizador específico&#10;Higienização por nebulização"
-                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-electricBlue transition-colors resize-y"></textarea>
-                                        </div>
-                                        <div>
-                                            <label for="pkg-standard-single" class="block text-[10px] font-bold text-electricBlue uppercase mb-1">Valor Único (R$) <span class="text-gray-400 font-normal normal-case">(opcional — se usar valor único, não precisa preencher os portes)</span></label>
-                                            <input type="number" id="pkg-standard-single" step="0.01" min="0" placeholder="Ex: 120.00"
-                                                class="w-full bg-darkBg border border-electricBlue/40 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-electricBlue">
-                                        </div>
-                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                            <div>
-                                                <label for="pkg-standard-small" class="block text-[10px] font-semibold text-gray-300 mb-1">Carro Pequeno (R$)</label>
-                                                <input type="number" id="pkg-standard-small" step="0.01" min="0" placeholder="Ex: 120.00"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-electricBlue">
-                                            </div>
-                                            <div>
-                                                <label for="pkg-standard-suv" class="block text-[10px] font-semibold text-gray-300 mb-1">SUV (R$)</label>
-                                                <input type="number" id="pkg-standard-suv" step="0.01" min="0" placeholder="Ex: 140.00"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-electricBlue">
-                                            </div>
-                                            <div>
-                                                <label for="pkg-standard-truck" class="block text-[10px] font-semibold text-gray-300 mb-1">Caminhonete (R$)</label>
-                                                <input type="number" id="pkg-standard-truck" step="0.01" min="0" placeholder="Ex: 160.00"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-electricBlue">
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- 2. Opcional / Adicional (ex: Tratamento Complementar com Ozônio) -->
-                                    <div class="bg-cardBg/90 border border-emerald-500/40 rounded-xl p-3 space-y-2.5">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-extrabold text-emerald-400 uppercase tracking-wider">
-                                                <i class="fa-solid fa-circle-plus mr-1"></i> Opcional / Adicional
-                                            </span>
-                                            <span class="text-[10px] text-emerald-300/80 font-semibold">Ex: Ozônio</span>
-                                        </div>
-                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                            <div class="sm:col-span-2">
-                                                <label for="pkg-optional-title" class="block text-[10px] font-semibold text-gray-300 mb-1">Nome do Opcional</label>
-                                                <input type="text" id="pkg-optional-title" placeholder="Ex: Tratamento Complementar com Ozônio"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-400">
-                                            </div>
-                                            <div>
-                                                <label for="pkg-optional-price" class="block text-[10px] font-semibold text-gray-300 mb-1">Valor Opcional (R$)</label>
-                                                <input type="number" id="pkg-optional-price" step="0.01" min="0" placeholder="Ex: 60.00"
-                                                    class="w-full bg-darkBg border border-emerald-500/40 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-400">
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label for="pkg-optional-desc" class="block text-[10px] font-semibold text-gray-300 mb-1">Descrição / Benefícios do Opcional (1 por linha)</label>
-                                            <textarea id="pkg-optional-desc" rows="3" placeholder="Ex: Auxilia na redução de odores desagradáveis&#10;Contribui para a higienização do ambiente interno&#10;Auxilia na redução de microrganismos&#10;Proporciona um ambiente mais agradável no interior do veículo"
-                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400 transition-colors resize-y"></textarea>
-                                        </div>
-                                    </div>
-
-                                    <!-- 3. Pacote Completo -->
-                                    <div class="bg-cardBg/90 border border-autoGold/45 rounded-xl p-3 space-y-2.5">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-xs font-extrabold text-autoGold uppercase tracking-wider">
-                                                <i class="fa-solid fa-crown mr-1"></i> Pacote Completo
-                                            </span>
-                                            <span class="text-[10px] text-autoGold/80 font-semibold">Completo</span>
-                                        </div>
-                                        <div>
-                                            <label for="pkg-complete-desc" class="block text-[11px] font-semibold text-gray-300 mb-1">Descrição do Pacote Completo</label>
-                                            <textarea id="pkg-complete-desc" rows="2" placeholder="Ex: Higienização completa do ar-condicionado + aplicação de ozônio"
-                                                class="w-full bg-darkBg border border-gray-700 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-autoGold transition-colors resize-y"></textarea>
-                                        </div>
-                                        <div>
-                                            <label for="pkg-complete-single" class="block text-[10px] font-bold text-autoGold uppercase mb-1">Valor Único (R$) <span class="text-gray-400 font-normal normal-case">(opcional — se usar valor único, não precisa preencher os portes)</span></label>
-                                            <input type="number" id="pkg-complete-single" step="0.01" min="0" placeholder="Ex: 180.00"
-                                                class="w-full bg-darkBg border border-autoGold/40 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-autoGold">
-                                        </div>
-                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                            <div>
-                                                <label for="pkg-complete-small" class="block text-[10px] font-semibold text-gray-300 mb-1">Carro Pequeno (R$)</label>
-                                                <input type="number" id="pkg-complete-small" step="0.01" min="0" placeholder="Ex: 180.00"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
-                                            </div>
-                                            <div>
-                                                <label for="pkg-complete-suv" class="block text-[10px] font-semibold text-gray-300 mb-1">SUV (R$)</label>
-                                                <input type="number" id="pkg-complete-suv" step="0.01" min="0" placeholder="Ex: 210.00"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
-                                            </div>
-                                            <div>
-                                                <label for="pkg-complete-truck" class="block text-[10px] font-semibold text-gray-300 mb-1">Caminhonete (R$)</label>
-                                                <input type="number" id="pkg-complete-truck" step="0.01" min="0" placeholder="Ex: 240.00"
-                                                    class="w-full bg-darkBg border border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-autoGold">
-                                            </div>
-                                        </div>
-                                    </div>
+                                <div class="pt-2 border-t border-gray-800/80">
+                                    <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                                        <input type="checkbox" id="service-after-evaluation" onchange="handlePricingModeToggle('evaluation')"
+                                            class="w-4 h-4 rounded accent-autoGold bg-darkBg border-gray-700">
+                                        <span class="text-xs font-semibold text-autoGold">Valor após avaliação</span>
+                                    </label>
                                 </div>
                             </div>
 
@@ -1046,6 +1118,7 @@
 
                 return {
                     ...srv,
+                    category: String(srv.category || '').trim(),
                     pricingType,
                     afterEvaluation: isAfterEval,
                     priceSmall: (isAfterEval || pricingType === 'packages') ? null : (hasValidNumber(srv.priceSmall) ? Number(srv.priceSmall) : (hasValidNumber(srv.price) ? Number(srv.price) : null)),
@@ -1080,17 +1153,16 @@
         }
 
         function normalizeCategoriesArray(rawCats) {
-            if (!rawCats) return [...DEFAULT_CATEGORIES];
+            if (!rawCats) return [];
             if (!Array.isArray(rawCats) && typeof rawCats === 'object') {
                 if (Array.isArray(rawCats.items)) rawCats = rawCats.items;
                 else if (Array.isArray(rawCats.categories)) rawCats = rawCats.categories;
                 else rawCats = Object.values(rawCats).filter((v) => typeof v === 'string');
             }
-            if (!Array.isArray(rawCats) || rawCats.length === 0) return [...DEFAULT_CATEGORIES];
-            const cleaned = rawCats
+            if (!Array.isArray(rawCats)) return [];
+            return rawCats
                 .map((cat) => String(cat || '').trim())
                 .filter((cat) => cat && cat.toLowerCase() !== 'todos');
-            return cleaned.length > 0 ? cleaned : [...DEFAULT_CATEGORIES];
         }
 
         function normalizeSettingsObject(rawSettings) {
@@ -1110,13 +1182,11 @@
 
         function ensureCategoriesIncludeServices() {
             services.forEach((srv) => {
-                if (srv && srv.category && !categories.some((c) => c.toLowerCase() === String(srv.category).trim().toLowerCase())) {
-                    categories.push(String(srv.category).trim());
+                const catName = String(srv && srv.category ? srv.category : '').trim();
+                if (catName && !categories.some((c) => c.toLowerCase() === catName.toLowerCase())) {
+                    categories.push(catName);
                 }
             });
-            if (categories.length === 0) {
-                categories = [...DEFAULT_CATEGORIES];
-            }
         }
 
         function applyPromotionsDocData(promoDocData) {
@@ -1757,20 +1827,21 @@
             syncCategoriesDoc();
         }
 
-        function renderCategorySelectOptions(selectedCategory = '') {
+        function renderCategorySelectOptions(selectedCategory = undefined) {
             const selectEl = document.getElementById('service-category');
             if (!selectEl) return;
 
-            const currentVal = selectedCategory || selectEl.value || categories[0] || DEFAULT_CATEGORIES[0];
-            selectEl.innerHTML = categories.map((cat) => `
-                <option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>
-            `).join('');
+            const currentVal = selectedCategory !== undefined ? String(selectedCategory || '').trim() : (selectEl.value || '');
+            selectEl.innerHTML = [
+                `<option value="">Sem categoria (opcional)</option>`,
+                ...categories.map((cat) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`)
+            ].join('');
 
-            const matched = categories.find((c) => c.toLowerCase() === String(currentVal).toLowerCase());
-            if (matched) {
-                selectEl.value = matched;
-            } else if (categories.length > 0) {
-                selectEl.value = categories[0];
+            if (!currentVal) {
+                selectEl.value = '';
+            } else {
+                const matched = categories.find((c) => c.toLowerCase() === currentVal.toLowerCase());
+                selectEl.value = matched || '';
             }
             syncEditCategoryNameInput();
         }
@@ -1850,7 +1921,7 @@
             if (!container) return;
 
             if (!Array.isArray(categories) || categories.length === 0) {
-                container.innerHTML = `<p class="text-[11px] text-gray-500 py-1">Nenhuma categoria cadastrada.</p>`;
+                container.innerHTML = `<p class="text-[11px] text-gray-500 py-1">Nenhuma categoria cadastrada (opcional).</p>`;
                 return;
             }
 
@@ -1890,14 +1961,9 @@
             const targetCat = categories[index];
             if (!targetCat) return;
 
-            if (categories.length <= 1) {
-                showToast('Mantenha pelo menos uma categoria cadastrada.', 'error');
-                return;
-            }
-
             const linkedServices = services.filter((s) => String(s.category || '').toLowerCase() === targetCat.toLowerCase());
             const extraWarning = linkedServices.length > 0
-                ? ` (${linkedServices.length} serviço(s) vinculado(s) serão movidos para outra categoria)`
+                ? ` (${linkedServices.length} serviço(s) vinculado(s) ficarão sem categoria)`
                 : '';
 
             openConfirmModal(
@@ -1905,14 +1971,12 @@
                 `Deseja realmente excluir a categoria "${targetCat}"${extraWarning}?`,
                 () => {
                     const remaining = categories.filter((_, i) => i !== index);
-                    const fallbackCat = remaining[0] || DEFAULT_CATEGORIES[0];
-
                     categories = remaining;
 
                     if (linkedServices.length > 0) {
                         services = services.map((srv) => {
                             if (String(srv.category || '').toLowerCase() === targetCat.toLowerCase()) {
-                                return { ...srv, category: fallbackCat };
+                                return { ...srv, category: '' };
                             }
                             return srv;
                         });
@@ -1925,7 +1989,7 @@
 
                     saveCategoriesToStorage();
 
-                    renderCategorySelectOptions(fallbackCat);
+                    renderCategorySelectOptions('');
                     renderCategoryFilters();
                     renderAdminCategoriesList();
                     renderAdminServicesList();
@@ -2335,7 +2399,7 @@
 
             const idField = document.getElementById('service-id').value.trim();
             const title = document.getElementById('service-title').value.trim();
-            const category = document.getElementById('service-category').value;
+            const category = String(document.getElementById('service-category').value || '').trim();
             const duration = document.getElementById('service-duration').value.trim();
             const afterEvaluation = document.getElementById('service-after-evaluation').checked;
             const pricingType = afterEvaluation ? 'evaluation' : currentFormPricingMode;
@@ -2597,6 +2661,7 @@
 
                 const promoPriceVal = (srv.promoPrice !== null && srv.promoPrice !== undefined && srv.promoPrice !== '') ? srv.promoPrice : '';
                 const badgeVal = srv.promoBadge || 'Oferta Especial';
+                const catPrefix = srv.category ? `${escapeHtml(srv.category)} • ` : '';
 
                 return `
                     <div class="bg-darkBg/70 border ${srv.promoActive ? 'border-autoGold/60' : 'border-gray-800'} rounded-2xl p-4 sm:p-5 space-y-4 transition-colors">
@@ -2612,7 +2677,7 @@
                                         ${srv.promoActive ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/20 border border-autoGold/50 text-autoGold text-[11px] font-bold">Em Promoção</span>` : ''}
                                     </div>
                                     <p class="text-xs text-gray-400">
-                                        ${escapeHtml(srv.category)} • <strong class="text-gray-200">${basePriceLabel}</strong>
+                                        ${catPrefix}<strong class="text-gray-200">${basePriceLabel}</strong>
                                     </p>
                                 </div>
                             </div>
@@ -2662,7 +2727,7 @@
 
             document.getElementById('service-id').value = service.id;
             document.getElementById('service-title').value = service.title;
-            renderCategorySelectOptions(service.category);
+            renderCategorySelectOptions(service.category || '');
             syncEditCategoryNameInput();
             document.getElementById('service-duration').value = service.duration;
             document.getElementById('service-after-evaluation').checked = isAfterEval;
@@ -2722,6 +2787,7 @@
         function resetServiceForm() {
             document.getElementById('service-form').reset();
             document.getElementById('service-id').value = '';
+            renderCategorySelectOptions('');
             document.getElementById('service-price-small').value = '';
             document.getElementById('service-price-suv').value = '';
             document.getElementById('service-price-truck').value = '';
@@ -2816,7 +2882,7 @@
                     saveSettingsToStorage();
                     resetServiceForm();
                     applyShopSettingsToUI();
-                    renderCategorySelectOptions();
+                    renderCategorySelectOptions('');
                     renderCategoryFilters();
                     renderClientCatalog();
                     renderAdminServicesList();
@@ -3169,11 +3235,12 @@
             const filtered = services.filter((srv) => {
                 if (!srv.active) return false;
                 const descItems = parseMultilineItems(srv.description, false);
-                const matchesCategory = activeCategory === 'Todos' || srv.category === activeCategory;
+                const srvCat = String(srv.category || '').trim();
+                const matchesCategory = activeCategory === 'Todos' || srvCat === activeCategory;
                 const matchesSearch = !searchQuery
                     || srv.title.toLowerCase().includes(searchQuery)
                     || descItems.join(' ').toLowerCase().includes(searchQuery)
-                    || srv.category.toLowerCase().includes(searchQuery);
+                    || srvCat.toLowerCase().includes(searchQuery);
                 return matchesCategory && matchesSearch;
             });
 
@@ -3405,6 +3472,12 @@
                        </div>`
                     : '';
 
+                const categoryBadge = String(srv.category || '').trim()
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-darkBg/85 backdrop-blur-md border border-gray-700/80 text-[11px] font-semibold text-electricBlue">
+                        ${escapeHtml(srv.category)}
+                       </span>`
+                    : '';
+
                 const promoBadgeLabel = escapeHtml(srv.promoBadge || 'Promoção');
                 const promoBadge = srv.promoActive
                     ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500 text-darkBg text-[11px] font-extrabold uppercase tracking-wide shadow">
@@ -3429,9 +3502,7 @@
                                 <div class="absolute inset-0 bg-gradient-to-t from-cardBg via-transparent to-black/30"></div>
 
                                 <div class="absolute top-3 left-3 flex flex-wrap items-center gap-2">
-                                    <span class="px-2.5 py-1 rounded-lg bg-darkBg/85 backdrop-blur-md border border-gray-700/80 text-[11px] font-semibold text-electricBlue">
-                                        ${escapeHtml(srv.category)}
-                                    </span>
+                                    ${categoryBadge}
                                     ${promoBadge}
                                     ${featuredBadge}
                                 </div>
@@ -3763,6 +3834,10 @@
                     ? `<span class="px-2 py-0.5 rounded-md bg-autoGold/15 border border-autoGold/40 text-autoGold text-[11px] font-semibold"><i class="fa-solid fa-star mr-1"></i>Destaque</span>`
                     : '';
 
+                const adminCatSpan = String(srv.category || '').trim()
+                    ? `<span class="text-[11px] text-electricBlue font-medium">${escapeHtml(srv.category)}</span>`
+                    : `<span class="text-[11px] text-gray-500 font-medium">Sem categoria</span>`;
+
                 const isFirst = idx === 0;
                 const isLast = idx === services.length - 1;
 
@@ -3789,7 +3864,7 @@
                                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
                                     ${statusBadge}
                                     ${starBadge}
-                                    <span class="text-[11px] text-electricBlue font-medium">${escapeHtml(srv.category)}</span>
+                                    ${adminCatSpan}
                                 </div>
                                 <h4 class="text-sm sm:text-base font-bold text-white truncate">${escapeHtml(srv.title)}</h4>
                                 <p class="text-xs text-gray-400">
@@ -3848,7 +3923,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadDataFromStorage();
             applyShopSettingsToUI();
-            renderCategorySelectOptions();
+            renderCategorySelectOptions('');
             renderCategoryFilters();
             renderAdminCategoriesList();
             updateAllChecklistPreviews();
