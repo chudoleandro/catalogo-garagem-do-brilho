@@ -1193,9 +1193,17 @@
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 }, { merge: true })
             ])
+                .then(() => {
+                    showToast('Sincronizado na nuvem em tempo real!', 'success');
+                })
                 .catch((err) => {
                     console.warn('Erro ao salvar sercices/promotions no Firestore:', err);
-                    showToast('Salvo localmente. Verifique as regras do Firestore.', 'info');
+                    const msg = String(err && err.message ? err.message : '');
+                    if (msg.includes('exceeds the maximum') || msg.includes('1048576') || msg.includes('size')) {
+                        showToast('Fotos muito pesadas para o banco (limite 1MB). Envie imagens menores.', 'error');
+                    } else {
+                        showToast('Erro ao sincronizar no Firestore. Verifique a conexão.', 'error');
+                    }
                 })
                 .finally(() => setTimeout(() => { suppressRealtimeRender = false; }, 350));
         }
@@ -1208,9 +1216,17 @@
                 ...settings,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true })
+                .then(() => {
+                    showToast('Identidade da loja salva na nuvem!', 'success');
+                })
                 .catch((err) => {
                     console.warn('Erro ao salvar shop_meta no Firestore:', err);
-                    showToast('Salvo localmente. Verifique as regras do Firestore.', 'info');
+                    const msg = String(err && err.message ? err.message : '');
+                    if (msg.includes('exceeds the maximum') || msg.includes('1048576') || msg.includes('size')) {
+                        showToast('Imagem de capa/logo muito pesada para o banco. Tente uma foto menor.', 'error');
+                    } else {
+                        showToast('Erro ao salvar loja no Firestore. Verifique a conexão.', 'error');
+                    }
                 })
                 .finally(() => setTimeout(() => { suppressRealtimeRender = false; }, 350));
         }
@@ -1708,8 +1724,12 @@
             try {
                 localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
             } catch (error) {
-                console.error('Erro ao salvar serviços no localStorage:', error);
-                showToast('Espaço local cheio. Tentando sincronizar com o Firebase...', 'info');
+                try {
+                    localStorage.removeItem(STORAGE_KEY_SERVICES);
+                    localStorage.setItem(STORAGE_KEY_SERVICES, JSON.stringify(services));
+                } catch (e) {
+                    console.warn('Cache local cheio, mantendo dados na nuvem:', e);
+                }
             }
             syncServicesAndPromotionsDocs();
         }
@@ -1718,8 +1738,12 @@
             try {
                 localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
             } catch (error) {
-                console.error('Erro ao salvar configurações no localStorage:', error);
-                showToast('Imagem grande para cache local. Sincronizando com o Firebase...', 'info');
+                try {
+                    localStorage.removeItem(STORAGE_KEY_SETTINGS);
+                    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                } catch (e) {
+                    console.warn('Cache local cheio para configurações, mantendo dados na nuvem:', e);
+                }
             }
             syncShopMetaDoc();
         }
@@ -2169,7 +2193,7 @@
             }
         }
 
-        function compressImageFile(file, maxWidth, maxHeight, quality) {
+        function compressImageFile(file, maxWidth, maxHeight, quality, preservePng = false) {
             return new Promise((resolve, reject) => {
                 if (!file || !file.type.startsWith('image/')) {
                     reject(new Error('Arquivo inválido. Selecione uma imagem.'));
@@ -2196,11 +2220,17 @@
                         canvas.height = height;
 
                         const ctx = canvas.getContext('2d');
+                        if (!preservePng) {
+                            ctx.fillStyle = '#0B0F19';
+                            ctx.fillRect(0, 0, width, height);
+                        }
                         ctx.drawImage(img, 0, 0, width, height);
 
-                        const isPng = file.type === 'image/png';
-                        const mimeType = isPng ? 'image/png' : 'image/jpeg';
-                        const output = isPng ? canvas.toDataURL(mimeType) : canvas.toDataURL(mimeType, quality);
+                        const isPng = preservePng && file.type === 'image/png';
+                        let output = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+                        if (output.length > 180000) {
+                            output = canvas.toDataURL('image/jpeg', Math.max(0.45, quality - 0.18));
+                        }
                         resolve(output);
                     };
                     img.src = e.target.result;
@@ -2214,7 +2244,7 @@
             if (!file) return;
 
             try {
-                const compressedBase64 = await compressImageFile(file, 900, 650, 0.82);
+                const compressedBase64 = await compressImageFile(file, 640, 480, 0.65, false);
                 currentUploadedBase64 = compressedBase64;
                 document.getElementById('image-preview').src = compressedBase64;
                 document.getElementById('image-preview-container').classList.remove('hidden');
@@ -2237,7 +2267,7 @@
             if (!file) return;
 
             try {
-                const compressedLogo = await compressImageFile(file, 400, 400, 0.88);
+                const compressedLogo = await compressImageFile(file, 260, 260, 0.78, true);
                 settings.logoImage = compressedLogo;
                 saveSettingsToStorage();
                 applyShopSettingsToUI();
@@ -2260,7 +2290,7 @@
             if (!file) return;
 
             try {
-                const compressedCover = await compressImageFile(file, 1280, 720, 0.80);
+                const compressedCover = await compressImageFile(file, 960, 540, 0.65, false);
                 settings.coverImage = compressedCover;
                 saveSettingsToStorage();
                 applyShopSettingsToUI();
